@@ -58,7 +58,7 @@ Titles below are the rendered search/social titles, including branding. Descript
 - Root Open Graph description: TypeWit schedules text entry into Google Docs without a Chrome extension, plus Microsoft Word via an add-in. Keep formatting and start free. → TypeWit enters your approved text into Google Docs and Word, keeping supported formatting. Try 250 words a day free, or a $3.99 Day Pass for 24 hours.
 - The formatting guide's visible H1 remains “Paste Text in Google Docs Without Losing Formatting”. Its optional full metadata title uses a compact em dash before TypeWit, keeping the editorial wording and brand within 59 characters.
 - SoftwareApplication and offer definitions are untouched. Search Console verification and web/vercel.json are untouched.
-- Substantively edited pages and guides use 2026-12-07 in the existing last-modified catalogue. No fabricated build-time freshness.
+- Pages and guides with revised body/catalogue copy use 2026-12-07 in the existing last-modified catalogue. Metadata-only edits to privacy, how-it-works, formatting and voice-typing retain their prior dates. No fabricated build-time freshness.
 
 ## Changed files
 

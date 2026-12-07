@@ -95,7 +95,7 @@ export const GUIDES: Guide[] = [
     ], sources: [{ label: "Google Docs: find changes and version history", url: "https://support.google.com/docs/answer/190843" }],
   },
   {
-    slug: "paste-text-keep-formatting-google-docs", published: "2026-10-21", updated: "2026-12-07", title: "Paste Text in Google Docs Without Losing Formatting",
+    slug: "paste-text-keep-formatting-google-docs", published: "2026-10-21", updated: "2026-11-14", title: "Paste Text in Google Docs Without Losing Formatting",
     metaTitle: "Paste Text in Google Docs Without Losing Formatting—TypeWit",
     description: "Paste text in Google Docs without losing formatting. Learn normal paste shortcuts, Markdown paste and how TypeWit keeps supported styles on the Free plan.",
     summary: "To copy and paste in Google Docs without losing formatting, copy from the formatted original and use normal Paste: Ctrl+V on Windows or ChromeOS, Command+V on Mac. If you want the pasted text to take on your document’s format instead, use Paste without formatting: Ctrl+Shift+V, or Command+Shift+V on Mac.",
@@ -258,7 +258,7 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "voice-typing-google-docs", published: "2026-10-22", updated: "2026-12-07",
+    slug: "voice-typing-google-docs", published: "2026-10-22", updated: "2026-11-08",
     title: "Google Docs Voice Typing and Hands-Free Entry",
     description: "Turn on Google Docs voice typing, review dictated text and see when scheduled entry helps. Follow keyboard and screen-reader tips before approving a draft.",
     summary: "Use Tools → Voice typing to dictate directly into Google Docs. If you want to edit a dictated draft before scheduled entry, use a separate speech app and review the result in TypeWit.",
@@ -419,8 +419,8 @@ export const RELATED_GUIDES: Record<string, string[]> = {
 /** When each public page last changed substantively; the sitemap's lastmod. Pages not listed use CONTENT_UPDATED. */
 export const PAGE_UPDATED: Record<string, string> = {
   "/support/": "2026-11-14",
-  "/terms/": "2026-10-31", "/privacy/": "2026-12-07", "/cookies/": "2026-10-31", "/subprocessors/": "2026-10-31", "/pricing/": "2026-12-07",
-  "/about/": "2026-11-14", "/": "2026-12-07", "/how-it-works/":"2026-12-07", "/faq/":"2026-12-07", "/google-docs-auto-typer/": "2026-12-07", "/word-auto-typer/": "2026-12-07", "/guides/": "2026-12-07",
+  "/terms/": "2026-10-31", "/privacy/": "2026-11-05", "/cookies/": "2026-10-31", "/subprocessors/": "2026-10-31", "/pricing/": "2026-12-07",
+  "/about/": "2026-11-14", "/": "2026-12-07", "/how-it-works/":"2026-11-14", "/faq/":"2026-12-07", "/google-docs-auto-typer/": "2026-12-07", "/word-auto-typer/": "2026-12-07", "/guides/": "2026-12-07",
   ...Object.fromEntries(GUIDES.map(g => [`/guides/${g.slug}/`, g.updated])),
 };
 
