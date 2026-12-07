@@ -128,9 +128,9 @@ export default function Home() {
         </section>
 
         <section className="home-plans" aria-labelledby="plans-title">
-          <h2 id="plans-title">Try the auto typer free, or choose a paid plan</h2>
+          <h2 id="plans-title">Plans</h2>
           <ul>
-            <li><strong>Free</strong><span>250 words a day, formatted paste and one-hour sessions, with no card.</span></li>
+            <li><strong>Free</strong><span>Use the auto typer free for 250 words a day, formatted paste and one-hour sessions, with no card.</span></li>
             <li><strong>Day Pass · {DAY_PASS_PRICE}</strong><span>An auto typer Day Pass gives unlimited words for 24 hours. Pay once, no renewal.</span></li>
             <li><strong>Pro · {PRO_PRICE.month.amount}/month</strong><span>Or {PRO_PRICE.year.total} a year. Drafting rhythm, scheduled starts and sessions up to a week.</span></li>
           </ul>
