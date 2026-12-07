@@ -56,16 +56,18 @@ for (const url of PUBLIC_PAGES.map(p => origin+p)) {
   const links = tags(html, 'link');
   const title = decode(/<title>(.*?)<\/title>/.exec(html)?.[1] || '');
   const description = meta.find(m => m.name === 'description')?.content;
-  assert(title && title.length < 100, `${url}: missing or excessive title`);
+  assert(title && title.length < 60, `${url}: missing or excessive title`);
   assert.equal((title.match(/\bTypeWit\b/gi) || []).length, 1, `${url}: brand must not repeat in the title`);
   assert(!titles.has(title), `Duplicate title: ${title}`); titles.add(title);
-  assert(description && description.length >= 60 && description.length <= 200, `${url}: description`);
+  assert(description && description.length >= 140 && description.length <= 155, `${url}: description`);
   assert(!descriptions.has(description), `Duplicate description: ${url}`); descriptions.add(description);
   assert.deepEqual(links.filter(l => l.rel === 'canonical').map(l => l.href), [url], `${url}: canonical`);
   assert(meta.some(m => m.name === 'robots' && (indexable ? /\bindex\b/ : /noindex/).test(m.content)), `${url}: index policy`);
   if (indexable) assert(!meta.some(m => /robots|googlebot/.test(m.name || '') && /noindex/.test(m.content)), `${url}: unexpected noindex`);
   assert.equal(meta.find(m => m.property === 'og:url')?.content, url);
   assert.equal(meta.find(m => m.property === 'og:description')?.content, description);
+  assert.equal(meta.find(m => m.property === 'og:title')?.content, title, `${url}: Open Graph title`);
+  assert.equal(meta.find(m => m.name === 'twitter:title')?.content, title, `${url}: Twitter title`);
   assert(meta.some(m => m.property === 'og:image' && m.content.startsWith(origin)));
   assert(meta.some(m => m.name === 'twitter:card' && m.content === 'summary_large_image'));
   assert.equal([...html.matchAll(/<h1\b/g)].length, 1, `${url}: one meaningful H1`);
@@ -90,6 +92,27 @@ for (const url of PUBLIC_PAGES.map(p => origin+p)) {
     linkCount++;
   }
 }
+// Keyword placement is checked in the exported HTML, not only in source strings.
+const targets = [
+  ["/", "auto typer", "home-description"],
+  ["/google-docs-auto-typer/", "auto typer for google docs", "seo-summary"],
+  ["/word-auto-typer/", "auto typer for microsoft word", "seo-summary"],
+  ["/pricing/", "auto typer free", "lead"],
+  ["/guides/schedule-text-google-docs/", "scheduled auto typer", "seo-summary"],
+  ["/guides/auto-typer-not-working/", "auto typer not working", "seo-summary"],
+  ["/guides/is-auto-typer-worth-it/", "is an auto typer worth it", "seo-summary"],
+];
+const plainText = html => decode(html.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim().toLowerCase();
+for (const [route, keyword, introClass] of targets) {
+  const html = await readFile(path.join(out, route, "index.html"), "utf8");
+  const title = plainText(/<title>(.*?)<\/title>/.exec(html)?.[1] || "");
+  const heading = plainText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] || "");
+  const intro = plainText(new RegExp(`<p class="${introClass}">([\\s\\S]*?)<\\/p>`).exec(html)?.[1] || "");
+  for (const [label, value] of [["title", title], ["H1", heading], ["intro", intro]]) {
+    assert.equal(value.split(keyword).length - 1, 1, `${route}: ${keyword} once in ${label}`);
+  }
+}
+
 for (const route of ['app','app/new','app/session','app/connections','login','signup','reset-password','account','word']) {
   const html = await readFile(path.join(out, route, 'index.html'), 'utf8');
   assert(tags(html, 'meta').some(m => m.name === 'robots' && /noindex/.test(m.content)), `${route}: must be noindex`);

@@ -7,20 +7,21 @@ import { PAGE_UPDATED } from "@/lib/search-content";
 import { pageMeta } from "@/lib/seo";
 import { SOFTWARE, webPage } from "@/lib/structured-data";
 import { DAY_PASS_PRICE, PRO_PRICE } from "@/lib/site";
-const TITLE = "Google Docs Auto Typer, No Extension Needed";
-const DESCRIPTION = "A Google Docs auto typer that runs in the cloud, with no Chrome extension. Paste formatted text, pick a rhythm and finish time, then close your laptop.";
+const TITLE = "Auto Typer for Google Docs, No Extension";
+const DESCRIPTION = "Use TypeWit's auto typer for Google Docs to enter approved text in the cloud. Keep supported formatting, choose a rhythm and close your laptop. Start free.";
 export const metadata = pageMeta("/google-docs-auto-typer/", TITLE, DESCRIPTION);
 export default function GoogleDocsAutoTyper() {
   return <article className="prose seo-landing"><Breadcrumbs items={[{name:"Google Docs auto typer",path:"/google-docs-auto-typer/"}]} />
-    <p className="kicker">Cloud text entry</p><h1>Google Docs auto typer, on your schedule.</h1>
+    <p className="kicker">Cloud text entry</p><h1>Auto typer for Google Docs, on your schedule.</h1>
     <PageByline updated={PAGE_UPDATED["/google-docs-auto-typer/"]} />
-    <p className="seo-summary">TypeWit is a Google Docs auto typer that needs no Chrome extension. Paste your prepared text, choose a new or existing document and a finish time, and TypeWit enters it from its servers, so you can close the tab or the laptop. Free covers 250 words a day; the Day Pass is {DAY_PASS_PRICE} and Pro {PRO_PRICE.month.amount} a month.</p>
+    <p className="seo-summary">TypeWit is an auto typer for Google Docs that enters text you have already written. Paste your formatted draft, choose a new or existing document and approve the session. Entry runs in the cloud, so it continues after you close your laptop.</p>
     <div className="row"><Link href="/signup/" className="btn btn-primary">Start free</Link><Link href="/pricing/" className="btn btn-secondary">Compare plans</Link></div>
     <p className="hint">For authorized testing only.</p>
     <h2>How the Google Docs auto typer works</h2>
     <ol><li>Connect a Google account and paste your text into New session.</li><li>Create a Google Doc with an optional document name, or choose an existing document using Google Drive’s picker.</li><li>Choose Natural or Steady, or Pro’s Drafting rhythm, and set the total duration.</li><li>Review the text and destination, approve the session, then start. Pause, resume or stop from your dashboard.</li></ol>
     <p>TypeWit uses Google’s API and your connected account. Its drive.file permission covers documents it creates or you select through the picker, rather than every file in Drive.</p>
     <p>Comparing tools? Use our <Link href="/guides/choose-google-docs-auto-typer/">Google Docs auto typer checklist</Link> to test background execution, formatting, permissions and free limits with the same sample.</p>
+    <p>Use this document typer for authorized tests, demonstrations and accessible entry. It does not write or rewrite your words.</p>
     <h2>Keep supported formatting when you paste</h2>
     <p>The visual editor preserves supported headings, bold, italic, bullets and highlight colors. You do not have to turn them into Markdown first. Formatted paste is included on Free. Images, tables, fonts and page layouts are outside the supported subset, so review the preview before approving.</p>
     <p>When appending a heading to an existing document, begin a new paragraph rather than restyling existing text. Our <Link href="/guides/paste-text-keep-formatting-google-docs/">formatted paste guide</Link> explains these limits and the difference between normal paste and scheduled entry.</p>
@@ -40,7 +41,7 @@ export default function GoogleDocsAutoTyper() {
     <p>Day Pass and Pro can write in blocks of 5 minutes to 12 hours, separated by 15-minute to 8-hour rests. Choose the writing time; TypeWit adds the long rests and previews the full schedule. Entry resumes while access and writing hours allow; provider delays may move the finish later.</p>
     <Questions items={[
       { q: "Is there a free auto typer for Google Docs?", a: <>Yes. The Free plan covers 250 words a day in one-hour sessions, with Natural and Steady rhythms and formatted paste. No card is needed. See <Link href="/pricing/">plan limits</Link>.</> },
-      { q: "Do I need a Chrome extension?", a: "No. Grant access to your chosen document and use TypeWit in a modern browser, including on a phone or Chromebook." },
+      { q: "Do I need an auto typer Chrome extension?", a: "TypeWit doesn't need a Chrome extension — Google Docs sessions run in the cloud. Grant access to your chosen document and use a modern browser, including on a phone or Chromebook." },
       { q: "Does it keep typing if I close my laptop?", a: "Yes. Google Docs sessions continue on the server after starting. Reopen the dashboard whenever you want to check progress or change their status." },
       { q: "Can it type into an existing Google Doc?", a: "Yes. Select it in Google Drive’s picker to append text. Pro can target an existing heading. You must have editing permission." },
       { q: "How fast does it type?", a: "You choose when it should finish, from a few minutes up to 60 minutes on Free, a day with a Day Pass, or a week on Pro. Pro can also set a typing speed from 20 to 150 words per minute, with timing variation and breaks." },

@@ -2,6 +2,8 @@
 export const CONTENT_UPDATED = "2026-10-22";
 export interface Guide {
   slug: string; title: string; description: string; summary: string;
+  /** Optional full search title when the normal brand suffix exceeds the editorial limit. */
+  metaTitle?: string;
   /** First published and last substantively changed, as YYYY-MM-DD. */
   published: string; updated: string;
   sections: { heading: string; paragraphs: string[]; steps?: string[] }[];
@@ -9,10 +11,10 @@ export interface Guide {
 }
 export const GUIDES: Guide[] = [
   {
-    slug: "choose-google-docs-auto-typer", published: "2026-10-26", updated: "2026-11-08",
+    slug: "choose-google-docs-auto-typer", published: "2026-10-26", updated: "2026-12-07",
     title: "How to Choose a Google Docs Auto Typer",
-    description: "Compare Google Docs auto typers by background execution, formatting, permissions, pacing and free limits. Use a short test before committing to a paid plan.",
-    summary: "The right Google Docs auto typer depends on what you need to test: a live typing demonstration, scheduled document entry, or a repeatable formatted workflow. Start with those requirements, then compare tools using the same sample.",
+    description: "Compare Google Docs auto typers by cloud execution, formatting, permissions, pacing and free limits. Test a short sample before choosing a paid plan.",
+    summary: "Choosing an auto typer app starts with your task: a live demonstration, an authorized document-entry test or accessible entry. Compare tools with the same prepared sample, then check where typing runs and what it preserves.",
     sections: [
       { heading: "First, decide whether you need an auto typer", paragraphs: [
         "For an immediate transfer, ordinary Google Docs paste is enough. For speech-to-text, use Google Docs voice typing. An auto typer is useful when approved text must arrive gradually for an authorized demonstration or document-entry test.",
@@ -21,6 +23,7 @@ export const GUIDES: Guide[] = [
       { heading: "Check where the typing actually runs", paragraphs: [
         "Ask whether the tool requires an open browser tab, a browser extension, a desktop app or a cloud service. Background-tab support is different from continuing after the computer shuts down. Confirm the provider’s requirements rather than assuming every auto typer runs the same way.",
         "TypeWit Google Docs sessions run on its servers through Google’s API, so the dashboard can close after starting. No Chrome extension is required. Its Microsoft Word add-in works differently: Word and the TypeWit panel must remain open.",
+        "You can auto type Google Docs drafts from a modern browser on a phone or computer. For TypeWit, you do not install a desktop typing tool; you authorize a document and approve your text.",
       ] },
       { heading: "Test formatting and exact text, not just typing speed", paragraphs: [
         "Use a disposable document and a short sample containing a heading, two sentences, bold text, a bullet list and a highlight. Include a sentence longer than 20 words if you want to inspect TypeWit’s balanced sentence steps. Review formatting before approval and compare the completed document with your sample.",
@@ -54,9 +57,9 @@ export const GUIDES: Guide[] = [
   },
 
   {
-    slug: "schedule-text-google-docs", published: "2026-10-21", updated: "2026-11-08", title: "How to Schedule Text Entry in Google Docs",
-    description: "Schedule approved text entry into a new or existing Google Doc with TypeWit. Learn about session duration, scheduled starts, pauses and formatting.",
-    summary: "A scheduled start decides when entry begins; duration decides how long it takes. This guide explains how starts, writing hours and rests combine into the full Google Docs schedule.",
+    slug: "schedule-text-google-docs", published: "2026-10-21", updated: "2026-12-07", title: "Scheduled Auto Typer for Google Docs",
+    description: "Use a scheduled auto typer for Google Docs with approved text. Learn how start times, writing hours, blocks and rests affect the full session schedule.",
+    summary: "A scheduled auto typer enters your approved text over a chosen window. In TypeWit, a later start sets when entry begins; duration sets how long it takes. Writing hours and rests can extend the elapsed schedule.",
     sections: [
       { heading: "What scheduling does", paragraphs: [
         "TypeWit enters text you supply into a Google Doc through Google’s API. It does not generate the draft. You review the destination, exact text and supported formatting before approving a session.",
@@ -92,8 +95,9 @@ export const GUIDES: Guide[] = [
     ], sources: [{ label: "Google Docs: find changes and version history", url: "https://support.google.com/docs/answer/190843" }],
   },
   {
-    slug: "paste-text-keep-formatting-google-docs", published: "2026-10-21", updated: "2026-11-14", title: "Paste Text in Google Docs Without Losing Formatting",
-    description: "Paste into Google Docs without losing formatting \u2014 free TypeWit guide: keep bold and headings with Ctrl+V, paste text only, and paste Markdown from AI chats.",
+    slug: "paste-text-keep-formatting-google-docs", published: "2026-10-21", updated: "2026-12-07", title: "Paste Text in Google Docs Without Losing Formatting",
+    metaTitle: "Paste Text in Google Docs Without Losing Formatting—TypeWit",
+    description: "Paste text in Google Docs without losing formatting. Learn normal paste shortcuts, Markdown paste and how TypeWit keeps supported styles on the Free plan.",
     summary: "To copy and paste in Google Docs without losing formatting, copy from the formatted original and use normal Paste: Ctrl+V on Windows or ChromeOS, Command+V on Mac. If you want the pasted text to take on your document’s format instead, use Paste without formatting: Ctrl+Shift+V, or Command+Shift+V on Mac.",
     sections: [
       { heading: "Which paste do you need?", paragraphs: [
@@ -185,10 +189,10 @@ export const GUIDES: Guide[] = [
     ], sources: [{ label: "Google Docs: find what changed, grouped versions and named versions", url: "https://support.google.com/docs/answer/190843" }],
   },
   {
-    slug: "auto-typer-extension-vs-cloud", published: "2026-10-22", updated: "2026-11-08",
+    slug: "auto-typer-extension-vs-cloud", published: "2026-10-22", updated: "2026-12-07",
     title: "Auto Typer Extension vs. Cloud for Google Docs",
-    description: "Compare browser-extension auto typers with cloud text entry for Google Docs: what keeps running when you close the laptop, permissions, formatting and limits.",
-    summary: "A Google Docs auto typer either runs in your browser as an extension or on a server through Google’s API. The difference decides whether you can close your laptop, what you install, and what the tool can access.",
+    description: "Compare extension and cloud auto typers for Google Docs. Check what runs after you close your laptop, what you install, formatting support and permissions.",
+    summary: "Running an auto typer online can mean a browser extension or a cloud service. Check where entry happens: TypeWit uses its servers for Google Docs, so an approved session can continue after your laptop closes.",
     sections: [
       { heading: "Two ways to type into Google Docs automatically", paragraphs: [
         "An extension operates in your browser, usually requiring the Google Docs tab and computer to stay awake. Check the individual tool’s requirements.",
@@ -220,10 +224,10 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "auto-type-text-microsoft-word", published: "2026-10-22", updated: "2026-11-08",
+    slug: "auto-type-text-microsoft-word", published: "2026-10-22", updated: "2026-12-07",
     title: "Auto Typer for Word: Built-In Tools vs Add-Ins",
     description: "Need an auto typer for Microsoft Word? Compare Word’s AutoCorrect, Quick Parts and Dictate with an add-in like TypeWit for paced entry of prepared text.",
-    summary: "Word already has tools that insert text for you. Use AutoCorrect or Quick Parts for snippets you reuse, Dictate to speak instead of type, and an add-in like TypeWit when approved text should be entered over time.",
+    summary: "To automatically type text in Word, first match the tool to the task. Use AutoCorrect or Quick Parts for snippets, Dictate for speech, and TypeWit when your approved passage needs to arrive gradually.",
     sections: [
       { heading: "Pick the tool for the job", paragraphs: [
         "“Auto typing” means different things. Inserting the same signature or paragraph often is a snippet job. Turning speech into text is dictation. Entering a prepared passage gradually, at a pace you set, is paced entry. Word handles the first two on its own.",
@@ -254,9 +258,9 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "voice-typing-google-docs", published: "2026-10-22", updated: "2026-11-08",
+    slug: "voice-typing-google-docs", published: "2026-10-22", updated: "2026-12-07",
     title: "Google Docs Voice Typing and Hands-Free Entry",
-    description: "Turn on Google Docs voice typing, check dictated text and see when scheduled entry helps. Includes keyboard and screen-reader tips.",
+    description: "Turn on Google Docs voice typing, review dictated text and see when scheduled entry helps. Follow keyboard and screen-reader tips before approving a draft.",
     summary: "Use Tools → Voice typing to dictate directly into Google Docs. If you want to edit a dictated draft before scheduled entry, use a separate speech app and review the result in TypeWit.",
     sections: [
       { heading: "Turn on voice typing in Google Docs", paragraphs: [
@@ -326,10 +330,10 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "auto-typer-not-working", published: "2026-11-26", updated: "2026-11-26",
+    slug: "auto-typer-not-working", published: "2026-11-26", updated: "2026-12-07",
     title: "Auto Typer Not Working? Fix It Step by Step",
-    description: "Your auto typer stopped or will not start? Check the Google connection, the open Word document, your session limits and the activity log, then retry safely.",
-    summary: "Most stopped sessions tell you what went wrong, if you look in the right place. Read the session message first, check the one thing that changed, and do not start a second session on top of the first.",
+    description: "Auto typer not working? Check your Google connection, open Word document, session limits and activity log before you resume or retry a stopped session.",
+    summary: "An auto typer not working as expected needs a status check before another attempt. Read the session message and activity log, check what changed, and avoid starting a second session in the same document.",
     sections: [
       { heading: "Read the message first", paragraphs: [
         "Open the session and read its attention message. Then check the activity log. It records what happened, in order, and it is usually more useful than guessing.",
@@ -362,10 +366,10 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    slug: "is-auto-typer-worth-it", published: "2026-11-26", updated: "2026-11-26",
-    title: "Is an Auto Typer Worth It? Free vs Day Pass vs Pro",
+    slug: "is-auto-typer-worth-it", published: "2026-11-26", updated: "2026-12-07",
+    title: "Is an Auto Typer Worth It? Free, Day Pass or Pro",
     description: "Is an auto typer worth paying for? Compare TypeWit Free, the $3.99 Day Pass and Pro at $6.99 a month, and try every Pro feature free for 7 days.",
-    summary: "An auto typer does not write for you. It enters text you already wrote, gradually, at a pace you set. Whether that is worth paying for depends on how often you need it, and for how long.",
+    summary: "Is an auto typer worth it for your task? It helps when approved text needs to arrive gradually for a test, demonstration or accessible entry. If an immediate transfer is enough, ordinary paste costs nothing.",
     sections: [
       { heading: "What you are actually paying for", paragraphs: [
         "Paced entry. You write the words, check them, approve them, and TypeWit enters them over a time you choose, keeping supported formatting. That is the whole product.",
@@ -415,8 +419,8 @@ export const RELATED_GUIDES: Record<string, string[]> = {
 /** When each public page last changed substantively; the sitemap's lastmod. Pages not listed use CONTENT_UPDATED. */
 export const PAGE_UPDATED: Record<string, string> = {
   "/support/": "2026-11-14",
-  "/terms/": "2026-10-31", "/privacy/": "2026-11-05", "/cookies/": "2026-10-31", "/subprocessors/": "2026-10-31", "/pricing/": "2026-11-14",
-  "/about/": "2026-11-14", "/": "2026-11-14", "/how-it-works/":"2026-11-14", "/faq/":"2026-11-14", "/google-docs-auto-typer/": "2026-11-14", "/word-auto-typer/": "2026-11-14", "/guides/": "2026-11-08",
+  "/terms/": "2026-10-31", "/privacy/": "2026-12-07", "/cookies/": "2026-10-31", "/subprocessors/": "2026-10-31", "/pricing/": "2026-12-07",
+  "/about/": "2026-11-14", "/": "2026-12-07", "/how-it-works/":"2026-12-07", "/faq/":"2026-12-07", "/google-docs-auto-typer/": "2026-12-07", "/word-auto-typer/": "2026-12-07", "/guides/": "2026-12-07",
   ...Object.fromEntries(GUIDES.map(g => [`/guides/${g.slug}/`, g.updated])),
 };
 

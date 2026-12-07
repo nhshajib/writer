@@ -4,12 +4,12 @@ import { PUBLIC_PAGES } from '../lib/search-content';
 
 test('guides have visible breadcrumbs and working related links', async ({page}) => {
   await page.goto('/guides/');
-  await page.getByRole('link', {name:/How to Schedule Text Entry in Google Docs/}).click();
+  await page.getByRole('link', {name:/Scheduled Auto Typer for Google Docs/}).click();
   await expect(page).toHaveURL(/\/guides\/schedule-text-google-docs\//);
   const trail=page.getByRole('navigation',{name:'Breadcrumb',exact:true});
   await expect(trail.getByRole('link',{name:'Home',exact:true})).toHaveAttribute('href','/');
   await expect(trail.getByRole('link',{name:'Guides',exact:true})).toHaveAttribute('href','/guides/');
-  await expect(trail.locator('[aria-current="page"]')).toHaveText('How to Schedule Text Entry in Google Docs');
+  await expect(trail.locator('[aria-current="page"]')).toHaveText('Scheduled Auto Typer for Google Docs');
   await page.getByRole('navigation',{name:'On this page',exact:true}).getByRole('link',{name:'Pause, revise, and resume'}).click();
   await expect(page).toHaveURL(/#section-4$/);
   await expect(page.locator('#section-4')).toBeInViewport();

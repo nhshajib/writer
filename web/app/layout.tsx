@@ -13,11 +13,11 @@ export const metadata: Metadata = {
   robots: PUBLIC_ROBOTS,
   appleWebApp: { capable: true, title: "TypeWit", statusBarStyle: "default" },
   title: {
-    default: "TypeWit — Free Auto Typer for Google Docs & Word",
+    default: "TypeWit — Auto Typer for Google Docs & Word",
     template: "%s · TypeWit",
   },
   description:
-    "Schedule approved text entry into Google Docs and Microsoft Word. Preserve supported formatting and control pacing for authorized testing. Start free.",
+    "TypeWit enters your approved text into Google Docs and Word, keeping supported formatting. Try 250 words a day free, or a $3.99 Day Pass for 24 hours.",
   // Google Search Console ownership check: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code from its
   // "HTML tag" method (the content="…" value) in the hosting settings, then rebuild.
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
     : {}),
   twitter: { card: "summary_large_image", images: [`${SITE_URL}/twitter-image.png`] },
   openGraph: {
-    title: "TypeWit — Free Auto Typer for Google Docs & Word",
-    description: "TypeWit schedules text entry into Google Docs without a Chrome extension, plus Microsoft Word via an add-in. Keep formatting and start free.",
+    title: "TypeWit — Auto Typer for Google Docs & Word",
+    description: "TypeWit enters your approved text into Google Docs and Word, keeping supported formatting. Try 250 words a day free, or a $3.99 Day Pass for 24 hours.",
     url: SITE_URL,
     siteName: "TypeWit",
     type: "website",
