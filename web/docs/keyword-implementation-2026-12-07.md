@@ -77,6 +77,7 @@ Titles below are the rendered search/social titles, including branding. Descript
 - web/app/(marketing)/how-it-works/page.tsx
 - web/scripts/check-seo.mjs
 - web/docs/keyword-implementation-2026-12-07.md
+- .github/workflows/ci.yml — verification-only: continue collecting typecheck/build/test evidence after audit failure, then explicitly fail the job; the security gate remains enforced.
 
 ## Verification and review
 - Existing CI executes npx tsc --noEmit via npm run typecheck, lint, npm run build, npm run seo:check and the full mock-API browser suite.
@@ -84,4 +85,5 @@ Titles below are the rendered search/social titles, including branding. Descript
 - The sitemap catalogue remains exactly 24 public URLs, including all 10 guides. No routes are added or removed; Vercel remains non-indexable.
 - The guide navigation test changes only the expected visible scheduling-guide title. Its link, breadcrumb, fragment navigation and related-reading assertions remain.
 - Baseline CI on main failed only the existing homepage-title assertion: the page said “Free Auto Typer” while the test expected “Auto Typer”. The new home title meets the keyword brief and that original assertion without weakening it.
+- A fresh run also finds existing dependency advisories in cross-spawn (critical), minimatch and ws (high). Dependency files remain untouched. The CI audit is still enforced as a final failing gate; verification continues so required build/test evidence is available. Resolve these in a separate dependency change before merging.
 - Build/typecheck results and run links belong in the PR after execution. Main must remain unchanged until a separate review and merge.
