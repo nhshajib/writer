@@ -20,7 +20,15 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-          Object.assign(pkg.overrides, { "cross-spawn": "7.1.1", minimatch: "11.0.8", ws: "8.22.3" });
+          const { execFileSync } = require("node:child_process");
+          for (const [name, major] of [["cross-spawn", 7], ["minimatch", 11], ["ws", 8]]) {
+            const result = JSON.parse(execFileSync("npm", ["view", name + "@" + major, "version", "--json"], { encoding: "utf8" }));
+            const versions = (Array.isArray(result) ? result : [result]).filter(v => /^\d+\.\d+\.\d+$/.test(v));
+            versions.sort((a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+            if (!versions.length) throw new Error("No stable compatible version for " + name);
+            pkg.overrides[name] = versions.at(-1);
+            console.log("TYPEWIT_RESOLVED " + name + " " + pkg.overrides[name]);
+          }
           fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit
