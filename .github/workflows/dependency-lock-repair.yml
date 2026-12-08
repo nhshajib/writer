@@ -1,0 +1,42 @@
+name: Dependency lock repair
+on:
+  push:
+    branches: [codex/keyword-targeting-2026-12-07]
+permissions:
+  contents: read
+jobs:
+  dependency-lock:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve patched compatible dependencies
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          Object.assign(pkg.overrides, { "cross-spawn": "7.1.1", minimatch: "11.0.8", ws: "8.22.3" });
+          fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit
+      - name: Export public dependency metadata for review
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const crypto = require("node:crypto");
+          for (const file of ["package.json", "package-lock.json"]) {
+            const text = fs.readFileSync(file, "utf8");
+            const label = file === "package.json" ? "PACKAGE" : "LOCK";
+            for (let offset = 0; offset < text.length; offset += 8000) {
+              console.log("TYPEWIT_" + label + "_CHUNK " + offset / 8000 + " " + JSON.stringify(text.slice(offset, offset + 8000)));
+            }
+            console.log("TYPEWIT_" + label + "_SHA256 " + crypto.createHash("sha256").update(text).digest("hex"));
+          }
+          NODE
+      - name: Check candidate lock against npm advisories
+        run: npm audit --json
