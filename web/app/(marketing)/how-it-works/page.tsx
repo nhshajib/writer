@@ -9,7 +9,7 @@ import { webPage } from "@/lib/structured-data";
 
 const TITLE = "How TypeWit Works: Auto Typer for Google Docs & Word";
 const DESCRIPTION =
-  "See how the TypeWit auto typer works, with real screenshots: paste formatted text, choose a rhythm and finish time, then follow entry in Google Docs or Word.";
+  "See how TypeWit's auto typer works: paste formatted text, choose a rhythm and finish time, then follow entry in Google Docs or Word. View the setup steps.";
 export const metadata = pageMeta("/how-it-works/", TITLE, DESCRIPTION);
 
 /** Real dashboard screens, one per step, captured from the app at desktop and phone size (public/screens). */

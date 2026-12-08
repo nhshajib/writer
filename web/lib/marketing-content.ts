@@ -68,6 +68,27 @@ export const FEATURES = [
 
 export const FAQ = [
   {
+    q: "Do I need an auto typer Chrome extension?",
+    a: "TypeWit doesn't need a Chrome extension — Google Docs sessions run in the cloud. You approve the text and document in your browser, and entry continues after you close your laptop. Word uses an add-in and needs the document and panel open.",
+  },
+  {
+    q: "Can I use an auto typer online for free?",
+    a: "Yes. TypeWit includes 250 words a day and formatted paste on Free, with no card needed. Google Docs runs in the cloud with no download. Word requires its add-in and an open document.",
+  },
+  {
+    q: "Is there an auto typer for Mac?",
+    a: "You can use TypeWit's Google Docs workflow in a modern browser on a Mac. For Word desktop, your organization's administrator can deploy the add-in; availability depends on Microsoft settings. Keep Word and its panel open.",
+  },
+  {
+    q: "Can I use TypeWit on a PC or laptop?",
+    a: "The auto typer website works in a modern browser, including on Windows. Google Docs sessions continue in the cloud after the laptop closes. Word on the web uses the add-in; desktop deployment depends on your organization.",
+  },
+  {
+    q: "Can I use the auto typer for data entry?",
+    a: "TypeWit enters approved text into Google Docs and Microsoft Word for authorized tests, demonstrations and accessible entry. It does not fill arbitrary website forms or enter data into Google Sheets.",
+  },
+
+  {
     q: "Is there a free plan?",
     a: "Yes. Free includes 250 words a day, sessions up to 60 minutes, Natural and Steady rhythms, single-word, word-group and sentence entry, and every accessibility feature. No card is needed. Compare Day Pass and Pro on the pricing page.",
   },

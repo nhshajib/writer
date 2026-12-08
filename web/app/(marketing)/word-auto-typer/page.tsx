@@ -7,14 +7,14 @@ import { PAGE_UPDATED } from "@/lib/search-content";
 import { pageMeta } from "@/lib/seo";
 import { SOFTWARE, webPage } from "@/lib/structured-data";
 import { DAY_PASS_PRICE } from "@/lib/site";
-const TITLE = "Microsoft Word Auto Typer Add-in";
-const DESCRIPTION = "Enter approved text into Microsoft Word with the TypeWit add-in. Choose pacing and supported formatting, then pause or resume while the document stays open.";
+const TITLE = "Auto Typer for Microsoft Word: Add-in";
+const DESCRIPTION = "Use TypeWit's auto typer for Microsoft Word to enter approved text with supported formatting. Choose a rhythm and keep Word and its add-in open. Try free.";
 export const metadata = pageMeta("/word-auto-typer/", TITLE, DESCRIPTION);
 export default function WordAutoTyper() {
   return <article className="prose seo-landing"><Breadcrumbs items={[{name:"Word auto typer",path:"/word-auto-typer/"}]} />
-    <p className="kicker">Microsoft Word add-in</p><h1>A Microsoft Word auto typer inside your document.</h1>
+    <p className="kicker">Microsoft Word add-in</p><h1>Auto typer for Microsoft Word, inside your document.</h1>
     <PageByline updated={PAGE_UPDATED["/word-auto-typer/"]} />
-    <p className="seo-summary">TypeWit’s Word add-in enters text you approve into the open Word document beside it, at the rhythm and finish time you choose. Add it yourself in Word on the web, or have an administrator deploy it to Word for Windows and Mac. Keep the document and panel open while it runs; Free covers 250 words a day.</p>
+    <p className="seo-summary">TypeWit is an auto typer for Microsoft Word that enters your approved text through an add-in, at the rhythm and finish time you choose. Add it yourself in Word on the web, or have an administrator deploy it to Word for Windows and Mac. Keep the document and panel open while it runs; Free covers 250 words a day.</p>
     <div className="row"><Link href="/signup/" className="btn btn-primary">Create a free account</Link><Link href="/app/connections/#word" className="btn btn-secondary">Word setup instructions</Link></div>
     <p className="hint">For authorized testing. Check your Word host’s setup requirements below.</p>
     <h2>How to set up the Word add-in</h2>

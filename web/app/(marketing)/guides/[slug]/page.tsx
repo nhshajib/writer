@@ -9,7 +9,7 @@ export const dynamicParams = false;
 export function generateStaticParams() { return GUIDES.map(g => ({ slug: g.slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params; const guide = GUIDES.find(g => g.slug === slug);
-  return guide ? pageMeta(`/guides/${slug}/`, guide.title, guide.description, { openGraph: { type: "article", publishedTime: guide.published, modifiedTime: guide.updated, images: [{ url: `${SITE_URL}/guides/${slug}/og.png`, width: 1200, height: 630, alt: guide.title }] }, twitter: { images: [`${SITE_URL}/guides/${slug}/og.png`] } }) : {};
+  return guide ? pageMeta(`/guides/${slug}/`, guide.metaTitle ?? guide.title, guide.description, { openGraph: { type: "article", publishedTime: guide.published, modifiedTime: guide.updated, images: [{ url: `${SITE_URL}/guides/${slug}/og.png`, width: 1200, height: 630, alt: guide.title }] }, twitter: { images: [`${SITE_URL}/guides/${slug}/og.png`] } }) : {};
 }
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params; const guide = GUIDES.find(g => g.slug === slug);

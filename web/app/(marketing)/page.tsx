@@ -8,8 +8,8 @@ import { GUIDES } from "@/lib/search-content";
 import { DAY_PASS_PRICE, FACEBOOK_URL, PRO_PRICE, SAASHUB_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { ORGANIZATION_ID, SOFTWARE } from "@/lib/structured-data";
 
-const HOME_TITLE = "TypeWit — Free Auto Typer for Google Docs & Word";
-const HOME_DESCRIPTION = "TypeWit schedules text entry into Google Docs without a Chrome extension, plus Microsoft Word via an add-in. Keep formatting and start free.";
+const HOME_TITLE = "TypeWit — Auto Typer for Google Docs & Word";
+const HOME_DESCRIPTION = "TypeWit enters your approved text into Google Docs and Word, keeping supported formatting. Try 250 words a day free, or a $3.99 Day Pass for 24 hours.";
 
 export const metadata: Metadata = {
   ...pageMeta(
@@ -66,8 +66,8 @@ export default function Home() {
             <br />Entered at<br className="desktop-break" /> your pace.
           </p>
           <p className="home-description">
-            TypeWit is an auto typer for Google Docs and Word. Paste formatted
-            text, choose a rhythm, and control every session.
+            TypeWit is an auto typer for Google Docs and Word. Enter your approved
+            draft gradually, keeping supported headings, bold, italic, bullets and highlights.
           </p>
           <div className="home-actions">
             <Link href="/signup/" className="btn btn-primary" id="hero-cta">
@@ -101,15 +101,13 @@ export default function Home() {
         <section className="home-intro" aria-labelledby="what-title">
           <h2 id="what-title">What is TypeWit?</h2>
           <p>
-            TypeWit is an auto typer that enters text you have already written into a Google Doc or a Microsoft Word
-            document, gradually, over a time you choose. Paste your text with its headings, bold, italic, bullets and
-            highlights, pick a rhythm such as Natural or Steady, review the exact words and approve. TypeWit then enters
-            them in steps and keeps an activity log you can download. You can pause, resume or stop from your phone or
-            computer at any point.
+            This automatic typer enters text you have already written over a time you choose. Select Natural or Steady,
+            review the exact words and approve. You can pause, resume or stop a session from your phone or computer,
+            then download its activity log.
           </p>
           <p>
-            It doesn&apos;t write or rewrite anything: the words are yours. It&apos;s built for authorized document-entry
-            testing, demonstrations and accessible entry, under the <Link href="/responsible-use/">Responsible Use Agreement</Link>.
+            Use this document typer for authorized document-entry testing, demonstrations and accessible entry.
+            It doesn&apos;t write or rewrite content. Follow the <Link href="/responsible-use/">Responsible Use Agreement</Link>.
           </p>
         </section>
 
@@ -132,11 +130,21 @@ export default function Home() {
         <section className="home-plans" aria-labelledby="plans-title">
           <h2 id="plans-title">Plans</h2>
           <ul>
-            <li><strong>Free</strong><span>250 words a day and one-hour sessions, with no card.</span></li>
-            <li><strong>Day Pass · {DAY_PASS_PRICE}</strong><span>Unlimited words for 24 hours. Pay once, no renewal.</span></li>
+            <li><strong>Free</strong><span>Use the auto typer free for 250 words a day, formatted paste and one-hour sessions, with no card.</span></li>
+            <li><strong>Day Pass · {DAY_PASS_PRICE}</strong><span>An auto typer Day Pass gives unlimited words for 24 hours. Pay once, no renewal.</span></li>
             <li><strong>Pro · {PRO_PRICE.month.amount}/month</strong><span>Or {PRO_PRICE.year.total} a year. Drafting rhythm, scheduled starts and sessions up to a week.</span></li>
           </ul>
           <Link href="/pricing/">Compare plans <Icon.arrowRight /></Link>
+        </section>
+
+        <section className="home-intro" aria-labelledby="fit-title">
+          <h2 id="fit-title">What makes the best auto typer for your workflow?</h2>
+          <p>
+            Choose by where entry runs and what you need to control. TypeWit&apos;s Google Docs sessions run in the
+            cloud after you close your laptop; Word entry uses an add-in and needs the document open. Both let you
+            approve your own text and keep supported formatting. Test a short sample on Free before choosing a paid plan.
+          </p>
+          <Link href="/guides/choose-google-docs-auto-typer/">Use the comparison checklist <Icon.arrowRight /></Link>
         </section>
 
         <section className="home-guides" aria-labelledby="guides-title">

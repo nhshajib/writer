@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { pageMeta } from "@/lib/seo";
 import { GUIDES } from "@/lib/search-content";
-export const metadata = pageMeta("/guides/", "Google Docs & Word Auto Typer Guides", "Guides to auto typing in Google Docs and Word: scheduling text, keeping pasted formatting, voice typing, extension vs. cloud auto typers and version history.");
+export const metadata = pageMeta("/guides/", "Google Docs & Word Auto Typer Guides", "Guides to auto typing in Google Docs and Word: scheduling text, keeping formatting, voice typing, extension vs. cloud tools and version history.");
 export default function Guides() {
   return <article className="prose seo-hub"><Breadcrumbs items={[{ name: "Guides", path: "/guides/" }]} />
     <p className="kicker">TypeWit guides</p><h1>Google Docs &amp; Word auto typer guides.</h1>
