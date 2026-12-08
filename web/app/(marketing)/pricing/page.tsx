@@ -92,7 +92,6 @@ function PricingContent() {
             Use the auto typer free, <span className="soft">or choose Day Pass or Pro.</span>
           </h1>
           <p className="lead">Use the auto typer free for 250 words a day, including formatted paste. No card needed.</p>
-          <p className="pricing-summary">Free sessions run for up to 60 minutes. The Day Pass is {DAY_PASS_PRICE} for 24 hours of unlimited words and doesn’t renew. Pro is {PRO_PRICE.month.amount} a month or {PRO_PRICE.year.total} a year and adds scheduled starts, the Drafting rhythm and sessions up to a week, with a 7-day trial for eligible new subscribers. See <Link href="/faq/">common questions</Link> and how <Link href="/guides/schedule-text-google-docs/">scheduling works</Link>.</p>
           {canceled && (
             <p className="alert alert-info pricing-note" role="status">
               Checkout was canceled. You haven't been charged.
@@ -131,6 +130,7 @@ function PricingContent() {
         </div>
         <p className="hint pricing-disclosure">Eligible new Pro subscribers get 7 days free with a card. Then $6.99/month or $60/year, paid upfront and renewed automatically until canceled. Cancel before the trial ends to avoid the first charge. Taxes may apply. Existing subscribers can manage their plan in <Link href="/app/billing/">Plan &amp; usage</Link>.</p>
         <h2 className="section-title">Looking for the cheapest auto typer?</h2>
+        <p className="pricing-compare-note pricing-summary">Free sessions run for up to 60 minutes. The Day Pass is {DAY_PASS_PRICE} for 24 hours of unlimited words and doesn’t renew. Pro is {PRO_PRICE.month.amount} a month or {PRO_PRICE.year.total} a year and adds scheduled starts, the Drafting rhythm and sessions up to a week, with a 7-day trial for eligible new subscribers. See <Link href="/faq/">common questions</Link> and how <Link href="/guides/schedule-text-google-docs/">scheduling works</Link>.</p>
         <p className="pricing-compare-note">Start with Free if 250 words a day covers your test. For a longer one-off task, Day Pass costs {DAY_PASS_PRICE} for 24 hours without renewal. For regular use, compare Pro&apos;s monthly and yearly billing above. Choose by your actual word allowance and session length; these are TypeWit&apos;s prices, not a market-wide price ranking.</p>
         <h2 id="compare-title" className="section-title">Compare every feature</h2>
         <p id="compare-note" className="pricing-compare-note"><strong>Monthly and yearly Pro include the same features.</strong> This table compares access across Free, Day Pass and Pro.</p>

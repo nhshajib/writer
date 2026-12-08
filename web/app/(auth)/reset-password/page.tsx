@@ -61,8 +61,8 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth">
-      <div className="auth-box">
+    <div className="signin-reset">
+      <div>
         <h1 id="reset-title">Choose a new password</h1>
         {stage === "checking" && <p className="sub" role="status">Checking your reset link…</p>}
         {stage === "expired" && (
@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
           </div>
         )}
         {stage === "ready" && (
-          <form className="auth-form" onSubmit={onSubmit} aria-labelledby="reset-title" noValidate>
+          <form className="signin-form" onSubmit={onSubmit} aria-labelledby="reset-title" noValidate>
             <div className="field">
               <label className="label" htmlFor="new-password">New password</label>
               <PasswordField id="new-password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="new-password-hint" />

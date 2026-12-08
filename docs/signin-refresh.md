@@ -1,6 +1,6 @@
 # TypeWit sign-in refresh
 
-The sign-in screen now presents Google, Discord and one Continue with Email button. It uses TypeWit's existing logo, Inter font and light/dark palette, with a small custom SVG document illustration. Login tabs, the split-card frame and carousel are absent from sign-in; signup and password recovery retain their established layouts.
+The sign-in screen now presents Google, Discord and one Continue with Email button. It uses TypeWit's existing logo, Inter font and light/dark palette, with a small custom SVG document illustration. Login tabs, the split-card frame and carousel are gone. Since December 2026, sign-up and password recovery use the same focused shell (brand header, centred intro, 56px fields, the same provider buttons and footer), so the three screens read as one flow; sign-up links back with "Already have an account? Sign in".
 
 Email is progressive disclosure into the existing email/password sign-in flow. This preserves current accounts, password visibility, confirmation resend, password reset, safe next destinations and age/terms onboarding. No Apple button is advertised because TypeWit's configured frontend supports Google and Discord. No new provider, password field, phone method, database change or auth policy is introduced.
 

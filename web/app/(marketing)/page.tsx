@@ -137,7 +137,15 @@ export default function Home() {
           <Link href="/pricing/">Compare plans <Icon.arrowRight /></Link>
         </section>
 
-        <section className="home-intro" aria-labelledby="fit-title">
+        <section className="home-guides" aria-labelledby="guides-title">
+          <h2 id="guides-title">Guides</h2>
+          <ul>
+            {FEATURED_GUIDES.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}/`}>{g.title}</Link></li>)}
+          </ul>
+          <Link href="/guides/">All guides <Icon.arrowRight /></Link>
+        </section>
+
+        <section className="home-intro home-fit" aria-labelledby="fit-title">
           <h2 id="fit-title">What makes the best auto typer for your workflow?</h2>
           <p>
             Choose by where entry runs and what you need to control. TypeWit&apos;s Google Docs sessions run in the
@@ -145,14 +153,6 @@ export default function Home() {
             approve your own text and keep supported formatting. Test a short sample on Free before choosing a paid plan.
           </p>
           <Link href="/guides/choose-google-docs-auto-typer/">Use the comparison checklist <Icon.arrowRight /></Link>
-        </section>
-
-        <section className="home-guides" aria-labelledby="guides-title">
-          <h2 id="guides-title">Guides</h2>
-          <ul>
-            {FEATURED_GUIDES.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}/`}>{g.title}</Link></li>)}
-          </ul>
-          <Link href="/guides/">All guides <Icon.arrowRight /></Link>
         </section>
       </div>
       <JsonLd data={STRUCTURED_DATA} />

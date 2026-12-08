@@ -110,48 +110,49 @@ function SignupForm() {
 
   if (sent) {
     return (
-      <div className="auth">
-        <div className="auth-box" role="status">
+      <div role="status">
+        <div className="signin-intro">
           <h1>Check your email</h1>
-          <p className="sub">We sent a confirmation link to <strong>{email}</strong>. Open it, then confirm your age to finish setting up.</p>
-          <div className="auth-form">
+          <p>We sent a confirmation link to <strong>{email}</strong>. Open it, then confirm your age to finish setting up.</p>
+        </div>
+          <div className="signin-form">
             <button type="button" className="btn btn-block" onClick={resend} disabled={resending}>{resending ? "Sending…" : "Send the email again"}</button>
             <button type="button" className="link-btn" onClick={() => { setSent(false); setResent(null); }}>Use a different email</button>
             {resent && <p className="alert alert-info">{resent}</p>}
-            <p className="small muted center">Already confirmed? <Link href="/login/">Sign in</Link></p>
           </div>
-        </div>
+        <p className="signin-join">Already confirmed? <Link href="/login/">Sign in</Link></p>
       </div>
     );
   }
 
   if (refused) {
     return (
-      <div className="auth">
-        <div className="auth-box" role="status">
+      <div role="status">
+        <div className="signin-intro">
           <h1>Sorry, you can&apos;t join yet</h1>
-          <p className="sub">
+          <p>
             TypeWit isn&apos;t available to you at the moment. If you think this is a mistake, a parent, guardian or teacher can
             email us from the <Link href="/support/">help page</Link>.
           </p>
-          <p className="center mt-6"><Link href="/" className="btn btn-secondary">Back to the home page</Link></p>
         </div>
+        <Link href="/" className="btn btn-block signin-email">Back to the home page</Link>
       </div>
     );
   }
 
   const strong = password.length >= 8;
   return (
-    <div className="auth">
-      <div className="auth-box">
-        <h1 id="signup-title">Create your account</h1>
-        <p className="sub">Free plan, no card needed. We’ll ask your age next.</p>
+    <div>
+        <div className="signin-intro">
+          <h1 id="signup-title">Create your account</h1>
+          <p>Free plan, no card needed. We’ll ask your age next.</p>
+        </div>
 
-        <form className="auth-form signup" onSubmit={onSubmit} noValidate aria-labelledby="signup-title">
+        <form className="signin-form signup" onSubmit={onSubmit} noValidate aria-labelledby="signup-title">
           <fieldset className="signup-account" disabled={busy}>
             <legend className="sr-only">Your account</legend>
-            <SocialSignInButtons busy={busy} onContinue={social} />
-            <p className="or">or with email</p>
+            <SocialSignInButtons busy={busy} onContinue={social} prominent />
+            <p className="signin-divider">or with email</p>
             <div className="field">
               <label className="label" htmlFor="email">Email</label>
               <input id="email" type="email" autoComplete="email" inputMode="email" required value={email} placeholder="you@gmail.com"
@@ -183,13 +184,13 @@ function SignupForm() {
               {problems.agree && <p id="agree-error" className="error-text">{problems.agree}</p>}
             </div>
             {error && <p className="alert alert-error" role="alert">{error}</p>}
-            <button type="submit" className="btn btn-primary btn-lg btn-block">
+            <button type="submit" className="btn btn-primary btn-block signin-submit">
               {busy ? "Creating account…" : "Create free account"}
             </button>
           </fieldset>
         </form>
+        <p className="signin-join">Already have an account? <Link href={next === "/app/" ? "/login/" : `/login/?next=${encodeURIComponent(next)}`}>Sign in</Link></p>
         <p className="auth-fine">For authorized use only. Academic cheating and false claims of authorship aren&apos;t allowed.</p>
-      </div>
     </div>
   );
 }

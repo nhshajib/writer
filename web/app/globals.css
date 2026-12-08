@@ -2760,7 +2760,7 @@ body:has(.lp-hero) { background: var(--bg); }
 /* Questions: an editorial introduction beside individual disclosure cards. */
 .faq-page { padding-block: 24px 64px; }
 .faq-layout { display: grid; grid-template-columns: minmax(0,0.9fr) minmax(0,1.1fr); gap: 64px; padding-block: 32px; }
-.faq-introduction { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
+.faq-introduction { display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; align-self: start; position: sticky; top: 96px; }
 .faq-introduction h1 { font-size: clamp(2.25rem,4vw,3.25rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1.08; }
 .faq-introduction p { color: var(--text-2); max-width: 350px; margin-bottom: 20px; }
 .faq-introduction .btn { border-radius: 999px; }
@@ -3209,7 +3209,7 @@ body:has(.lp-hero) { background: var(--bg); }
 .faq-more li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.4rem; min-height: 44px; border-bottom: 1px solid var(--border); color: var(--muted); }
 .faq-more li:last-child { border-bottom: 0; }
 .faq-more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; }
-.pricing-summary { max-width: 640px; margin: 1rem auto 0; font-size: 0.9375rem; line-height: 1.65; color: var(--text-2); }
+
 .pricing-summary a { display: inline; }
 .how-shot figcaption a { text-decoration: underline; text-underline-offset: 2px; }
 
@@ -3267,3 +3267,52 @@ body:has(.lp-hero) { background: var(--bg); }
 }
 
 .signin-page button { min-height: 48px; }
+
+/* ---------------------------------------------------------------------------
+ * Join and password reset share the sign-in shell: centred intro, 56px fields,
+ * the same provider buttons. Only what sign-in doesn't already style is here.
+ * ------------------------------------------------------------------------- */
+.signin-form.signup .signup-account { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.signin-form .signin-divider { margin: 0; }
+.signin-form .signup-rule { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; }
+.signin-form .signup-rule.met { color: var(--green); font-weight: 550; }
+.signin-form .signup-rule svg { width: 16px; height: 16px; }
+.signin-form .signup-agree { padding: 0; border: 0; background: transparent; }
+.signin-form .signup-agree .check { display: flex; align-items: flex-start; gap: 12px; min-height: 0; margin: 0; padding: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-2); cursor: default; }
+.signin-form .signup-agree .check input { flex: none; width: 20px; height: 20px; margin-top: 2px; cursor: pointer; }
+.signin-form .signup-agree label { cursor: pointer; }
+.signin-form .signup-agree .link-btn.inline { min-height: 0; padding: 0; margin: 0; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; white-space: normal; }
+.signin-page .auth-fine { margin: 8px 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--muted); text-align: center; }
+.signin-reset h1 { text-align: center; font-size: clamp(1.625rem, 5vw, 2rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.035em; }
+.signin-reset .sub { margin-top: 8px; text-align: center; color: var(--muted); font-size: 0.9375rem; line-height: 1.5; }
+.signin-reset .signin-form { margin-top: 32px; }
+.signin-reset .center { text-align: center; }
+
+/* Homepage overview: every section's closing link sits on its own line with a 16px arrow
+   (an unsized icon here once rendered page-wide). Plans and Guides pair; the rest span the row. */
+.home-more > section > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; color: var(--accent); font-size: 0.875rem; font-weight: 600; }
+.home-more > section > a svg { width: 16px; height: 16px; flex: none; }
+.home-fit { grid-column: 1 / -1; }
+
+/* Phone: toolbar rows wrap rather than scroll sideways, so highlight, link and paste are never hidden off-edge. */
+@media (max-width: 767px) {
+  .editor-primary, .editor-secondary { flex-wrap: wrap; overflow-x: visible; row-gap: 4px; }
+  .faq-introduction { position: static; }
+}
+/* How it works byline: the same small, quiet line the guides use. */
+.information-page .updated { margin: -1.5rem 0 2.5rem; font-size: 0.875rem; color: var(--muted); }
+
+/* Readable measure and size (skills' type rules): body copy keeps to ~70 characters per line on
+   wide screens and at least 16px on phones; metadata and fine print stay smaller on purpose. */
+.information-section > p, .information-section .how-note, .home-intro p,
+.pricing-compare-note, .pricing-grid-section > .hint, .pricing-disclosure { max-width: 68ch; }
+.pricing-grid-section > .hint, .pricing-disclosure { margin-inline: auto; }
+@media (max-width: 767px) {
+  .home-card p, .home-plans li, .home-more p { font-size: 1rem; }
+  .pricing-grid-section .pricing-intro, .plan .ticks li { font-size: 0.9375rem; }
+}
+/* Sentence case instead of tracked-out capitals for the two small labels (frontend-design: all-caps labels read as template). */
+.home-eyebrow, .home-frame .home-eyebrow { text-transform: none; letter-spacing: 0; font-size: 0.875rem; font-weight: 600; color: var(--text-2); }
+.footer-eyebrow { text-transform: none; letter-spacing: 0; }
+/* Join: taller lines so each inline policy link is a 24px-high target (WCAG 2.5.8). */
+.signin-form .signup-agree .check { font-size: 0.9375rem; line-height: 1.75; }
