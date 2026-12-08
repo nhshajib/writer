@@ -1,6 +1,6 @@
 # TypeWit keyword implementation — 2026-12-07
 
-Base: `0d88c7601ad889d8bcfb976fa7d2a2018c86cafe` on main. Scope: public website copy, discovery metadata and their checks in web/. No price, payment, authentication, backend or session behavior changes.
+Base: `0d88c7601ad889d8bcfb976fa7d2a2018c86cafe` on main. Scope: public website copy, discovery metadata and their checks in web/. The owner subsequently authorized repairing dependency audit findings and merging once verified. No price, payment, authentication, backend or session behavior changes.
 
 ## Keyword allocation
 
@@ -77,7 +77,8 @@ Titles below are the rendered search/social titles, including branding. Descript
 - web/app/(marketing)/how-it-works/page.tsx
 - web/scripts/check-seo.mjs
 - web/docs/keyword-implementation-2026-12-07.md
-- .github/workflows/ci.yml — verification-only: continue collecting typecheck/build/test evidence after audit failure, then explicitly fail the job; the security gate remains enforced.
+- web/package.json — pinned compatible patched overrides for cross-spawn, minimatch and ws.
+- web/package-lock.json — npm-generated resolution; all direct dependencies retain their existing versions.
 
 ## Verification and review
 - Existing CI executes npx tsc --noEmit via npm run typecheck, lint, npm run build, npm run seo:check and the full mock-API browser suite.
@@ -85,5 +86,6 @@ Titles below are the rendered search/social titles, including branding. Descript
 - The sitemap catalogue remains exactly 24 public URLs, including all 10 guides. No routes are added or removed; Vercel remains non-indexable.
 - The guide navigation test changes only the expected visible scheduling-guide title. Its link, breadcrumb, fragment navigation and related-reading assertions remain.
 - Baseline CI on main failed only the existing homepage-title assertion: the page said “Free Auto Typer” while the test expected “Auto Typer”. The new home title meets the keyword brief and that original assertion without weakening it.
-- A fresh run also finds existing dependency advisories in cross-spawn (critical), minimatch and ws (high). Dependency files remain untouched. The CI audit is still enforced as a final failing gate; verification continues so required build/test evidence is available. Resolve these in a separate dependency change before merging.
-- Build/typecheck results and run links belong in the PR after execution. Main must remain unchanged until a separate review and merge.
+- A fresh run found existing dependency advisories in cross-spawn (critical), minimatch and ws (high). After the owner authorized fixing and merging, npm regenerated the lock with cross-spawn 7.1.2, minimatch 11.0.11 and ws 8.23.1. minimatch also updates @isaacs/nonrecursive-glob-match from 1.0.3 to 1.1.0. All other locked package entries are unchanged. The candidate npm audit reports zero vulnerabilities.
+- The normal fail-fast dependency audit is restored exactly as on main. The temporary read-only lock-generation workflow is removed from the final tree. No audit exceptions or ignored advisories are added.
+- Build/typecheck results and run links belong in the PR after execution. The owner authorized merging after the dependency repairs and all required checks pass.
