@@ -42,6 +42,17 @@ test('pricing shows three plans and the Pro billing choice sends the correct int
   const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze();
   expect(result.violations.map(v=>v.id)).toEqual([]);
 });
+test('a plan chosen before signing up continues to checkout once signed in', async ({page}) => {
+  const intervals:string[]=[];
+  await page.route('**/functions/v1/billing/checkout',async route=>{
+    intervals.push(route.request().postDataJSON().interval);
+    await route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Checkout test response'})});
+  });
+  await page.goto('/pricing/?plan=day');
+  await expect.poll(()=>intervals).toEqual(['day']);
+  await expect(page.getByRole('alert').filter({hasText:'Checkout test response'})).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
+});
 test('plain input keeps literal Markdown characters and leading, blank and trailing lines', async ({page,request}) => {
   await page.goto('/app/new/');
   const source='  # Literal **characters** stay.\n\nA final line.\n';

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { api } from "@/lib/api";
 import { DAY_PASS_FEATURES, FREE_FEATURES, PLAN_COMPARISON } from "@/lib/plans";
@@ -52,10 +52,21 @@ function PricingContent() {
   const [busy, setBusy] = useState(false);
   const [billing, setBilling] = useState<"month" | "year">("year");
   const [error, setError] = useState<string | null>(null);
+  const startProRef = useRef<((interval: Interval) => Promise<void>) | null>(null);
 
   useEffect(() => {
-    supabase().auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
-    setCanceled(new URLSearchParams(window.location.search).get("checkout") === "canceled");
+    const params = new URLSearchParams(window.location.search);
+    setCanceled(params.get("checkout") === "canceled");
+    // A guest who chose a plan signs up first and comes back here with it: carry on to checkout.
+    const chosen = params.get("plan");
+    supabase().auth.getSession().then(({ data }) => {
+      setSignedIn(Boolean(data.session));
+      if (data.session && (chosen === "day" || chosen === "month" || chosen === "year")) {
+        window.history.replaceState(null, "", window.location.pathname);
+        if (chosen !== "day") setBilling(chosen);
+        void startProRef.current?.(chosen);
+      }
+    });
   }, []);
 
   async function startPro(interval: Interval) {
@@ -68,7 +79,7 @@ function PricingContent() {
       const { data, error: sessionError } = await supabase().auth.getSession();
       if (sessionError) throw new Error("Couldn't check your sign-in. Please try again.");
       if (!data.session) {
-        router.push("/signup?next=/pricing");
+        router.push(`/signup/?next=${encodeURIComponent(`/pricing/?plan=${interval}`)}`);
         setBusy(false);
         return;
       }
@@ -80,6 +91,8 @@ function PricingContent() {
       setBusy(false);
     }
   }
+
+  startProRef.current = startPro;
 
   const tick = (t: React.ReactNode, key: string) => <li key={key}><Icon.check /><span>{t}</span></li>;
 

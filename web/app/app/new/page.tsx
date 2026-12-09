@@ -10,7 +10,7 @@ import { WorkWindowControls } from "@/components/app/WorkWindowControls";
 import type { WorkWindow } from "../../../../supabase/functions/_shared/workWindow";
 import { RichTextEditor } from "@/components/app/RichTextEditor";
 import { PlanLock, UpgradeNote } from "@/components/app/PlanLock";
-import { lockedProps, lockedWrap } from "@/components/app/UpgradeSheet";
+import { lockedProps, lockedWrap, useUpgrade } from "@/components/app/UpgradeSheet";
 import { canUse, PLAN_NAME, planForMinutes } from "@/lib/plans";
 import { DURATIONS } from "@/lib/durations";
 
@@ -324,6 +324,7 @@ export default function NewSessionPage() {
   }, [text, format]);
 
   const isPro = plan === "pro";
+  const upgrade = useUpgrade();
   const dailyWords = PLAN_LIMITS[plan].dailyWords;
   // The server checks the day's remaining words, not the plan's daily total.
   const wordsLeft = dailyWords === null ? Infinity : Math.max(0, dailyWords - dashboard.wordsToday);
@@ -603,6 +604,8 @@ export default function NewSessionPage() {
     if (problem) {
       setStepError(problem.message);
       reveal(problem.field, problem.open);
+      // Too many words is the one problem a purchase solves: offer it right away.
+      if (problem.message === wordLimitMessage) upgrade("unlimitedWords");
       return;
     }
     if (!current) { setStepError("Checking your schedule. Please try again in a moment."); return; }
@@ -751,8 +754,16 @@ export default function NewSessionPage() {
                 {words.toLocaleString()} {words === 1 ? "word" : "words"} · {plainText.length.toLocaleString()} characters
                 {Number.isFinite(limits.words) && ` · ${limits.words.toLocaleString()} left today on ${PLAN_NAME[plan]}`}
               </span>
-              {overWords && <Link href="/app/billing" className="small">Get unlimited words</Link>}
             </div>
+            {overWords && (
+              <div className="word-limit-offer" role="status">
+                <p>
+                  <strong>{(words - limits.words).toLocaleString()} {words - limits.words === 1 ? "word" : "words"} over today&apos;s free limit.</strong>{" "}
+                  A Day Pass gives you unlimited words for 24 hours, or try Pro free for 7 days.
+                </p>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => upgrade("unlimitedWords")}>Unlock unlimited words</button>
+              </div>
+            )}
           </div>
         </div>
 

@@ -268,6 +268,8 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .alert-error { background: var(--red-soft); border-color: transparent; color: var(--red); }
 .alert-info { background: var(--accent-soft); border-color: transparent; color: var(--text); }
 .alert .link-btn { min-height: 0; }
+.alert-success:has(.btn) { flex-wrap: wrap; align-items: center; }
+.alert-success .btn { margin-left: auto; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 0.35rem; height: 22px; padding: 0 0.5rem; border-radius: 6px;
@@ -2218,6 +2220,10 @@ a.row-item:active, button.row-item:active { background: var(--surface-2); }
 .choice:has(input:disabled) .plan-lock, .rhythm-card:disabled .plan-lock, .check:has(input:disabled) .plan-lock { opacity: 1; }
 .text-actions .btn .plan-lock { margin-left: 0.35rem; }
 .upgrade-note { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; padding: 0.85rem 1rem; border-radius: 12px; background: var(--accent-soft); color: var(--text-2); font-size: 0.875rem; line-height: 1.55; }
+.word-limit-offer { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 12px; background: var(--accent-soft); color: var(--text-2); font-size: 0.9375rem; line-height: 1.5; }
+.word-limit-offer p { margin: 0; flex: 1 1 16rem; }
+.word-limit-offer .btn { flex: 0 0 auto; }
+@media (max-width: 640px) { .word-limit-offer .btn { flex: 1 1 100%; min-height: 44px; } }
 .upgrade-note > svg { flex: none; width: 16px; height: 16px; margin-top: 0.15rem; color: var(--accent); }
 .upgrade-note strong { color: var(--text); }
 .quick-session .upgrade-section { border-top: 1px solid var(--border); }

@@ -201,7 +201,14 @@ test("Free shows what Pro adds without blocking the free flow, and the server re
   await toStep(page, 2);
   await page.getByLabel("Text to enter").fill("w ".repeat(251).trim());
   await expect(page.getByText(/250 left today on Free/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get unlimited words" })).toBeVisible();
+  await expect(page.getByText(/1 word over today's free limit/)).toBeVisible();
+  // Going over the limit offers the purchase right there, in the upgrade pop-up.
+  await page.getByRole("button", { name: "Unlock unlimited words" }).click();
+  const sheet = page.getByRole("dialog", { name: "Unlock unlimited words" });
+  await expect(sheet.getByRole("button", { name: /Get a Day Pass/ })).toBeVisible();
+  await expect(sheet.getByText(/Your text stays saved/)).toBeVisible();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toHaveCount(0);
   await page.getByLabel("Text to enter").fill(TEXT);
   await toStep(page, 4);
   await expect(page.getByRole("radio", { name: /Typing speed/ })).toBeDisabled();

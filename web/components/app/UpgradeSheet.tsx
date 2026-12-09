@@ -76,7 +76,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
     setBusy(offer);
     setError(null);
     try {
-      await startCheckout(offer);
+      await startCheckout(offer, window.location.pathname);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't open checkout.");
       setBusy(null);
@@ -94,6 +94,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
           <div className="upgrade">
             <span className="upgrade-icon" aria-hidden="true"><Icon.lock /></span>
             <p className="upgrade-text">{copy.text}</p>
+            {feature === "unlimitedWords" && <p className="upgrade-note-line">Your text stays saved on this device while you check out.</p>}
             {isMinor(profile)
               ? <p className="alert alert-info">Paid plans have to be bought by an adult. A parent or guardian can contact us from the <Link href="/support/">help page</Link>.</p>
               : (

@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { ACTIVE_STATUSES, PLAN_LIMITS, useDashboard } from "@/lib/dashboard";
 import { PRO_PRICE, YEARLY_SAVING } from "@/lib/site";
 import { PRO_FEATURES } from "@/lib/plans";
-import { isMinor, startCheckout } from "@/lib/billing";
+import { isMinor, startCheckout, takeCheckoutReturn } from "@/lib/billing";
 import { dailyResetTime, span, when } from "@/lib/time";
 
 type Interval = "year" | "month";
@@ -34,10 +34,12 @@ export default function BillingPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<string | null>(null);
 
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("checkout");
     setCheckout(value);
+    if (value === "success") setReturnTo(takeCheckoutReturn());
     const sessionId = new URLSearchParams(window.location.search).get("session_id");
     if (value === "success" && sessionId) {
       let cancelled = false;
@@ -46,10 +48,10 @@ export default function BillingPage() {
         .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : "Payment verification is pending. Please refresh."); });
       return () => { cancelled = true; };
     }
-    // The webhook can land a moment after Stripe sends people back.
+    // The webhook can land a few seconds after Stripe sends people back: check a few times.
     if (value === "success") {
-      const timer = setTimeout(refresh, 2500);
-      return () => clearTimeout(timer);
+      const timers = [2500, 6000, 12000, 25000].map((ms) => setTimeout(refresh, ms));
+      return () => timers.forEach(clearTimeout);
     }
   }, [refresh]);
 
@@ -64,7 +66,10 @@ export default function BillingPage() {
     setBusy(true);
     setError(null);
     try {
-      await startCheckout(offer);
+      // A saved draft means the person was setting up a session: offer the way back to it after paying.
+      let draft = false;
+      try { draft = Boolean(localStorage.getItem("typewit.draft")); } catch { /* Browser storage is optional. */ }
+      await startCheckout(offer, draft ? "/app/new/" : undefined);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't start checkout.");
       setBusy(false);
@@ -93,6 +98,7 @@ export default function BillingPage() {
           <p className="alert alert-success" role="status">
             <span>Thank you! {isPro ? "You're on Pro." : profile.plan === "day_pass" ? "Your Day Pass is active." : "Your plan is updating; this can take a few seconds."}{" "}
               {profile.plan === "free" && <button type="button" className="link-btn" onClick={refresh}>Refresh</button>}</span>
+            {returnTo && profile.plan !== "free" && <Link href={returnTo} className="btn btn-primary btn-sm">{returnTo.startsWith("/app/new") ? "Back to your session" : "Continue where you left off"}</Link>}
           </p>
         )}
         {checkout === "canceled" && <p className="alert alert-info" role="status">Checkout was canceled. You haven&apos;t been charged.</p>}
