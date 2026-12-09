@@ -212,7 +212,7 @@ test("tapping a Pro feature on Free opens a simple upgrade sheet that closes wit
   await drafting.click({ force: true });
   const sheet = page.getByRole("dialog", { name: "Unlock drafting rhythm" });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "Try Pro free for 7 days" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Try Pro free for 3 days" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Compare plans" })).toHaveAttribute("href", "/app/billing/");
   await expectNoAxeViolations(page);
   await sheet.getByRole("button", { name: /^Close/ }).click();

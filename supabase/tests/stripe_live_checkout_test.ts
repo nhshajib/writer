@@ -375,7 +375,7 @@ Deno.test("Checkout Studio options retain plan prices, owner metadata, subscript
       } else {
         assertEquals(p.get("mode"), "subscription");
         assertEquals(p.get("payment_method_collection"), "always");
-        assertEquals(p.get("subscription_data[trial_period_days]"), "7");
+        assertEquals(p.get("subscription_data[trial_period_days]"), "3");
         assertEquals(p.get("subscription_data[metadata][user_id]"), f.owner);
         assertEquals(p.get("success_url"), "https://app.example.invalid/account?checkout=success");
       }
@@ -453,7 +453,7 @@ Deno.test("security: aliased trial checkouts block races and never silently char
     f.state.open = null;
     f.state.reservation = "available";
     assertEquals((await f.send()).status, 200);
-    assertEquals(f.state.params.get("subscription_data[trial_period_days]"), "7");
+    assertEquals(f.state.params.get("subscription_data[trial_period_days]"), "3");
   } finally {
     f.restore();
   }

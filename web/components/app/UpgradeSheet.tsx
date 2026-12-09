@@ -100,7 +100,7 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
               : (
                 <div className="upgrade-actions">
                   <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("year")}>
-                    {busy === "year" ? "Opening checkout…" : "Try Pro free for 7 days"}
+                    {busy === "year" ? "Opening checkout…" : "Try Pro free for 3 days"}
                   </button>
                   <p className="upgrade-note-line">Then {PRO_PRICE.year.amount}/month billed yearly, or {PRO_PRICE.month.amount} monthly. Cancel any time.</p>
                   {dayPassUnlocks && (

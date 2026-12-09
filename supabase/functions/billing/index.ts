@@ -5,7 +5,7 @@
 //   POST /billing/summary                                    ->  { subscription, card, invoices, email, current_price, outdated_price }
 //   POST /billing/reprice    moves a subscription on an older, higher price to today's price
 //
-// Checkout starts a Pro subscription. The 7-day trial (card required) is only
+// Checkout starts a Pro subscription. The 3-day trial (card required) is only
 // offered if this person's normalized email has never claimed one.
 
 import { DAY_PASS_AMOUNT, DAY_PASS_PRICE, dayPassAmount, grantDayPass } from "../_shared/dayPass.ts";
@@ -25,7 +25,7 @@ import {
   subscriptionHasNotEnded,
 } from "../_shared/stripe.ts";
 
-const TRIAL_DAYS = "7";
+const TRIAL_DAYS = "3"; // Must match TRIAL_DAYS in web/lib/site.ts.
 const ADULT_AGE = 18;
 
 /** Whole years from a month and year of birth; a birthday this month counts as not reached (as in public.age_from). */

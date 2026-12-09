@@ -172,7 +172,7 @@ export default function ManageBillingPage() {
         <section className="card empty" aria-labelledby="free-title">
           <div className="icon"><Icon.card /></div>
           <h2 id="free-title">{profile.plan === "day_pass" ? "Your Day Pass is active" : profile.day_pass_expires_at ? "Your Day Pass has ended" : "You’re on the Free plan"}</h2>
-          <p>{profile.plan === "day_pass" ? "Your pass does not renew. View your payment receipt below, or upgrade to Pro for ongoing access." : profile.day_pass_expires_at ? "Your payment history remains available below. Renew access or explore Pro in Plan & usage." : "There’s nothing to manage yet. Pro removes the daily word limit and starts with 7 days free."}</p>
+          <p>{profile.plan === "day_pass" ? "Your pass does not renew. View your payment receipt below, or upgrade to Pro for ongoing access." : profile.day_pass_expires_at ? "Your payment history remains available below. Renew access or explore Pro in Plan & usage." : "There’s nothing to manage yet. Pro removes the daily word limit and starts with 3 days free."}</p>
           <Link href="/app/billing/" className="btn btn-primary btn-sm">See Pro</Link>
         </section>
       )}

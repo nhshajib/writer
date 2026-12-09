@@ -164,7 +164,7 @@ export default function BillingPage() {
             </div>
           </section>}
           <section className="billing-offer billing-offer-pro" aria-labelledby="upgrade-title">
-            <div className="billing-offer-title"><div><h3 id="upgrade-title">Upgrade to Pro</h3><p className="muted small">More control, every day.</p></div><span className="badge badge-blue">7 days free</span></div>
+            <div className="billing-offer-title"><div><h3 id="upgrade-title">Upgrade to Pro</h3><p className="muted small">More control, every day.</p></div><span className="badge badge-blue">3 days free</span></div>
             <div>
               <div className="seg" role="group" aria-label="Billing period" style={{ "--n": 2, "--i": interval === "year" ? 0 : 1 } as React.CSSProperties}>
                 <button type="button" aria-pressed={interval === "year"} onClick={() => setInterval("year")}>Yearly · {YEARLY_SAVING}</button>
@@ -179,7 +179,7 @@ export default function BillingPage() {
               {tick("Drafting controls, paused edits & saved presets", "controls")}
             </ul>
             <div className="billing-offer-action">
-              {!minor && <><button type="button" className="btn btn-primary btn-block" onClick={() => startTrial(interval)} disabled={busy}>{busy ? "Opening secure checkout…" : "Start 7-day free trial"}</button><p className="hint">Nothing to pay today.</p></>}
+              {!minor && <><button type="button" className="btn btn-primary btn-block" onClick={() => startTrial(interval)} disabled={busy}>{busy ? "Opening secure checkout…" : "Start 3-day free trial"}</button><p className="hint">Nothing to pay today.</p></>}
             </div>
           </section>
         </div>

@@ -759,7 +759,7 @@ export default function NewSessionPage() {
               <div className="word-limit-offer" role="status">
                 <p>
                   <strong>{(words - limits.words).toLocaleString()} {words - limits.words === 1 ? "word" : "words"} over today&apos;s free limit.</strong>{" "}
-                  A Day Pass gives you unlimited words for 24 hours, or try Pro free for 7 days.
+                  A Day Pass gives you unlimited words for 24 hours, or try Pro free for 3 days.
                 </p>
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => upgrade("unlimitedWords")}>Unlock unlimited words</button>
               </div>

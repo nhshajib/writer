@@ -353,7 +353,7 @@ export const GUIDES: Guide[] = [
       ] },
       { heading: "You hit a limit", paragraphs: [
         "Free covers 250 words a day, sessions up to 60 minutes, and one active session. If you have used the words up, the next session waits until tomorrow.",
-        "A $3.99 Day Pass lifts the word cap for 24 hours. Pro lifts it further, with up to three active sessions and sessions up to a week. If you are on the 7-day Pro trial, check whether it has ended.",
+        "A $3.99 Day Pass lifts the word cap for 24 hours. Pro lifts it further, with up to three active sessions and sessions up to a week. If you are on the 3-day Pro trial, check whether it has ended.",
       ] },
       { heading: "Still stuck", paragraphs: [
         "Email support at support@typewit.com. Say what you were doing, what happened, the error message and the session time. A screenshot helps.",
@@ -368,7 +368,7 @@ export const GUIDES: Guide[] = [
   {
     slug: "is-auto-typer-worth-it", published: "2026-11-26", updated: "2026-12-07",
     title: "Is an Auto Typer Worth It? Free, Day Pass or Pro",
-    description: "Is an auto typer worth paying for? Compare TypeWit Free, the $3.99 Day Pass and Pro at $6.99 a month, and try every Pro feature free for 7 days.",
+    description: "Is an auto typer worth paying for? Compare TypeWit Free, the $3.99 Day Pass and Pro at $6.99 a month, and try every Pro feature free for 3 days.",
     summary: "Is an auto typer worth it for your task? It helps when approved text needs to arrive gradually for a test, demonstration or accessible entry. If an immediate transfer is enough, ordinary paste costs nothing.",
     sections: [
       { heading: "What you are actually paying for", paragraphs: [
@@ -383,9 +383,9 @@ export const GUIDES: Guide[] = [
         "One payment, $3.99, for 24 hours from payment confirmation. Unlimited words, one active session, writing hours and blocks, and priority dispatch. It does not renew.",
         "This is the right choice for a single long test. A day of unlimited entry, then it is over. Just make sure every restart and the finish fit before the 24 hours run out, because an unfinished session pauses when access ends.",
       ] },
-      { heading: "Pro, and the 7-day trial", paragraphs: [
+      { heading: "Pro, and the 3-day trial", paragraphs: [
         "Pro is $6.99 a month, or $60 a year, which works out at $5 a month. You get up to three active sessions, sessions up to a week, scheduled starts, the Drafting rhythm, and editing of paused-session text.",
-        "You can try every Pro feature free for 7 days. Stripe asks for a card when you start, but nothing is charged until the trial ends. Cancel before then and you pay nothing. Each person can use the trial once.",
+        "You can try every Pro feature free for 3 days. Stripe asks for a card when you start, but nothing is charged until the trial ends. Cancel before then and you pay nothing. Each person can use the trial once.",
       ] },
       { heading: "Do the maths for your week", paragraphs: [
         "One long test, once: a Day Pass at $3.99 beats a month of Pro. A test every week for a month: Pro at $6.99 a month is cheaper than four Day Passes, and the yearly price is cheaper still.",

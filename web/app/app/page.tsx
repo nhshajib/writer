@@ -1,5 +1,6 @@
 "use client";
 
+import { PlanEndedNotice } from "@/components/app/PlanReminders";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BarChart } from "@/components/app/Charts";
@@ -123,6 +124,7 @@ export default function HomePage() {
       </div>
 
       <div className="home">
+      <PlanEndedNotice />
       {googleStatus === "connected" && <p className="alert alert-success mb-5" role="status">Your Google account is connected.</p>}
       {googleStatus === "error" && <p className="alert alert-error mb-5" role="alert">We couldn&apos;t connect your Google account. Please try again.</p>}
 
