@@ -95,6 +95,12 @@
     X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
+  for = "/unsubscribe/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
   for = "/account/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"

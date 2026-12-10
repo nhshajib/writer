@@ -40,6 +40,8 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html: string;
+  /** Extra headers, such as List-Unsubscribe on marketing email. */
+  headers?: Record<string, string>;
 }
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -59,12 +61,17 @@ export function buildEmail(content: NotificationContent, drip: NotifyDrip, appUr
 export interface EmailConfig {
   apiKey?: string;
   from: string;
+  /** Where replies go, such as a Mailflare inbox on mail.typewit.com. */
+  replyTo?: string;
 }
 
 export function emailConfigFromEnv(): EmailConfig {
   return {
     apiKey: Deno.env.get("RESEND_API_KEY") || undefined,
-    from: Deno.env.get("EMAIL_FROM") || "TypeWit <onboarding@resend.dev>",
+    // TypeWit's own addresses on its verified Resend domain; each can be overridden in the function secrets.
+    from: Deno.env.get("EMAIL_FROM") || "TypeWit Notification <noreply@typewit.com>",
+    // noreply@ isn't read: replies go to the support mailbox (Mailflare).
+    replyTo: Deno.env.get("EMAIL_REPLY_TO") || "support@typewit.com",
   };
 }
 
@@ -82,7 +89,12 @@ export async function sendEmail(
     const res = await fetchFn("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: config.from, to: [to], ...message }),
+      body: JSON.stringify({
+        from: config.from,
+        to: [to],
+        ...(config.replyTo ? { reply_to: config.replyTo } : {}),
+        ...message,
+      }),
     });
     if (!res.ok) {
       console.error("Email provider rejected the message", res.status, await res.text().catch(() => ""));

@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api } from "./api";
 import { rememberAgeBlock } from "./age";
 import { recordPendingAge, recordPendingAgreement } from "./googleAuth";
+import { recordPendingMarketing } from "./marketing";
 import { supabase } from "./supabase";
 import { CURRENT_TERMS_VERSION } from "./terms";
 import { ProfileRefreshGuard } from "./profileRefresh";
@@ -170,6 +171,8 @@ export function useDashboardLoader() {
           current = { ...current, ...update };
         }
       }
+      // A tick on the Join form for offers by email: recorded once the age is confirmed (adults only).
+      void recordPendingMarketing(current).catch(() => { /* Retried on the next visit. */ });
       const reconciled = profileGuard.accept(current, snapshot);
       if (!reconciled) return;
       setState({

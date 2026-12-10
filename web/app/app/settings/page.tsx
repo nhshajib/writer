@@ -12,6 +12,8 @@ import { formatDate, useDashboard } from "@/lib/dashboard";
 import { SUPPORT_EMAIL } from "@/lib/site";
 import { supabase } from "@/lib/supabase";
 import { CURRENT_TERMS_VERSION } from "@/lib/terms";
+import { loadMarketingConsent, saveMarketingConsent } from "@/lib/marketing";
+import { isMinor } from "@/lib/billing";
 import { clearDeletedAccountBrowserData } from "@/lib/deletedAccountStorage";
 
 const SECTIONS = [
@@ -104,6 +106,27 @@ export default function SettingsPage() {
     completed: profile.email_notifications && profile.email_on_completed !== false,
     attention: profile.email_notifications && profile.email_on_attention !== false,
   };
+
+  // Offers by email: separate from session emails, adults only, off unless chosen. null: not available yet.
+  const [offers, setOffers] = useState<boolean | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadMarketingConsent().then((value) => { if (!cancelled) setOffers(value); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  async function toggleOffers(next: boolean) {
+    setBusy("offers");
+    try {
+      await saveMarketingConsent(next);
+      setOffers(next);
+      done(next ? "Saved. We'll email you occasional tips and offers." : "Saved. We won't email you offers.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save your email choice. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function toggleEmail(kind: "completed" | "attention", next: boolean) {
     const before = {
@@ -296,6 +319,15 @@ export default function SettingsPage() {
                 onChange={(e) => toggleEmail("attention", e.target.checked)} />
               <span>Email me when a session pauses and needs me (for example, the document can&apos;t be reached).</span>
             </label>
+            {offers !== null && (isMinor(profile) || !profile.age_confirmed_at
+              ? <p className="hint">Offers by email are only for adults (18 or over).</p>
+              : (
+                <label className="check" htmlFor="email-offers">
+                  <input id="email-offers" type="checkbox" role="switch" checked={offers} disabled={busy === "offers"}
+                    onChange={(e) => toggleOffers(e.target.checked)} />
+                  <span>Email me occasional tips and offers, such as plan reminders. Unsubscribe any time.</span>
+                </label>
+              ))}
           </div>
         </section>
 

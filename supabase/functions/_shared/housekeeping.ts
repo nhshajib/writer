@@ -1,3 +1,4 @@
+import { sendMarketingEmails, syncMarketingContacts } from "./marketing.ts";
 import { adminClient } from "./env.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -28,6 +29,11 @@ export async function housekeeping(claimed: number, now = Date.now()): Promise<v
       ...(due ? { last_cleanup_at: new Date(now).toISOString() } : {}),
     });
     if (due) await cleanupOldData(now);
+    // Marketing email: every 10 minutes is prompt enough, and keeps each tick light.
+    if (new Date(now).getUTCMinutes() % 10 === 0) {
+      await sendMarketingEmails();
+      await syncMarketingContacts();
+    }
   } catch (error) {
     console.error("Housekeeping failed", error);
   }

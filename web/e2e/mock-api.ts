@@ -175,6 +175,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
       birth_month: 5,
       pace_presets: [],
       session_defaults: {},
+      marketing_opt_in: false,
       ...profileChanges,
     };
     const single = (req.headers.accept ?? "").includes("vnd.pgrst.object");
@@ -210,6 +211,19 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
     if (!ok || d.writing_blocks !== undefined && validateWritingBlocks(d.writing_blocks)) return send(res, 400, { message: "Those defaults aren't supported." });
     profileChanges.session_defaults = d;
     return send(res, 200, d);
+  }
+  // Marketing consent, adults only, like set_marketing_consent.
+  if (path === "/rest/v1/rpc/set_marketing_consent") {
+    const year = Number(profileChanges.birth_year ?? 1990);
+    if (body.opt_in && new Date().getUTCFullYear() - year < 19) return send(res, 400, { message: "Marketing emails are for adults only." });
+    profileChanges.marketing_opt_in = Boolean(body.opt_in);
+    return send(res, 200, Boolean(body.opt_in));
+  }
+  // The signed unsubscribe link: "valid-token" stands in for a real signature.
+  if (path === "/functions/v1/marketing/unsubscribe") {
+    if (body.t !== "valid-token") return send(res, 400, { error: "This unsubscribe link isn't valid." });
+    profileChanges.marketing_opt_in = false;
+    return send(res, 200, { unsubscribed: true });
   }
   // Persist accepted terms like the real RPC; later profile refreshes must see them.
   if (path === "/rest/v1/rpc/agree_to_terms") {

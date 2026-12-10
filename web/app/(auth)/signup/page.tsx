@@ -9,6 +9,7 @@ import { SocialSignInButtons } from "@/components/auth/SocialSignInButtons";
 import { LegalDialog } from "@/components/LegalDialog";
 import { ageBlocked, rememberAgeBlock } from "@/lib/age";
 import { emailProblem } from "@/lib/emailPolicy";
+import { rememberMarketingChoice } from "@/lib/marketing";
 import { safeNext } from "@/lib/nextPath";
 import { continueWithProvider, type SocialProvider } from "@/lib/googleAuth";
 import { supabase } from "@/lib/supabase";
@@ -25,6 +26,7 @@ function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [offers, setOffers] = useState(false);
   const [problems, setProblems] = useState<Problems>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -65,6 +67,7 @@ function SignupForm() {
   async function social(provider: SocialProvider) {
     setError(null);
     setBusy(true);
+    rememberMarketingChoice(offers);
     const problem = await continueWithProvider(provider, { agreed, next });
     if (problem) {
       setError(problem);
@@ -83,6 +86,7 @@ function SignupForm() {
     if (report(found)) return;
 
     setBusy(true);
+    rememberMarketingChoice(offers);
     try {
       const { data, error: signUpError } = await supabase().auth.signUp({
         email: email.trim(),
@@ -183,6 +187,10 @@ function SignupForm() {
               </div>
               {problems.agree && <p id="agree-error" className="error-text">{problems.agree}</p>}
             </div>
+            <label className="check signup-offers" htmlFor="offers">
+              <input id="offers" type="checkbox" checked={offers} onChange={(e) => setOffers(e.target.checked)} />
+              <span>Email me occasional tips and offers. Optional, for adults only; unsubscribe any time.</span>
+            </label>
             {error && <p className="alert alert-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-primary btn-block signin-submit">
               {busy ? "Creating account…" : "Create free account"}

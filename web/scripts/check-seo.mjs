@@ -40,7 +40,7 @@ assert.equal(urls.length, indexable ? PUBLIC_PAGES.length : 0, 'Sitemap must mat
 if (indexable) assert.deepEqual([...urls].sort(), PUBLIC_PAGES.map(p => origin+p).sort());
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
 assert(!/priority|changefreq/.test(sitemap));
-assert(!urls.some(url => /\/(app|login|signup|account|word)(\/|$)/.test(new URL(url).pathname)));
+assert(!urls.some(url => /\/(app|login|signup|account|word|unsubscribe)(\/|$)/.test(new URL(url).pathname)));
 const decode = text => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const attrs = tag => Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(m => [m[1], decode(m[2])]));
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'g'))].map(m => attrs(m[0]));
@@ -113,7 +113,7 @@ for (const [route, keyword, introClass] of targets) {
   }
 }
 
-for (const route of ['app','app/new','app/session','app/connections','login','signup','reset-password','account','word']) {
+for (const route of ['app','app/new','app/session','app/connections','login','signup','reset-password','account','word','unsubscribe']) {
   const html = await readFile(path.join(out, route, 'index.html'), 'utf8');
   assert(tags(html, 'meta').some(m => m.name === 'robots' && /noindex/.test(m.content)), `${route}: must be noindex`);
   const privateTitle = decode(/<title>(.*?)<\/title>/.exec(html)?.[1] || '');

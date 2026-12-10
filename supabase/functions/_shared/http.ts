@@ -130,6 +130,7 @@ export function serve(handler: (req: Request) => Promise<Response>): void {
           "stripe-webhook",
           "google-oauth-start",
           "google-oauth-callback",
+          "marketing",
         ];
         const service = new URL(req.url).pathname.split("/").find((part) => services.includes(part)) ?? "unknown";
         console.error("typewit.request_error", {
