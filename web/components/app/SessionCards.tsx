@@ -86,7 +86,11 @@ export function LiveHero({ drip, now, control, menu }: { drip: Drip; now: number
         <div className="lh-title">
           <Link id={`hero-${drip.id}`} href={`/app/session?id=${drip.id}`} className="title">{title}</Link>
           <span className="meta">
-            {word ? "Microsoft Word" : "Google Docs"} · {drip.mode === "as_soon_as_possible" ? "All at once" : UNIT_LABEL[drip.insertion_unit].title}
+            <span>{drip.mode === "as_soon_as_possible" ? "All at once" : UNIT_LABEL[drip.insertion_unit].title}</span>
+            <span aria-hidden="true" className="lh-sep">·</span>
+            {drip.document_url
+              ? <a className="lh-doc" href={drip.document_url} target="_blank" rel="noopener noreferrer">Open in {word ? "Word" : "Google Docs"}<Icon.external /><span className="sr-only"> (opens in a new tab)</span></a>
+              : <span>{word ? "Microsoft Word" : "Google Docs"}</span>}
           </span>
         </div>
         <StatusBadge state={stateOf(drip)} />
@@ -116,11 +120,6 @@ export function LiveHero({ drip, now, control, menu }: { drip: Drip; now: number
         <button type="button" className="btn btn-secondary btn-lg" disabled={busy} onClick={() => setConfirmStop(true)} aria-expanded={confirmStop}>
           <Icon.stop />Stop<span className="sr-only"> {title}</span>
         </button>
-        {drip.document_url && (
-          <a className="btn btn-ghost btn-lg lh-open" href={drip.document_url} target="_blank" rel="noopener noreferrer">
-            Open in {word ? "Word" : "Google Docs"}<Icon.external /><span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        )}
       </div>
       {confirmStop && (
         <div className="confirm" role="alertdialog" aria-labelledby={`stop-${drip.id}`} aria-describedby={`stopd-${drip.id}`}

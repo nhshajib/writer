@@ -1795,7 +1795,7 @@ a.row-item:active, button.row-item:active { background: var(--surface-2); }
   .app-main .page-head p { font-size: 0.9375rem; }
 
   /* Home: what matters on a phone; the weekly chart and timeline stay on larger screens */
-  .home-week, .home-today { display: none !important; }
+  .home-week { display: none !important; }
   .home-glance .glance li:nth-child(n + 3) { display: none; }
   .home-glance .card-title { margin-bottom: 0.25rem; }
   .glance li { min-height: 56px; }
@@ -1874,7 +1874,7 @@ a.row-item:active, button.row-item:active { background: var(--surface-2); }
 }
 .live-hero { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 767px) {
-  .tab-bar { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .tab-bar ul { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
   .tab-bar a { min-width: 0; }
   .tab-bar a span:not(.sr-only) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
@@ -3363,4 +3363,53 @@ body:has(.lp-hero) { background: var(--bg); }
   .pricing-comparison th[scope="row"] { padding: 0 0 6px; }
   .pricing-comparison td { padding: 6px 8px; }
   .pricing-comparison .compare-group { display: block; padding: 16px 14px 6px; }
+}
+
+/* Dashboard 2026-12: page motion, a thumb-reach New button, and Home grouped by what each card is about. */
+@keyframes page-in-forward { from { opacity: 0; transform: translateX(18px); } }
+@keyframes page-in-back { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes page-in-fade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes page-in-plain { from { opacity: 0; } }
+/* "backwards" fill: the start frame shows at once, and nothing stays transformed afterwards,
+   so fixed bars and sheets inside the page keep positioning against the screen. */
+.app-inner[data-enter="forward"] { animation: page-in-forward 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.app-inner[data-enter="back"] { animation: page-in-back 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.app-inner[data-enter="fade"] { animation: page-in-fade 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .app-inner[data-enter] { animation: page-in-plain 140ms linear backwards; }
+}
+
+.tab-bar ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tab-new a { color: var(--accent); }
+.tab-new .tab-icon { width: 44px; height: 30px; place-items: center; border-radius: 15px; background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent); transition: transform 120ms var(--ease); }
+.tab-new .tab-icon svg { width: 20px; height: 20px; }
+.tab-new a:active { opacity: 1; }
+.tab-new a:active .tab-icon { transform: scale(0.94); }
+
+.lh-doc { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.lh-doc:hover { text-decoration: underline; text-underline-offset: 2px; }
+.lh-doc svg { width: 14px; height: 14px; }
+
+.home-today { border-top: 0; margin-top: 0; }
+.home-today .timeline { margin-top: 0.25rem; }
+
+@media (max-width: 767px) {
+  .home-today { order: 7; }
+  /* Recent on phones: the title gets the full width, the status sits on the line under it. */
+  .home-recent .doc-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon main menu" "icon badge menu"; row-gap: 0.2rem; }
+  .home-recent .doc-row > .doc-icon { grid-area: icon; align-self: start; margin-top: 0.15rem; }
+  .home-recent .doc-row > .doc-main { grid-area: main; }
+  .home-recent .doc-row > .badge, .home-recent .doc-row > .status { grid-area: badge; justify-self: start; }
+  .home-recent .doc-row > :last-child { grid-area: menu; }
+  .lh-title .meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; }
+  .lh-doc { min-height: 44px; }
+}
+
+/* Session page: edit action sits on one line with its hint */
+.session-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.session-edit .hint { margin: 0; }
+.lh-title .meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; }
+@media (max-width: 620px) {
+  .log li { grid-template-columns: 1fr; gap: 0.15rem; }
+  .log time { font-size: 0.8125rem; }
 }

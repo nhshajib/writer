@@ -67,6 +67,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [open]);
 
   useScrollRestoration(pathname);
+  const enter = usePageDirection(pathname);
 
   if (!session || state.status === "loading") {
     return <Skeleton label="Loading your dashboard…" />;
@@ -171,7 +172,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
           <main id="main" className="app-main" tabIndex={-1} data-tabs={!focused}>
-            <div className="app-inner">{parent && <Link className="mobile-parent-link" href={parent.href}><Icon.chevronRight />{parent.label}</Link>}{children}</div>
+            <div className="app-inner" key={pathname} data-enter={enter}>{parent && <Link className="mobile-parent-link" href={parent.href}><Icon.chevronRight />{parent.label}</Link>}{children}</div>
           </main>
           {!focused && <TabBar needsYou={needsYou} />}
         </div>
@@ -180,6 +181,37 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </ToastProvider>
     </DashboardProvider>
   );
+}
+
+/** How deep a page sits, so moving to a detail page reads as going forward and returning as going back. */
+function depthOf(path: string) {
+  if (path === "/app") return 0;
+  if (path === "/app/session" || path === "/app/new" || path === "/app/billing/manage") return 2;
+  return 1;
+}
+
+/** Set by the browser's Back and Forward buttons, read when the next page renders. */
+let lastNavigationWasPop = false;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => { lastNavigationWasPop = true; });
+
+type Direction = "forward" | "back" | "fade";
+
+/**
+ * Which way the page that just opened should arrive from: deeper pages slide in from the right,
+ * going back slides in from the left, and switching between top-level pages only fades.
+ * Worked out while rendering, so the new page's first frame is already the start of its motion.
+ * Nothing animates on the first load.
+ */
+function usePageDirection(pathname: string): Direction | undefined {
+  const [shown, setShown] = useState(pathname);
+  const [direction, setDirection] = useState<Direction | undefined>(undefined);
+  if (shown !== pathname) {
+    const delta = depthOf(pathname) - depthOf(shown);
+    setShown(pathname);
+    setDirection(lastNavigationWasPop || delta < 0 ? "back" : delta > 0 ? "forward" : "fade");
+    lastNavigationWasPop = false;
+  }
+  return direction;
 }
 
 /**

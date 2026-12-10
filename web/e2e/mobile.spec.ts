@@ -39,10 +39,11 @@ test.beforeEach(async ({ page, request }) => {
   await page.addInitScript((session) => localStorage.setItem("sb-localhost-auth-token", JSON.stringify(session)), SESSION);
 });
 
-test("four tabs move between the main places, and Account lists every setting", async ({ page }) => {
+test("tabs move between the main places, New is in reach, and Account lists every setting", async ({ page }) => {
   await page.goto("/app/");
   const tabs = page.getByRole("navigation", { name: "Main" });
-  await expect(tabs.getByRole("link")).toHaveCount(4);
+  await expect(tabs.getByRole("link")).toHaveCount(5);
+  await expect(tabs.getByRole("link", { name: "New session" })).toHaveAttribute("href", /\/app\/new\/?$/);
   await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
   await expectNoAxeViolations(page);
 

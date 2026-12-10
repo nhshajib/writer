@@ -16,13 +16,10 @@ const TABS = [
   },
 ];
 
-/** The four places on a phone, always in the same order at the bottom of the screen. */
+/** The four places on a phone plus New session in the middle, where the thumb rests, always in the same order. */
 export function TabBar({ needsYou }: { needsYou: number }) {
   const path = usePathname().replace(/\/$/, "") || "/";
-  return (
-    <nav className="tab-bar" aria-label="Main">
-      <ul>
-        {TABS.map(({ href, label, icon: TabIcon, match }) => (
+  const tabs = TABS.map(({ href, label, icon: TabIcon, match }) => (
           <li key={href}>
             <Link href={href} aria-current={match(path) ? "page" : undefined}>
               <span className="tab-icon"><TabIcon />{href === "/app/" && needsYou > 0 && <span className="tab-dot" aria-hidden="true" />}</span>
@@ -30,7 +27,18 @@ export function TabBar({ needsYou }: { needsYou: number }) {
               {href === "/app/" && needsYou > 0 && <span className="sr-only"> ({needsYou} need{needsYou === 1 ? "s" : ""} you)</span>}
             </Link>
           </li>
-        ))}
+  ));
+  return (
+    <nav className="tab-bar" aria-label="Main">
+      <ul>
+        {tabs.slice(0, 2)}
+        <li className="tab-new">
+          <Link href="/app/new/" aria-label="New session">
+            <span className="tab-icon" aria-hidden="true"><Icon.plus /></span>
+            <span aria-hidden="true">New</span>
+          </Link>
+        </li>
+        {tabs.slice(2)}
       </ul>
     </nav>
   );

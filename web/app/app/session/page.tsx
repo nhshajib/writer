@@ -364,15 +364,15 @@ function SessionView() {
       {editable && !editing && (
         isPro
           ? (
-            <p className="mb-6">
+            <p className="mb-6 session-edit">
               <button id="edit-session" type="button" className="btn btn-secondary" disabled={busy} onClick={pauseToEdit} aria-describedby={paused ? undefined : "edit-session-hint"}>
                 <Icon.sliders />{paused ? "Edit remaining text & settings" : "Edit text & settings"}
               </button>
-              {!paused && <span id="edit-session-hint" className="hint"> The session pauses while you edit.</span>}
+              {!paused && <span id="edit-session-hint" className="hint">The session pauses while you edit.</span>}
             </p>
           )
           : (
-            <p className="mb-6">
+            <p className="mb-6 session-edit">
               <button id="edit-session" type="button" className="btn btn-secondary" data-locked="pausedEdit" aria-disabled="true">
                 <Icon.sliders />Edit text &amp; settings<PlanLock plan={dashboard.profile.plan} feature="pausedEdit" />
               </button>
@@ -395,7 +395,7 @@ function SessionView() {
                   <strong>{progress.temporary_edit_active ? "Automated simulated drafting active" : progress.current_break?.kind === "block" && activity === "on_break" ? "Scheduled break" : ACTIVITY_LABEL[activity]}</strong>
                   {progress.temporary_edit_active && <span className="muted">A temporary edit is awaiting correction. Pausing or stopping can leave it in the document.</span>}
                   {activity === "on_break" && progress.current_break && <span className="muted">{progress.current_break.kind === "block" ? "resumes " : "until "}{when(progress.current_break.end, true)}</span>}
-                  {activity === "waiting" && progress.next_chunk_at && <span className="muted">next insertion at {when(progress.next_chunk_at, true)}</span>}
+                  {activity === "waiting" && progress.next_chunk_at && <span className={countdown !== null ? "sr-only" : "muted"}>next insertion at {when(progress.next_chunk_at, true)}</span>}
                 </p>
                 {progress.next_chunk_at && countdown !== null && (
                   <p className="countdown" aria-hidden="true">

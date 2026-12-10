@@ -208,25 +208,7 @@ export default function HomePage() {
                     )}
                   </>
                 )}
-              {moments.length > 0 && (
-                <div className="home-today" aria-labelledby="today-title">
-                  <h3 id="today-title" className="home-sub">Today</h3>
-                  <ol className="timeline">
-                    {moments.map((m) => (
-                      <li key={`${m.drip.id}-${m.label}`} data-past={m.at < now}>
-                        <time dateTime={new Date(m.at).toISOString()}>{when(m.at)}</time>
-                        <span>
-                          <strong>{m.label}</strong>
-                          <Link href={`/app/session?id=${m.drip.id}`}>{titleOf(m.drip)}</Link>
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
             </section>
-
-            <Link href="/app/new/" className="btn btn-primary btn-lg btn-block mobile-only home-new"><Icon.plus /> New session</Link>
 
             <section className="card card-flush home-recent" aria-labelledby="recent-title">
               <div className="card-head">
@@ -304,6 +286,22 @@ export default function HomePage() {
                 </p>
               )}
             </section>
+            {moments.length > 0 && (
+              <section className="card home-today" aria-labelledby="today-title">
+                <div className="card-head"><h2 id="today-title">Today</h2></div>
+                <ol className="timeline">
+                  {moments.map((m) => (
+                    <li key={`${m.drip.id}-${m.label}`} data-past={m.at < now}>
+                      <time dateTime={new Date(m.at).toISOString()}>{when(m.at)}</time>
+                      <span>
+                        <strong>{m.label}</strong>
+                        <Link href={`/app/session?id=${m.drip.id}`}>{titleOf(m.drip)}</Link>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
           </div>
         </div>
       )}

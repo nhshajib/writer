@@ -101,6 +101,7 @@ export function DocumentsWorkspace({ accountsOnly = false }: { accountsOnly?: bo
           <h1>{accountsOnly ? "Connected accounts" : "Documents"}</h1>
           <p>{accountsOnly ? "Connect or disconnect the Google accounts you use for document sessions." : "Your session documents. Choose an existing document or create a new one when starting a session."}</p>
         </div>
+        {!accountsOnly && <Link href="/app/connections/" className="btn btn-secondary btn-sm">Connected accounts</Link>}
         {accountsOnly && google.length > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={connect} disabled={busy}>Connect another account</button>}
       </div>
 
@@ -182,10 +183,10 @@ export function DocumentsWorkspace({ accountsOnly = false }: { accountsOnly?: bo
           website or a phone browser; pause, resume and stop also work from here.
         </p>
       </section>
-      </div> : <p className="mb-5"><Link href="/app/connections/">Manage connected accounts →</Link></p>}
+      </div> : null}
 
       {!accountsOnly && <section aria-labelledby="docs-title">
-        <h2 id="docs-title" className="section-title mb-3">Documents</h2>
+        <h2 id="docs-title" className="sr-only">All documents</h2>
         {docs.length === 0
           ? (
             <div className="card empty">
