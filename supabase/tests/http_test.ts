@@ -61,14 +61,24 @@ Deno.test("second audit: request bodies must be JSON objects, not null or primit
 
 Deno.test("CORS allows the app, local development and configured extras only", () => {
   Deno.env.set("APP_URL", "https://app.example.com/");
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  Deno.env.set("SUPABASE_URL", "https://project.supabase.co");
   Deno.env.set("CORS_EXTRA_ORIGINS", "https://preview.example.net/, ");
   try {
     assertEquals(allowedOrigin("https://typewit.com"), "https://typewit.com");
     assertEquals(allowedOrigin("https://www.typewit.com"), "https://www.typewit.com");
     assertEquals(allowedOrigin("https://app.example.com"), "https://app.example.com");
     assertEquals(allowedOrigin("https://preview.example.net"), "https://preview.example.net");
+    // The live project refuses local pages...
+    assertEquals(allowedOrigin("http://localhost:3000"), null);
+    assertEquals(allowedOrigin("http://127.0.0.1"), null);
+    // ...a local backend accepts them.
+    Deno.env.set("SUPABASE_URL", "http://127.0.0.1:54321");
     assertEquals(allowedOrigin("http://localhost:3000"), "http://localhost:3000");
     assertEquals(allowedOrigin("http://127.0.0.1"), "http://127.0.0.1");
+    Deno.env.set("SUPABASE_URL", "http://kong:8000");
+    assertEquals(allowedOrigin("http://localhost:3000"), "http://localhost:3000");
+    Deno.env.set("SUPABASE_URL", "https://project.supabase.co");
     assertEquals(allowedOrigin("https://evil.example"), null);
     assertEquals(allowedOrigin("https://typewit.com.evil.example"), null);
     assertEquals(allowedOrigin("http://localhost.evil.example"), null);
@@ -76,6 +86,8 @@ Deno.test("CORS allows the app, local development and configured extras only", (
   } finally {
     Deno.env.delete("APP_URL");
     Deno.env.delete("CORS_EXTRA_ORIGINS");
+    if (supabaseUrl === undefined) Deno.env.delete("SUPABASE_URL");
+    else Deno.env.set("SUPABASE_URL", supabaseUrl);
   }
 });
 

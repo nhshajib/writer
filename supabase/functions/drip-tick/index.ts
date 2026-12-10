@@ -33,7 +33,9 @@ type ClaimedDrip = SessionRow & {
   insert_target: InsertTarget | null;
 };
 
-const BATCH_SIZE = 10;
+/** Sessions claimed per tick. Each claimed run lasts up to MAX_RUN_MS, so about twice this many
+ *  run at once. The claim RPC caps it at 50; raise it when /health shows sessions running late. */
+const BATCH_SIZE = 25;
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
@@ -95,12 +97,13 @@ async function processDrip(drip: ClaimedDrip, connection: ConnectionRow | undefi
     // A store outage is not a rejected document insertion. Keep the write-ahead
     // record and let the lease expire; the next tick reconciles it safely.
     if (connection) return { id: drip.id, outcome: "lost" as Outcome };
+    // Only a disconnected account reaches here: ask the person to reconnect it.
     const paused = await store.update(drip.id, drip.lease_id, {
       status: "paused",
       paused_at: new Date().toISOString(),
       next_run_at: null,
       lease_id: null,
-      attention: connection ? "insert_rejected" : "reconnect",
+      attention: "reconnect",
       last_error: message,
     }).catch(() => false); // If the database is down too, the lease runs out and the next tick retries.
     if (paused) {
@@ -174,15 +177,23 @@ function dbStore(deadline: number): SessionStore {
  * called every minute? Reports times and yes/no flags only, never user data.
  */
 async function health(): Promise<Response> {
-  const { data, error } = await adminClient().from("worker_heartbeat").select("last_tick_at, last_cleanup_at")
+  const db = adminClient();
+  const { data, error } = await db.from("worker_heartbeat").select("last_tick_at, last_cleanup_at")
     .eq("id", 1).maybeSingle();
+  // Sessions waiting more than two minutes past their next planned insertion without a worker:
+  // a few means a slow tick; a steady count means BATCH_SIZE is too small for the load.
+  const { count: late } = await db.from("drips").select("id", { count: "exact", head: true })
+    .eq("status", "scheduled").neq("provider", "microsoft")
+    .lt("next_run_at", new Date(Date.now() - 120_000).toISOString());
   const lastTick = data?.last_tick_at ? Date.parse(data.last_tick_at) : null;
   const ageSeconds = lastTick === null ? null : Math.round((Date.now() - lastTick) / 1000);
   // pg_cron calls every 60 s; allow for a slow run before calling it stalled.
   const workerOk = !error && ageSeconds !== null && ageSeconds < 180;
+  const backlogOk = (late ?? 0) < BATCH_SIZE;
   return json({
-    ok: workerOk,
+    ok: workerOk && backlogOk,
     worker: { last_tick_at: data?.last_tick_at ?? null, seconds_since_tick: ageSeconds },
+    sessions_running_late: late ?? null,
     last_cleanup_at: data?.last_cleanup_at ?? null,
-  }, workerOk ? 200 : 503);
+  }, workerOk && backlogOk ? 200 : 503);
 }

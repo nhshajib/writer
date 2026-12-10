@@ -21,6 +21,7 @@ import {
 //   POST /drips/:id/cancel          cancel (stop; text already entered stays)
 //   POST /drips/:id/check           Test connection for a session, incl. the insertion point
 //   POST /drips/:id/delete          delete a finished session and its saved text and log
+//   POST /drips/:id/keep            keep a finished session 30 more days before it is deleted (once)
 //   POST /drips/clear               delete all finished sessions
 //   POST /drips/check               Test connection for an account and (optional) document
 //   GET  /drips/connections         my connected accounts
@@ -48,6 +49,7 @@ import { revokeGoogleToken } from "../_shared/providers/google.ts";
 import { HEADING_MISSING, HEADING_NO_SPACE, type InsertTarget, ProviderError } from "../_shared/providers/types.ts";
 import { textRevision } from "../_shared/providers/word.ts";
 import { notifyUser } from "../_shared/notifyUser.ts";
+import { SESSION_RETENTION } from "../_shared/retention.ts";
 import { rateLimit } from "../_shared/rateLimit.ts";
 import { computeProgress, type ProgressInput } from "../_shared/progress.ts";
 import { type EditableSession, replanPaused } from "../_shared/replan.ts";
@@ -74,7 +76,8 @@ const DRIP_COLUMNS =
   "chunks_written, interval_seconds, duration_seconds, status, next_run_at, attempts, last_error, " +
   "created_at, updated_at, completed_at, insertion_unit, mode, text_sha256, approved_at, schedule, " +
   "schedule_shift_seconds, session_started_at, paused_at, deadline_at, last_written_at, attention, pending_index, " +
-  "timing_mode, pacing, breaks, retry_at, preflight_at, text_format, insert_target, work_window, access_expires_at";
+  "timing_mode, pacing, breaks, retry_at, preflight_at, text_format, insert_target, work_window, access_expires_at, " +
+  "delete_after, keep_extended_at";
 
 /** Everything the resume checks need on top of DRIP_COLUMNS. */
 const EXECUTION_COLUMNS = "chunks, chunk_deletions, action_kinds, source_chunks, source_unit_ends";
@@ -170,6 +173,10 @@ serve(async (req) => {
         return await checkSession(user.id, id);
       }
       if (parts[1] === "delete") return await deleteDrip(user.id, id);
+      if (parts[1] === "keep") {
+        await rateLimit(user.id, "delete");
+        return await keepDrip(user.id, id);
+      }
       if (parts[1] === "engine") return await engine(user.id, id, req);
     }
   }
@@ -1027,6 +1034,34 @@ async function deleteDrip(userId: string, id: string): Promise<Response> {
     throw new HttpError(409, "Stop the session before deleting it.");
   }
   return json({ deleted: 1 });
+}
+
+/**
+ * Keeps a finished session for 30 more days past its deletion date. Allowed once per session,
+ * so the longest a finished session stays is 15 + 30 days.
+ */
+async function keepDrip(userId: string, id: string): Promise<Response> {
+  const db = adminClient();
+  const { data: row, error } = await db.from("drips").select("status, delete_after, keep_extended_at")
+    .eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!row) throw new HttpError(404, "Drip not found.");
+  if (!FINISHED_STATUSES.includes(row.status) || !row.delete_after) {
+    throw new HttpError(409, "Only finished sessions are deleted, so this one doesn't need keeping.");
+  }
+  if (row.keep_extended_at) {
+    throw new HttpError(409, `This session has already been kept for ${SESSION_RETENTION.extendDays} more days.`);
+  }
+  const base = Math.max(Date.parse(row.delete_after), Date.now());
+  const until = new Date(base + SESSION_RETENTION.extendDays * 24 * 60 * 60 * 1000).toISOString();
+  const { data: kept, error: keepError } = await db.from("drips")
+    .update({ delete_after: until, keep_extended_at: new Date().toISOString(), delete_warned_at: null })
+    .eq("id", id).eq("user_id", userId).is("keep_extended_at", null).in("status", FINISHED_STATUSES).select("id");
+  if (keepError) throw new Error(keepError.message);
+  if (!kept?.length) throw new HttpError(409, "This session could not be kept. Reload and try again.");
+  // The warning no longer applies; a new one comes three days before the new date.
+  await db.from("notifications").delete().eq("drip_id", id).eq("kind", "drip_expiring");
+  return json({ delete_after: until, keep_extended_at: new Date().toISOString() });
 }
 
 /** Deletes every finished session of the user. Unfinished sessions are kept. */

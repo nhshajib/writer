@@ -1,5 +1,6 @@
 import { sendMarketingEmails, syncMarketingContacts } from "./marketing.ts";
 import { adminClient } from "./env.ts";
+import { expireFinishedSessions } from "./retention.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,8 +14,8 @@ export const RETENTION = {
 
 /**
  * Records that the worker ran, and once a day deletes bookkeeping that is only
- * needed briefly. Sessions, their logs and unread notifications are kept until
- * people delete them. Problems are logged, never thrown: housekeeping must not
+ * needed briefly. Finished sessions are deleted 15 days after they finish
+ * (see retention.ts); unread notifications are kept until people delete them. Problems are logged, never thrown: housekeeping must not
  * hold up a tick.
  */
 export async function housekeeping(claimed: number, now = Date.now()): Promise<void> {
@@ -29,6 +30,11 @@ export async function housekeeping(claimed: number, now = Date.now()): Promise<v
       ...(due ? { last_cleanup_at: new Date(now).toISOString() } : {}),
     });
     if (due) await cleanupOldData(now);
+    // Finished sessions: warn 3 days before deletion, delete on the day. Every 15 minutes.
+    if (new Date(now).getUTCMinutes() % 15 === 7) {
+      const { warned, deleted } = await expireFinishedSessions(now);
+      if (warned || deleted) console.log("typewit.session_retention", { warned, deleted });
+    }
     // Marketing email: every 10 minutes is prompt enough, and keeps each tick light.
     if (new Date(now).getUTCMinutes() % 10 === 0) {
       await sendMarketingEmails();

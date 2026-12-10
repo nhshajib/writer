@@ -122,6 +122,10 @@ Deno.test("account deletion verifies billing, explicit cancellation and exclusiv
         state.order.push("release");
         return Response.json(null);
       }
+      // Newer supabase-js looks the user up before deleting; that read changes nothing.
+      if (url.pathname === `/auth/v1/admin/users/${owner}` && (init?.method ?? "GET") === "GET") {
+        return Response.json({ id: owner, aud: "authenticated", email: "fixture@example.invalid" });
+      }
       if (url.pathname === `/auth/v1/admin/users/${owner}` && init?.method === "DELETE") {
         assert(state.order.includes("renew"));
         state.deletes++;

@@ -412,7 +412,7 @@ export default function SettingsPage() {
               : (
                 <div className="confirm" role="alertdialog" aria-labelledby="clear-title" onKeyDown={(e) => e.key === "Escape" && setConfirmClear(false)}>
                   <p id="clear-title">Delete {finishedCount} finished session{finishedCount === 1 ? "" : "s"}?</p>
-                  <p className="small muted">Their saved text, schedules and logs are removed from TypeWit. Unfinished sessions and your Google Docs are not touched.</p>
+                  <p className="small muted">Their saved text, schedules and logs are removed from TypeWit. Unfinished sessions and your Google Docs are not touched. Finished sessions are also deleted automatically 15 days after they finish.</p>
                   <div className="row">
                     <button type="button" className="btn btn-danger-solid btn-sm" onClick={clearFinished} disabled={busy === "clear"} autoFocus>Delete</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmClear(false)}>Keep</button>

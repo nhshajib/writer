@@ -52,6 +52,8 @@ interface Row {
   last_written_at: string | null;
   next_run_at: string | null;
   completed_at: string | null;
+  delete_after?: string | null;
+  keep_extended_at?: string | null;
   created_at: string;
   approved_at: string;
   attention: string | null;
@@ -93,7 +95,16 @@ function log(id: string, kind: string, detail: Record<string, unknown> = {}) {
   events.get(id)!.unshift({ kind, detail, created_at: new Date().toISOString() });
 }
 
+/** As the database trigger does: a finished session is deleted 15 days after it finishes. */
+function retention(row: Row) {
+  const finished = ["completed", "canceled", "failed"].includes(row.status);
+  if (!finished) { row.delete_after = null; row.keep_extended_at = null; return; }
+  row.delete_after ??= new Date(Date.parse(row.completed_at ?? new Date().toISOString()) + 15 * 86_400_000).toISOString();
+  row.keep_extended_at ??= null;
+}
+
 function view(row: Row, includeText: boolean) {
+  retention(row);
   row.updated_at ??= row.created_at;
   const { chunks: _c, source_chunks: _s, chunk_deletions: _d, action_kinds: _a, source_unit_ends: _e, schedule, ...rest } = row;
   const { written_text, remaining_text, next_part, ...progress } = computeProgress(row, new Date());
@@ -479,6 +490,14 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
         },
       });
     }
+    case "keep": {
+      retention(row);
+      if (!row.delete_after) return send(res, 409, { error: "Only finished sessions are deleted, so this one doesn't need keeping." });
+      if (row.keep_extended_at) return send(res, 409, { error: "This session has already been kept for 30 more days." });
+      row.delete_after = new Date(Math.max(Date.parse(row.delete_after), Date.now()) + 30 * 86_400_000).toISOString();
+      row.keep_extended_at = new Date().toISOString();
+      return send(res, 200, { delete_after: row.delete_after, keep_extended_at: row.keep_extended_at });
+    }
     case "delete":
       if (!["completed", "canceled", "failed"].includes(row.status)) return send(res, 409, { error: "Stop the session before deleting it." });
       drips.delete(row.id);
@@ -597,6 +616,12 @@ async function testHook(req: IncomingMessage, res: ServerResponse, path: string)
         body: `All ${row.word_count} words are in the document.`, read_at: null, created_at: new Date().toISOString(),
       });
     }
+  }
+  // Move a finished session's deletion date to `days` from now.
+  if (path === "/__test/expire") {
+    retention(row);
+    row.delete_after = new Date(Date.now() + Number(body.days ?? 2) * 86_400_000).toISOString();
+    return send(res, 200, {});
   }
   // Someone types in the document after TypeWit's text.
   if (path === "/__test/type") {

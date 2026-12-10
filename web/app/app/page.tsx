@@ -2,6 +2,7 @@
 
 import { PlanEndedNotice } from "@/components/app/PlanReminders";
 import { OffersPrompt } from "@/components/app/OffersPrompt";
+import { DeletingSoonCard } from "@/components/app/Retention";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BarChart } from "@/components/app/Charts";
@@ -157,6 +158,8 @@ export default function HomePage() {
           <ul>{needsYou.map((d) => <AttentionCard key={d.id} drip={d} control={control} />)}</ul>
         </section>
       )}
+
+      <DeletingSoonCard drips={drips} now={now} />
 
       {drips.length > 0 && (
         <div className="home-board">

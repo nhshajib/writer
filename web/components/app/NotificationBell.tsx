@@ -30,8 +30,8 @@ export function NotificationBell() {
               <ul className="updates">
                 {notifications.slice(0, 8).map((n) => (
                   <li key={n.id} data-unread={!n.read_at}>
-                    <span className={`update-icon ${n.kind === "drip_failed" ? "bad" : "good"}`} aria-hidden="true">
-                      {n.kind === "drip_failed" ? <Icon.alert /> : <Icon.check />}
+                    <span className={`update-icon ${n.kind === "drip_failed" || n.kind === "drip_expiring" ? "bad" : "good"}`} aria-hidden="true">
+                      {n.kind === "drip_failed" || n.kind === "drip_expiring" ? <Icon.alert /> : <Icon.check />}
                     </span>
                     <div>
                       {n.drip_id

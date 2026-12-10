@@ -1,5 +1,7 @@
 "use client";
 
+import { RetentionNotice } from "@/components/app/Retention";
+import { useNow } from "@/lib/sessionActions";
 import Link from "next/link";
 import { PausedSessionEditor } from "@/components/app/PausedSessionEditor";
 import { SessionPlayback } from "@/components/app/SessionPlayback";
@@ -57,6 +59,7 @@ function SessionView() {
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [report, setReport] = useState<AccessReport | null>(null);
+  const retentionNow = useNow(60_000);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
@@ -379,6 +382,7 @@ function SessionView() {
             </p>
           )
       )}
+      <RetentionNotice drip={drip} now={retentionNow} text={`${progress.written_text ?? ""}${progress.remaining_text ?? ""}`} onKept={load} />
       {paused && editing && <PausedSessionEditor drip={drip} onCancel={() => setEditing(false)} onSaved={async () => { setEditing(false); await Promise.all([load(), dashboard.refresh()]); setAnnouncement("Changes saved. The session is still paused. Resume when ready."); }} />}
       <div className="session-grid">
         <div className="stack-6">

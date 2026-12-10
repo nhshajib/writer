@@ -8,13 +8,27 @@ export const corsHeaders = {
 };
 
 /**
+ * True when these functions run on a developer's machine (`supabase start` or
+ * `functions serve`), or when ALLOW_LOCALHOST_ORIGINS=true is set on purpose.
+ * The live project then refuses calls from local web pages.
+ */
+function isLocalBackend(): boolean {
+  if (Deno.env.get("ALLOW_LOCALHOST_ORIGINS") === "true") return true;
+  for (const name of ["APP_URL", "SUPABASE_URL"]) {
+    const value = Deno.env.get(name) ?? "";
+    if (/^http:\/\/(localhost|127\.0\.0\.1|kong)(:\d+)?(\/|$)/.test(value)) return true;
+  }
+  return false;
+}
+
+/**
  * Sites allowed to call the API from a browser: the app itself (APP_URL and
- * typewit.com, which also serves the Word add-in), local development, and any
+ * typewit.com, which also serves the Word add-in), local pages when the backend itself is local, and any
  * extra origins in CORS_EXTRA_ORIGINS (comma-separated, e.g. a preview site).
  */
 export function allowedOrigin(origin: string | null): string | null {
   if (!origin) return null;
-  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return origin;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return isLocalBackend() ? origin : null;
   const allowed = new Set(["https://typewit.com", "https://www.typewit.com"]);
   const app = Deno.env.get("APP_URL");
   if (app) {

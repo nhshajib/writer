@@ -54,7 +54,7 @@ export interface PacePreset {
 export interface AppNotification {
   id: string;
   drip_id: string | null;
-  kind: "drip_completed" | "drip_failed";
+  kind: "drip_completed" | "drip_failed" | "drip_attention" | "drip_expiring";
   title: string;
   body: string;
   read_at: string | null;

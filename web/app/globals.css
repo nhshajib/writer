@@ -3755,3 +3755,19 @@ h3:not(.app *) { letter-spacing: -0.01em; }
 .tw-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: tw-ring 2s ease-out infinite; }
 @keyframes tw-ring { from { transform: scale(1); opacity: 0.6; } 70%, to { transform: scale(2.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tw-pulse::after { animation: none; } }
+
+/* Finished sessions: when they are deleted, with Copy and Keep */
+.retention-card .hint { margin: 0.25rem 0 0.75rem; }
+.retention-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.retention-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0; border-top: 1px solid var(--border); }
+.retention-what { display: grid; gap: 2px; min-width: 0; }
+.retention-what a { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.retention-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.retention-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin: 0 0 1.5rem; padding: 0.875rem 1rem; border: 1px solid var(--border); border-radius: var(--r-card, 14px); background: var(--raised); color: var(--text-2); }
+.retention-notice p { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; flex: 1 1 22rem; }
+.retention-notice p svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--muted); }
+.retention-notice.is-soon { border-color: color-mix(in srgb, var(--amber, #b7791f) 55%, var(--border)); background: color-mix(in srgb, var(--amber, #b7791f) 8%, var(--raised)); }
+.retention-notice.is-soon p svg { color: var(--amber, #b7791f); }
+@media (max-width: 767px) {
+  .retention-actions .btn { flex: 1 1 auto; min-height: 44px; }
+}

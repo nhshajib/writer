@@ -61,6 +61,10 @@ export type Attention =
 export interface Drip {
   work_window?: { start: string; end: string; time_zone: string; days?: number[] } | null;
   access_expires_at?: string | null;
+  /** When this finished session, its text and log are deleted; null while active. */
+  delete_after?: string | null;
+  /** Set once the owner has kept it 30 more days (allowed once). */
+  keep_extended_at?: string | null;
   id: string;
   provider: Connection["provider"];
   connection_id: string;

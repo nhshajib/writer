@@ -9,7 +9,8 @@ export function PrivacyBody() {
       <li>TypeWit processes your account and the text, formatting and documents needed for the workflow you request.</li>
       <li>We do not sell personal data or use your text for advertising or AI training.</li>
       <li>Optional tracking or marketing requires its own consent where required; accepting terms is not that consent.</li>
-      <li>You can manage your settings, delete finished sessions, and contact us to exercise your privacy rights.</li>
+      <li>Finished sessions and their text are deleted automatically 15 days after they finish (you can keep one for 30 more days, or delete it sooner).</li>
+      <li>You can manage your settings and contact us to exercise your privacy rights.</li>
     </ul></div>
     <h2>Who is responsible and how to contact us</h2>
     <p>Typewit Organization, based in Bangladesh, operates typewit.com (TypeWit). We are the controller for account administration, billing, service security and our own customer support. Send privacy requests to {email}, with the subject “Privacy request”. This is our privacy contact; we do not describe this mailbox as an appointed Data Protection Officer or an EU/UK representative.</p>
@@ -68,7 +69,8 @@ export function PrivacyBody() {
 
     <h2>Retention and deletion</h2>
     <ul>
-      <li><strong>Accounts, sessions, submitted text, execution/activity history and unread notifications:</strong> retained to provide your account and requested history until you delete applicable records or your account, subject to lawful preservation needs. Inactivity alone currently does not trigger automatic account/session deletion. This is not a promise of an inactivity purge.</li>
+      <li><strong>Finished sessions</strong> (completed, stopped or failed), <strong>with their submitted text and activity history:</strong> deleted automatically 15 days after they finish. Three days before, the dashboard warns you so you can copy the text, and you can keep a session once for 30 more days (45 days after it finished at most). You can delete a session sooner yourself. Sessions that are still running or paused are kept while they are active.</li>
+      <li><strong>Accounts and unread notifications:</strong> retained to provide your account until you delete them or your account, subject to lawful preservation needs. Inactivity alone does not trigger account deletion.</li>
       <li><strong>Read notifications:</strong> automatic cleanup after 90 days from being read. <strong>Duplicate-start records:</strong> after 7 days. <strong>Rate-limit/write-window records:</strong> after 2 days. <strong>Webhook processing receipts:</strong> after 90 days. Cleanup normally runs daily; outages can delay a run. Expired Google connection nonces are also cleaned up.</li>
       <li><strong>Trial eligibility:</strong> normalized email and trial-use evidence remain as needed to enforce the one-trial rule and investigate abuse. Their necessity must be reviewed; deleting your account does not automatically erase this record.</li>
       <li><strong>Billing, claims and support:</strong> kept only as needed for payment reconciliation, applicable statutory recordkeeping, responding to requests or establishing/defending claims. The relevant legal obligation, unresolved issue and limitation period determine retention; ask us for the period applicable to a particular record.</li>

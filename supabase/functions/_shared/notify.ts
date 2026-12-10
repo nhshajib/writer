@@ -1,4 +1,6 @@
 export type NotificationKind = "drip_completed" | "drip_failed" | "drip_attention";
+/** Every kind stored in notifications; "drip_expiring" is in-app only (see retention.ts). */
+export type StoredNotificationKind = NotificationKind | "drip_expiring";
 
 export interface NotifyDrip {
   document_title: string | null;
