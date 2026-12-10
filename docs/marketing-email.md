@@ -30,9 +30,21 @@ Replies to every TypeWit email go to `support@typewit.com` (Reply-To), which you
 4. **Resend webhook (for Broadcast unsubscribes):** in Resend → Webhooks, add `https://jopggisumjlfitapkgjh.supabase.co/functions/v1/marketing/resend-webhook` with the `contact.updated` and `contact.deleted` events. Save its signing secret (`whsec_…`) as `RESEND_WEBHOOK_SECRET`.
 5. **Verify `typewit.com` in Resend** (Mailflare may already have done this). The sending domain must have SPF, DKIM and DMARC records.
 
-## Sending a newsletter
+## Sending a newsletter (Resend Broadcasts)
 
-Use **Resend → Broadcasts**. The contact list only ever holds opted-in adults. Put Resend's unsubscribe link (`{{{RESEND_UNSUBSCRIBE_URL}}}`) and the postal address in every broadcast. When someone unsubscribes there, the webhook records it in TypeWit too.
+The contact list in Resend only ever holds opted-in adults, kept up to date every 10 minutes. To send to everyone on it:
+
+1. Go to **resend.com → Broadcasts → Create broadcast**.
+2. Design the email in the visual editor, or paste your own HTML.
+3. Set **From** to `TypeWit <noreply@typewit.com>` and **Reply-To** to `support@typewit.com`.
+4. Make sure the footer has the unsubscribe link (`{{{RESEND_UNSUBSCRIBE_URL}}}`) and TypeWit's postal address.
+5. Choose the audience (all contacts), use **Send test** to check it in your own inbox, then **Send** (or schedule it).
+
+When someone unsubscribes from a broadcast, the webhook records it in TypeWit too.
+
+## Building the list from existing users
+
+Emailing people to ask for consent is itself marketing, so existing users are asked inside the app instead. Adults who haven't chosen yet see a "Get tips and offers by email?" card on their dashboard once. **Yes** opts them in; **No thanks** or closing it hides the card for good on that device. Under-18s never see it.
 
 ## Limits
 

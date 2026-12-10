@@ -175,7 +175,8 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
       birth_month: 5,
       pace_presets: [],
       session_defaults: {},
-      marketing_opt_in: false,
+      // null: the column isn't there yet (as before the migration). Tests set it to see the controls.
+      marketing_opt_in: null,
       ...profileChanges,
     };
     const single = (req.headers.accept ?? "").includes("vnd.pgrst.object");

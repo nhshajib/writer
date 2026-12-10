@@ -54,8 +54,8 @@ async function recordOnce(profile: Pick<Profile, "age_confirmed_at" | "birth_yea
 /** The current choice, or null where it can't be read (for example before the feature is live). */
 export async function loadMarketingConsent(): Promise<boolean | null> {
   const { data, error } = await supabase().from("profiles").select("marketing_opt_in").maybeSingle();
-  if (error || !data) return null;
-  return Boolean((data as { marketing_opt_in?: boolean }).marketing_opt_in);
+  const value = (data as { marketing_opt_in?: unknown } | null)?.marketing_opt_in;
+  return error || typeof value !== "boolean" ? null : value;
 }
 
 /** Saves the choice from Settings. Throws with a readable message. */

@@ -11,6 +11,7 @@ test("Join offers an optional, unticked opt-in for tips and offers", async ({pag
 });
 
 test("an adult can turn offers on and off in Settings; a minor can't", async ({page,request}) => {
+  await request.post("/__test/profile",{data:{marketing_opt_in:false}});
   await page.addInitScript(s=>localStorage.setItem("sb-localhost-auth-token",JSON.stringify(s)),SESSION);
   await page.goto("/app/settings/#notifications");
   const toggle = page.getByRole("switch",{name:/tips and offers/});
@@ -48,4 +49,27 @@ test("the unsubscribe link works without signing in, and a broken link says so",
   await page.goto("/unsubscribe/?t=tampered");
   await page.getByRole("button",{name:"Unsubscribe"}).click();
   await expect(page.locator(".unsubscribe .alert-error")).toContainText("isn't complete");
+});
+
+test("existing adults are asked once on the dashboard; either answer hides it for good", async ({page,request}) => {
+  await request.post("/__test/profile",{data:{marketing_opt_in:false}});
+  await page.addInitScript(s=>localStorage.setItem("sb-localhost-auth-token",JSON.stringify(s)),SESSION);
+  await page.goto("/app/");
+  const card = page.getByRole("region",{name:"Get tips and offers by email?"});
+  await expect(card).toBeVisible();
+  const result = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa"]).analyze();
+  expect(result.violations.map(v=>v.id)).toEqual([]);
+  await card.getByRole("button",{name:"Yes, email me"}).click();
+  await expect(page.getByText(/We'll email you occasional tips and offers/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Get tips and offers by email?"})).toHaveCount(0);
+});
+
+test("minors are never asked for offers", async ({page,request}) => {
+  await request.post("/__test/profile",{data:{marketing_opt_in:false,birth_year:new Date().getUTCFullYear()-15}});
+  await page.addInitScript(s=>localStorage.setItem("sb-localhost-auth-token",JSON.stringify(s)),SESSION);
+  await page.goto("/app/");
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Get tips and offers by email?"})).toHaveCount(0);
 });

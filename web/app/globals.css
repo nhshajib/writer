@@ -2220,6 +2220,9 @@ a.row-item:active, button.row-item:active { background: var(--surface-2); }
 .choice:has(input:disabled) .plan-lock, .rhythm-card:disabled .plan-lock, .check:has(input:disabled) .plan-lock { opacity: 1; }
 .text-actions .btn .plan-lock { margin-left: 0.35rem; }
 .upgrade-note { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; padding: 0.85rem 1rem; border-radius: 12px; background: var(--accent-soft); color: var(--text-2); font-size: 0.875rem; line-height: 1.55; }
+.offers-prompt { padding: 1rem 1.1rem 1.1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+.offers-prompt h2 { margin: 0; font-size: 1.0625rem; color: var(--text); }
+.offers-prompt p { margin: 0.35rem 0 0.85rem; font-size: 0.9375rem; line-height: 1.5; }
 .plan-ended { padding: 1rem 1.1rem 1.1rem; border-radius: 16px; background: var(--accent-soft); color: var(--text-2); }
 .plan-ended-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .plan-ended h2 { margin: 0; font-size: 1.0625rem; color: var(--text); }
