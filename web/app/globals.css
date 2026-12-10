@@ -3702,3 +3702,23 @@ h3:not(.app *) { letter-spacing: -0.01em; }
 .pricing-cards .plan, #compare-title, #faq-title { scroll-margin-top: 88px; }
 .plan:target, .plan:has(h2:target) { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (max-width: 767px) { .plan-picker { grid-template-columns: 1fr; } }
+
+/* Pricing: a tighter header so the plans show sooner */
+.pricing-hero { padding-top: 20px; padding-bottom: 0; }
+.pricing-hero .pricing-display { max-width: 22ch; margin-top: 0; font-size: clamp(2rem, 3.6vw, 3rem); }
+.pricing-hero .lead { margin-top: 12px; }
+.plan-picker { margin-top: 22px; }
+.pricing-jump { margin-top: 6px; }
+.pricing-grid-section { margin-top: 20px; }
+@media (max-width: 767px) {
+  .pricing-hero { padding-top: 8px; }
+  .pricing-hero .lead { font-size: 1rem; }
+  .plan-picker { margin-top: 18px; gap: 8px; }
+  .plan-picker a { padding: 11px 14px; }
+}
+@media (max-width: 767px) {
+  .plan-picker a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+  .pricing-jump { gap: 0 16px; }
+  .pricing-jump a { font-size: 0.9375rem; }
+  .pricing-hero .lead { margin-top: 10px; }
+}
