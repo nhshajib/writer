@@ -30,11 +30,13 @@ test('pricing shows three plans and the Pro billing choice sends the correct int
   await page.goto('/pricing/');
   await expect(page.locator('.pricing-cards .plan')).toHaveCount(3);
   await expect(page.getByRole('heading',{name:'Pro',exact:true})).toBeVisible();
-  await expect(page.getByText('$60 billed yearly · save 28%')).toBeVisible();
-  await page.getByRole('button',{name:'Try Yearly free'}).click();
+  await expect(page.locator('.pricing-cards .plan.featured .price-note')).toHaveText('$60 billed yearly · save 28%');
+  await expect(page.getByText('Then $60/year. Cancel any time.')).toBeVisible();
+  await page.getByRole('button',{name:'Try Pro free for 3 days'}).click();
   await expect(page.getByRole('alert').filter({hasText:'Checkout test response'})).toBeVisible();
   await page.getByRole('group',{name:'Pro billing period'}).getByRole('button',{name:'Monthly',exact:true}).click();
-  await page.getByRole('button',{name:'Try Monthly free'}).click();
+  await expect(page.getByText('Then $6.99/month. Cancel any time.')).toBeVisible();
+  await page.getByRole('button',{name:'Try Pro free for 3 days'}).click();
   await expect.poll(()=>intervals.length).toBe(2);
   expect(intervals).toEqual(['year','month']);
   await page.setViewportSize({width:390,height:844});

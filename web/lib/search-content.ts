@@ -419,7 +419,7 @@ export const RELATED_GUIDES: Record<string, string[]> = {
 /** When each public page last changed substantively; the sitemap's lastmod. Pages not listed use CONTENT_UPDATED. */
 export const PAGE_UPDATED: Record<string, string> = {
   "/support/": "2026-11-14",
-  "/terms/": "2026-10-31", "/privacy/": "2026-11-05", "/cookies/": "2026-10-31", "/subprocessors/": "2026-10-31", "/pricing/": "2026-12-07",
+  "/terms/": "2026-10-31", "/privacy/": "2026-11-05", "/cookies/": "2026-10-31", "/subprocessors/": "2026-10-31", "/pricing/": "2026-12-10",
   "/about/": "2026-11-14", "/": "2026-12-07", "/how-it-works/":"2026-11-14", "/faq/":"2026-12-07", "/google-docs-auto-typer/": "2026-12-07", "/word-auto-typer/": "2026-12-07", "/guides/": "2026-12-07",
   ...Object.fromEntries(GUIDES.map(g => [`/guides/${g.slug}/`, g.updated])),
 };

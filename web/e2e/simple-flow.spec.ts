@@ -36,7 +36,10 @@ test("Pro Drafting is one choice and approval explains temporary corrections", a
 });
 test("pricing shows included Free rhythms and adjustable Pro pauses", async ({ page }) => {
   await page.goto("/pricing/");
+  await expect(page.locator(".every-plan")).toContainText("Natural and Steady rhythms");
   const compare = page.getByRole("table");
-  await expect(compare.getByRole("row", { name: /Natural and Steady ready-made rhythms/ })).toContainText("Both included");
   await expect(compare.getByRole("row", { name: /Natural breaks after sentences/ })).toContainText("Included in Natural rhythm");
+  await expect(compare.getByRole("row", { name: /Natural breaks after sentences/ })).toContainText("Fully adjustable");
+  // The table lists only real differences, and nothing on the page still promises a free week.
+  await expect(page.getByText(/free week|7 days/i)).toHaveCount(0);
 });

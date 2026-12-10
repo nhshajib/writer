@@ -76,43 +76,53 @@ export const PRO_FEATURES = [
   "Priority email support",
 ];
 
-/** The comparison table on the pricing page. */
+/** Day Pass, one-line facts used by the app (billing page, upgrade sheet). */
 export const DAY_PASS_FEATURES = ["$3.99 once · no renewal", "24 hours from payment confirmation", "Unlimited words · one active session", "Sessions up to 24 hours, within remaining access", "Writing hours, custom writing blocks and priority dispatch", "Natural and Steady rhythms, formatted paste and activity log"];
 
-const BASE_COMPARISON: { feature: string; free: string; pro: string }[] = [
-  { feature: "Words per day", free: "250", pro: "Unlimited" },
-  { feature: "Longest session", free: "60 minutes", pro: "1 week" },
-  { feature: "Documents in progress at once", free: "1", pro: "3" },
-  { feature: "Sentence steps (long sentences split in two), plus other modes", free: "Yes", pro: "Yes" },
-  { feature: "Natural and Steady ready-made rhythms", free: "Both included", pro: "Both included" },
-  { feature: "Adjustable cadence (typing speed)", free: "No", pro: "20–150 WPM + timing variation" },
-  { feature: "Neighbor-key typos", free: "No", pro: "Adjustable rate; automatically corrected" },
-  { feature: "False starts", free: "No", pro: "Adjustable rate; wrong words deleted and replaced" },
-  { feature: "Natural breaks after sentences", free: "Included in Natural rhythm", pro: "Fully adjustable" },
-  { feature: "Paste headings, emphasis, lists, alignment and highlights", free: "Yes", pro: "Yes" },
-  { feature: "Insert under a heading (Google Docs)", free: "No", pro: "Yes" },
-  { feature: "Import .docx, .md and .txt files", free: "No", pro: "Yes" },
-  { feature: "Edit remaining text and settings while paused", free: "No", pro: "Yes" },
-  { feature: "Saved pace presets", free: "No", pro: "Yes" },
-  { feature: "Start a session later", free: "No", pro: "Yes" },
-  { feature: "Pause, resume and stop", free: "Yes", pro: "Yes" },
-  { feature: "Activity log with download", free: "Yes", pro: "Yes" },
-  { feature: "Google Docs and Microsoft Word", free: "Yes", pro: "Yes" },
-  { feature: "Every accessibility feature", free: "Yes", pro: "Yes" },
-  { feature: "Email support", free: "Yes", pro: "Priority" },
-  { feature: "Use an existing Google Doc", free: "Ongoing access", pro: "Ongoing access" },
-  { feature: "Background Google Docs entry", free: "Yes", pro: "Yes" },
-  { feature: "Custom duration within your plan limit", free: "Yes", pro: "Yes" },
-  { feature: "Custom writing blocks and long breaks", free: "No", pro: "5 min–12 hour blocks; 15 min–8 hour breaks" },
-  { feature: "Writing hours (work window)", free: "No", pro: "Yes, with time zone" },
-  { feature: "Single-word or random 1–5-word entry", free: "Both included", pro: "Both included" },
-  { feature: "Final revision pass", free: "No", pro: "Optional, exact text restored" },
-  { feature: "Session playback", free: "Activity log", pro: "Replay confirmed actions" },
-  { feature: "Queue dispatch", free: "Standard", pro: "Priority, with fair scheduling" },
-  { feature: "Access window", free: "Ongoing", pro: "While subscription is active" },
+/** What every plan includes, so the comparison table only lists real differences. */
+export const EVERY_PLAN = [
+  "Google Docs and Microsoft Word",
+  "Formatted paste: headings, bold, lists, alignment, highlights",
+  "Natural and Steady rhythms",
+  "Word, word-group or sentence entry",
+  "Continue an existing Google Doc",
+  "Runs in the cloud while you're away (Google Docs)",
+  "Pause, resume and stop any time",
+  "Activity log with download",
+  "Every accessibility feature",
 ];
 
-const DAY_VALUES: Record<string, string> = { "Custom writing blocks and long breaks": "Custom lengths, within remaining pass access", "Words per day": "Unlimited", "Longest session": "24 hours, within remaining access", "Writing hours (work window)": "Yes, with time zone", "Queue dispatch": "Priority, with fair scheduling", "Access window": "24 hours · no renewal" };
-export const PLAN_COMPARISON = BASE_COMPARISON.map(row => ({ ...row, day: DAY_VALUES[row.feature] ?? row.free }));
+export type CompareRow = { feature: string; free: string; day: string; pro: string };
+
+/** The pricing comparison: only rows where the plans differ, grouped. */
+export const PLAN_COMPARISON: { group: string; rows: CompareRow[] }[] = [
+  { group: "Limits", rows: [
+    { feature: "Words", free: "250 a day", day: "Unlimited for 24 hours", pro: "Unlimited" },
+    { feature: "Longest session", free: "60 minutes", day: "24 hours", pro: "1 week" },
+    { feature: "Documents in progress at once", free: "1", day: "1", pro: "3" },
+    { feature: "Access", free: "Ongoing", day: "24 hours · never renews", pro: "While subscribed" },
+  ] },
+  { group: "Scheduling", rows: [
+    { feature: "Writing hours in your time zone", free: "—", day: "Yes", pro: "Yes" },
+    { feature: "Writing blocks and long breaks", free: "—", day: "Yes", pro: "Yes" },
+    { feature: "Start a session later", free: "—", day: "—", pro: "Yes" },
+    { feature: "Queue", free: "Standard", day: "Priority", pro: "Priority" },
+  ] },
+  { group: "Rhythm and realism", rows: [
+    { feature: "Drafting rhythm", free: "—", day: "—", pro: "Yes" },
+    { feature: "Typing speed", free: "Set by rhythm", day: "Set by rhythm", pro: "20–150 WPM" },
+    { feature: "Natural breaks after sentences", free: "Included in Natural rhythm", day: "Included in Natural rhythm", pro: "Fully adjustable" },
+    { feature: "Neighbor-key typos and false starts", free: "—", day: "—", pro: "Adjustable, always corrected" },
+    { feature: "Final revision pass", free: "—", day: "—", pro: "Yes" },
+  ] },
+  { group: "Control", rows: [
+    { feature: "Insert under a heading (Google Docs)", free: "—", day: "—", pro: "Yes" },
+    { feature: "Import .docx, .md and .txt", free: "—", day: "—", pro: "Yes" },
+    { feature: "Edit text and settings while paused", free: "—", day: "—", pro: "Yes" },
+    { feature: "Saved pace presets", free: "—", day: "—", pro: "Yes" },
+    { feature: "Session playback", free: "—", day: "—", pro: "Yes" },
+    { feature: "Email support", free: "Standard", day: "Standard", pro: "Priority" },
+  ] },
+];
 
 export const PRO_PRICE_LINE = `${PRO_PRICE.year.amount}/month billed yearly, or ${PRO_PRICE.month.amount} monthly`;
