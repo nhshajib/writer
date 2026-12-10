@@ -23,7 +23,7 @@ async function shoot(html, w, h, out, background = "transparent") {
 
 // The mark, for anywhere a square icon is needed.
 for (const size of [16, 32, 48, 64, 128, 192, 256, 512, 1024]) {
-  await shoot(svg("mark.svg"), size, size, `public/brand/mark-${size}.png`);
+  await shoot(svg(size <= 48 ? "mark-small.svg" : "mark.svg"), size, size, `public/brand/mark-${size}.png`);
 }
 // ICO containers can embed PNG frames, keeping the browser favicon in sync too.
 const faviconSizes = [16, 32, 48];
@@ -49,7 +49,7 @@ console.log("wrote app/favicon.ico");
 await shoot(svg("mark.svg"), 512, 512, "app/icon.png");
 await shoot(svg("mark-square.svg"), 180, 180, "app/apple-icon.png");
 // Word add-in icons.
-for (const size of [16, 32, 64, 80]) await shoot(svg("mark.svg"), size, size, `public/word/icon-${size}.png`);
+for (const size of [16, 32, 64, 80]) await shoot(svg(size <= 32 ? "mark-small.svg" : "mark.svg"), size, size, `public/word/icon-${size}.png`);
 
 // Google OAuth consent screen: square, 120×120 px, under 1 MB. Google may show it in a circle,
 // so this is the full-bleed version with the glyph inside the circle.
@@ -66,14 +66,16 @@ for (const [name, bg] of [["logo.svg", "transparent"], ["logo-white.svg", "trans
   await shoot(svg(name), Math.round(h * logoRatio(name)), h, `public/brand/${name.replace(".svg", ".png")}`, bg);
 }
 
-// Social share image (1200×630).
+// Social share image (1200×630), in the site's colours and heading font.
+const fraunces = readFileSync("node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2").toString("base64");
 const og = `
+  <style>@font-face{font-family:F;src:url(data:font/woff2;base64,${fraunces}) format("woff2");font-weight:100 900}</style>
   <div style="box-sizing:border-box;width:1200px;height:630px;padding:96px;display:flex;flex-direction:column;justify-content:space-between;
-              background:#edf6fc;font-family:'Inter','Inter Display',system-ui,sans-serif;color:#000f22;border-bottom:12px solid #3f6593">
-    <div style="height:120px">${svg("logo.svg").replace("<svg ", '<svg style="height:120px;width:auto" ')}</div>
+              background:#fbf9f5;font-family:'Inter',system-ui,sans-serif;color:#15202e;border-bottom:12px solid #1d3f6e">
+    <div style="height:112px">${svg("logo.svg").replace("<svg ", '<svg style="height:112px;width:auto" ')}</div>
     <div>
-      <div style="font-size:60px;font-weight:700;letter-spacing:-0.03em;line-height:1.1">Your words in Google Docs<br>and Word, without typing.</div>
-      <div style="font-size:30px;color:#3f6593;margin-top:24px">Automated text entry, at the pace you choose.</div>
+      <div style="font-family:F;font-variation-settings:'opsz' 72,'SOFT' 0,'WONK' 0;font-size:66px;font-weight:600;letter-spacing:-0.02em;line-height:1.08">The auto typer for<br>Google Docs and Word</div>
+      <div style="font-size:30px;color:#4d5562;margin-top:24px">Your writing, typed in at the pace you choose.</div>
     </div>
   </div>`;
 await page.setViewportSize({ width: 1200, height: 630 });

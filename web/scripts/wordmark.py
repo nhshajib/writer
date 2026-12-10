@@ -1,4 +1,4 @@
-"""Prints the "TypeWit" wordmark as SVG path data (Inter Display Bold outlines), so logos don't depend on fonts.
+"""Prints the "TypeWit" wordmark as SVG path data (a font's outlines), so logos don't depend on fonts.
 
 Usage: python3 scripts/wordmark.py /path/to/InterDisplay-Bold.otf
 Output: JSON {"type": d, "wit": d, "width": w, "ascender": a, "descender": d} in font units (y down, baseline 0).
