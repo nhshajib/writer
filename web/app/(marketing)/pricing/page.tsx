@@ -84,6 +84,12 @@ function PricingContent() {
         <div className="container">
           <h1 id="pricing-title" className="display pricing-display">Use the auto typer free. Upgrade for a day, or for good.</h1>
           <p className="lead">Try the auto typer free for 250 words a day, no card needed. Every plan works with Google Docs and Word and keeps your formatting.</p>
+          <nav className="plan-picker" aria-label="Which plan fits you">
+            <a href="#free-title"><span>Trying it out</span><strong>Free</strong></a>
+            <a href="#day-pass-title"><span>One essay or report</span><strong>Day Pass · {DAY_PASS_PRICE}</strong></a>
+            <a href="#pro-title"><span>Writing every week</span><strong>Pro · from {PRO_PRICE.year.amount}/mo</strong></a>
+          </nav>
+          <p className="pricing-jump"><a href="#compare-title">Compare every feature</a><a href="#faq-title">Pricing questions</a></p>
           {canceled && <p className="alert alert-info pricing-note" role="status">Checkout was canceled. You haven&apos;t been charged.</p>}
         </div>
       </section>
@@ -130,17 +136,6 @@ function PricingContent() {
           <li><Icon.shield /><span><strong>Cancel any time</strong> From Plan &amp; usage, in two clicks</span></li>
         </ul>
         <p className="hint pricing-disclosure">Pro renews automatically until canceled. The {TRIAL_DAYS}-day trial is for eligible new subscribers and needs a card; cancel before it ends and you won&apos;t be charged. Prices in US dollars; taxes may apply. Already subscribed? Manage your plan in <Link href="/app/billing/">Plan &amp; usage</Link>.</p>
-      </section>
-
-      <section className="section pricing-fit" aria-labelledby="fit-title">
-        <div className="container">
-          <h2 id="fit-title" className="section-title">Which auto typer plan fits you?</h2>
-          <ul className="fit-grid">
-            <li><h3>Trying it out</h3><p>Paste a paragraph and watch it type into your doc.</p><strong>Free</strong></li>
-            <li><h3>One essay or report</h3><p>Unlimited words for a day, then it simply ends.</p><strong>Day Pass · {DAY_PASS_PRICE}</strong></li>
-            <li><h3>Writing every week</h3><p>Long sessions, scheduling and every control.</p><strong>Pro · from {PRO_PRICE.year.amount}/month</strong></li>
-          </ul>
-        </div>
       </section>
 
       <section className="section pricing-compare" aria-labelledby="compare-title">
