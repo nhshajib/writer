@@ -3548,3 +3548,4 @@ dialog[open] { animation: dialog-in 320ms var(--spring); }
 @media (prefers-reduced-motion: reduce) {
   .tab-bar li a[aria-current="page"] .tab-icon, .app-mobile-title { animation: none !important; opacity: 1; }
 }
+.home-more .home-guides { grid-column: 1 / -1; }
