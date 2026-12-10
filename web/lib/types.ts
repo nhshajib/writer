@@ -183,7 +183,7 @@ export interface SessionPlan {
 }
 
 export const STATE_LABEL: Record<SessionState, string> = {
-  preparing: "Preparing",
+  preparing: "Waiting to start",
   running: "Running",
   paused: "Paused",
   recovering: "Recovering",
@@ -194,7 +194,7 @@ export const STATE_LABEL: Record<SessionState, string> = {
 
 export const ACTIVITY_LABEL: Record<Activity, string> = {
   entering: "Entering text",
-  waiting: "Waiting for the next insertion",
+  waiting: "Waiting for the next part",
   on_break: "On a planned break",
   paused: "Paused",
   recovering: "Recovering: checking the document before continuing",
@@ -215,7 +215,7 @@ export function stateOf(drip: Pick<Drip, "status" | "progress">): SessionState {
 }
 
 export const STATUS_LABEL: Record<DripStatus, string> = {
-  scheduled: "Preparing",
+  scheduled: "Waiting to start",
   running: "Running",
   paused: "Paused",
   completed: "Finished",
@@ -224,7 +224,7 @@ export const STATUS_LABEL: Record<DripStatus, string> = {
 };
 
 export const UNIT_LABEL: Record<InsertionUnit, { one: string; many: string; title: string }> = {
-  sentence: { one: "sentence step", many: "sentence steps", title: "Sentences" },
+  sentence: { one: "sentence", many: "sentences", title: "Sentences" },
   paragraph: { one: "paragraph", many: "paragraphs", title: "Paragraphs" },
   word: { one: "word group", many: "word groups", title: "Word groups" },
   character: { one: "character", many: "characters", title: "Characters" },

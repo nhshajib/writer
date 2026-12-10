@@ -86,7 +86,7 @@ export function LiveHero({ drip, now, control, menu }: { drip: Drip; now: number
         <div className="lh-title">
           <Link id={`hero-${drip.id}`} href={`/app/session?id=${drip.id}`} className="title">{title}</Link>
           <span className="meta">
-            <span>{drip.mode === "as_soon_as_possible" ? "All at once" : UNIT_LABEL[drip.insertion_unit].title}</span>
+            <span>{drip.mode === "as_soon_as_possible" ? "All at once" : `One ${UNIT_LABEL[drip.insertion_unit].one} at a time`}</span>
             <span aria-hidden="true" className="lh-sep">·</span>
             {drip.document_url
               ? <a className="lh-doc" href={drip.document_url} target="_blank" rel="noopener noreferrer">Open in {word ? "Word" : "Google Docs"}<Icon.external /><span className="sr-only"> (opens in a new tab)</span></a>

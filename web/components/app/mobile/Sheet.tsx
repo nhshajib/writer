@@ -22,19 +22,32 @@ export function Sheet({ open, onClose, title, children, dismissible = true, clas
   const titleId = useId();
   const inner = useRef<HTMLDivElement>(null);
   const handle = useRef<HTMLDivElement>(null);
-  const closeSheet = useCallback(() => ref.current?.close(), []);
-  useSheetDrag(inner, handle, dismissible, closeSheet);
+  const closeNow = useCallback(() => ref.current?.close(), []);
+  const timer = useRef(0);
+  /** Slide down, then close: the sheet leaves the way it came in. */
+  const closeSheet = useCallback(() => {
+    const dialog = ref.current;
+    if (!dialog?.open || dialog.dataset.closing !== undefined) return;
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!phone || still) { dialog.close(); return; }
+    dialog.dataset.closing = "";
+    timer.current = window.setTimeout(() => { delete dialog.dataset.closing; dialog.close(); }, 280);
+  }, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useSheetDrag(inner, handle, dismissible, closeNow);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+    if (!open && dialog.open) closeSheet();
+  }, [open, closeSheet]);
 
   return (
     <dialog ref={ref} className={`sheet ${className}`} aria-label={title} onClose={onClose}
-      onClick={(e) => dismissible && e.target === ref.current && ref.current?.close()}>
+      onCancel={(e) => { e.preventDefault(); closeSheet(); }}
+      onClick={(e) => dismissible && e.target === ref.current && closeSheet()}>
       <div className="sheet-inner" ref={inner}>
         <div className="sheet-drag" ref={handle}>
         <span className="sheet-grabber" aria-hidden="true" />
@@ -42,7 +55,7 @@ export function Sheet({ open, onClose, title, children, dismissible = true, clas
           {/* Only while open, so a closed menu adds no heading to the page outline (crawlers read it ahead of the h1).
               The dialog is named by aria-label: a label pointing at a heading that appears later isn't always picked up. */}
           {open && <h2 id={titleId}>{title}</h2>}
-          <button type="button" className="icon-btn" onClick={() => ref.current?.close()}>
+          <button type="button" className="icon-btn" onClick={closeSheet}>
             <Icon.close /><span className="sr-only">Close</span>
           </button>
         </div>

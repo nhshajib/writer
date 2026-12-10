@@ -23,7 +23,7 @@ export function LivePreview() {
           <p className="lp-doc-h">Access to care</p>
           <p>
             Rural communities face unique challenges in accessing healthcare<span className="lp-doc-detail">, including distance, transportation and
-            limited specialist availability</span>. <span className="lp-arriving">Telehealth can help reduce these barriers<span className="lp-doc-detail">
+            limited specialist availability</span>. <span className="lp-arriving">Telehealth can help reduce these barriers <span className="lp-doc-detail">
             and increase access to care</span>.</span><span className="lp-caret" />
           </p>
           <span className="lp-line" /><span className="lp-line short" />
