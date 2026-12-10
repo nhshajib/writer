@@ -141,6 +141,11 @@ function PricingContent() {
             <ul className="ticks">{["Unlimited words · up to 3 sessions at once", "Drafting rhythm and all advanced controls", "Import files and edit paused sessions", "3 days free for eligible new subscribers"].map(f => tick(f,f))}</ul>
           </section>
         </div>
+        <ul className="pricing-trust" aria-label="Secure payment">
+          <li><Icon.lock /><span><strong>Secure checkout by Stripe</strong> Encrypted payment page</span></li>
+          <li><Icon.card /><span><strong>Card details stay with Stripe</strong> TypeWit never sees or stores them</span></li>
+          <li><Icon.shield /><span><strong>Cancel any time</strong> From Plan &amp; usage, in two clicks</span></li>
+        </ul>
         <p className="hint pricing-disclosure">Eligible new Pro subscribers get 3 days free with a card. Then $6.99/month or $60/year, paid upfront and renewed automatically until canceled. Cancel before the trial ends to avoid the first charge. Taxes may apply. Existing subscribers can manage their plan in <Link href="/app/billing/">Plan &amp; usage</Link>.</p>
         <h2 className="section-title">Looking for the cheapest auto typer?</h2>
         <p className="pricing-compare-note pricing-summary">Free sessions run for up to 60 minutes. The Day Pass is {DAY_PASS_PRICE} for 24 hours of unlimited words and doesn’t renew. Pro is {PRO_PRICE.month.amount} a month or {PRO_PRICE.year.total} a year and adds scheduled starts, the Drafting rhythm and sessions up to a week, with a 3-day trial for eligible new subscribers. See <Link href="/faq/">common questions</Link> and how <Link href="/guides/schedule-text-google-docs/">scheduling works</Link>.</p>

@@ -3335,3 +3335,11 @@ body:has(.lp-hero) { background: var(--bg); }
 .footer-eyebrow { text-transform: none; letter-spacing: 0; }
 /* Join: taller lines so each inline policy link is a 24px-high target (WCAG 2.5.8). */
 .signin-form .signup-agree .check { font-size: 0.9375rem; line-height: 1.75; }
+
+/* Pricing: secure-payment trust strip */
+.pricing-trust { list-style:none; margin:1.75rem auto 0; padding:0; max-width:860px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+.pricing-trust li { display:flex; align-items:flex-start; gap:.65rem; padding:.85rem 1rem; border:1px solid var(--border); border-radius:14px; background:var(--raised); }
+.pricing-trust svg { flex:none; width:20px; height:20px; margin-top:.1rem; color:var(--green); }
+.pricing-trust span { display:flex; flex-direction:column; gap:.15rem; font-size:.875rem; line-height:1.4; color:var(--muted); }
+.pricing-trust strong { color:var(--text); font-size:.9375rem; font-weight:600; }
+@media (max-width: 720px) { .pricing-trust { grid-template-columns:1fr; gap:.5rem; } .pricing-trust span { font-size:1rem; } .pricing-trust strong { font-size:1rem; } }
