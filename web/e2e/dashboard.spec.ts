@@ -53,7 +53,7 @@ test("Home shows what needs you with the fix right there, and live sessions can 
   await expect(page.locator(".toast")).toHaveText(/Session resumed\./);
   await expect(needs).toBeHidden();
 
-  const live = page.getByRole("region", { name: /^Now/ });
+  const live = page.getByRole("region", { name: /^Running now/ });
   await live.getByRole("button", { name: "Pause History essay" }).click();
   await expect(page.locator(".toast")).toHaveText(/Session paused\./);
   await expect(live.getByRole("button", { name: "Resume History essay" })).toBeVisible();

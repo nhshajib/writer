@@ -80,7 +80,7 @@ test(
     expect(card!.y).toBeGreaterThanOrEqual(doc!.y + doc!.height);
     const privacy = page.locator(".home-footer").getByRole("link", {name:"Privacy",exact:true});
     await privacy.hover();
-    await expect(privacy).toHaveCSS("color", "rgb(63, 101, 147)");
+    await expect(privacy).toHaveCSS("color", "rgb(29, 63, 110)");
     await page.evaluate(() => scrollTo(0,0));
     await page.screenshot({
       path: info.outputPath("homepage-mobile.png"),

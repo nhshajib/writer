@@ -3461,7 +3461,6 @@ a.card, .card[role="link"], .doc-row, .plan, .home-card {
 
 /* Entrance: content settles in, staggered */
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.app-inner > *, .app-inner .home-col > * { animation: rise 520ms var(--ease-out) backwards; }
 .app-inner > :nth-child(2), .app-inner .home-col > :nth-child(2) { animation-delay: 40ms; }
 .app-inner > :nth-child(3), .app-inner .home-col > :nth-child(3) { animation-delay: 80ms; }
 .app-inner > :nth-child(4), .app-inner .home-col > :nth-child(4) { animation-delay: 120ms; }
@@ -3543,16 +3542,16 @@ dialog[open] { animation: dialog-in 320ms var(--spring); }
 }
 @keyframes tab-pill { from { transform: scaleX(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Phone app: the nav bar title fades in once the large title scrolls away */
-@supports (animation-timeline: scroll()) {
-  @media (max-width: 767px) {
-    .app-mobile-title { animation: nav-title linear both; animation-timeline: scroll(root); animation-range: 40px 90px; }
-  }
+/* Phone app: the nav bar title fades in once the large title scrolls away (Shell sets data-scrolled) */
+@media (max-width: 767px) {
+  .app-mobile-title { opacity: 0; transform: translateY(4px); transition: opacity 200ms ease, transform 200ms ease; }
+  html[data-scrolled] .app-mobile-title { opacity: 1; transform: none; }
+  html[data-scrolled] .app-top { border-bottom-color: var(--border); }
 }
-@keyframes nav-title { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-bar li a[aria-current="page"] .tab-icon, .app-mobile-title { animation: none !important; opacity: 1; }
+  .tab-bar li a[aria-current="page"] .tab-icon { animation: none !important; }
+  .app-mobile-title { transition: none; }
 }
 .home-more .home-guides { grid-column: 1 / -1; }
 
@@ -3586,10 +3585,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Dark mode: solid mid-navy buttons with white text instead of pale blue */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .btn-primary, :root:not([data-theme="light"]) .tab-new .tab-icon { background: #3a6aa8; color: #fff; }
-  :root:not([data-theme="light"]) .btn-primary:hover { background: #4a7bb9; color: #fff; }
+  :root:not([data-theme="light"]) .btn-primary:hover { background: #2f5d97; color: #fff; }
 }
 :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .tab-new .tab-icon { background: #3a6aa8; color: #fff; }
-:root[data-theme="dark"] .btn-primary:hover { background: #4a7bb9; color: #fff; }
+:root[data-theme="dark"] .btn-primary:hover { background: #2f5d97; color: #fff; }
 
 /* Revision 4: a human hand. A book serif for public headings, one-colour headlines,
    sentence-case labels, sections instead of boxes inside boxes, a straight document preview. */
@@ -3688,3 +3687,5 @@ h3:not(.app *) { letter-spacing: -0.01em; }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .app-inner[data-enter] { animation: page-in-plain 140ms linear backwards; }
 }
+.toast-region { pointer-events: none; }
+.toast-region > * { pointer-events: auto; }

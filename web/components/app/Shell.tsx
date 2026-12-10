@@ -76,6 +76,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [router, backTo]);
   useSwipeBack(pageRef, Boolean(backTo), goBack);
   useLongPressMenus(pathname === "/app" || pathname === "/app/sessions");
+  // Show the small title in the top bar once the page's large title has scrolled away, as in iOS.
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => { if (window.scrollY > 48) root.dataset.scrolled = ""; else delete root.dataset.scrolled; };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => { window.removeEventListener("scroll", update); delete root.dataset.scrolled; };
+  }, [pathname]);
 
   if (!session || state.status === "loading") {
     return <Skeleton label="Loading your dashboard…" />;

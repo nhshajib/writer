@@ -8,7 +8,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({reducedMotion:"reduce",colorScheme:theme});
     for (const path of ["/", "/pricing/", "/signup/"]) {
       await page.goto(path);
-      await expect(page.locator("html")).toHaveCSS("--midnight","#000f22");
+      await expect(page.locator("html")).toHaveCSS("--midnight","#15202e");
       expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze()).violations.map(v=>`${v.id}: ${v.nodes.map(n=>n.target).join(",")}`)).toEqual([]);
     }
     await page.screenshot({path:testInfo.outputPath(`signup-${theme}.png`),fullPage:true});
