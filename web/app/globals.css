@@ -3413,3 +3413,4 @@ body:has(.lp-hero) { background: var(--bg); }
   .log li { grid-template-columns: 1fr; gap: 0.15rem; }
   .log time { font-size: 0.8125rem; }
 }
+.alert > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }

@@ -1,6 +1,10 @@
 /** Small line icons. Decorative: always paired with visible text. */
 const base = {
   viewBox: "0 0 24 24",
+  // Fallback size: CSS rules override these, but an icon in a spot with no
+  // sizing rule stays text-sized instead of filling its container.
+  width: "1.25em",
+  height: "1.25em",
   fill: "none",
   stroke: "currentColor",
   strokeWidth: 1.8,
