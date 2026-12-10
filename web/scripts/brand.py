@@ -11,10 +11,10 @@ import json
 import sys
 from pathlib import Path
 
-BLUE = "#3f6593"
-BLUE_DARK = "#1b3554"
-CURSOR = "#c0e6fd"
-INK = "#000f22"
+BLUE = "#1d3f6e"
+BLUE_DARK = "#16325a"
+CURSOR = "#e9dcc0"
+INK = "#15202e"
 OUT = Path("public/brand")
 
 
