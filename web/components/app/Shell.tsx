@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Skeleton } from "@/components/app/Skeleton";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PullToRefresh, useSwipeBack } from "@/components/app/mobile/Gestures";
+import { PullToRefresh, useLongPressMenus, useSwipeBack } from "@/components/app/mobile/Gestures";
 import { CommandPalette } from "@/components/app/CommandPalette";
 import { TabBar } from "@/components/app/mobile/TabBar";
 import { NotificationBell } from "@/components/app/NotificationBell";
@@ -75,6 +75,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     if (window.history.length > 1) router.back(); else if (backTo) router.push(backTo);
   }, [router, backTo]);
   useSwipeBack(pageRef, Boolean(backTo), goBack);
+  useLongPressMenus(pathname === "/app" || pathname === "/app/sessions");
 
   if (!session || state.status === "loading") {
     return <Skeleton label="Loading your dashboard…" />;

@@ -60,32 +60,24 @@ export default function Home() {
     <>
       <section className="home-hero" aria-labelledby="hero-title">
         <div className="home-copy">
-          <h1 id="hero-title" className="home-eyebrow">TypeWit: auto typer for Google Docs and Word</h1>
-          <p className="home-slogan">
-            <span>Your words.</span>
-            <br />Entered at<br className="desktop-break" /> your pace.
-          </p>
+          <h1 id="hero-title" className="home-title">The auto typer for Google Docs and Word</h1>
           <p className="home-description">
-            TypeWit is an auto typer for Google Docs and Word. Enter your approved
-            draft gradually, keeping supported headings, bold, italic, bullets and highlights.
+            TypeWit is an auto typer for Google Docs and Word. Paste what you&apos;ve written and it
+            types it into your document over the time you choose, keeping headings, bold and lists.
           </p>
           <div className="home-actions">
             <Link href="/signup/" className="btn btn-primary" id="hero-cta">
-              <Icon.arrowRight />Get started free
+              Get started free<Icon.arrowRight />
             </Link>
             <Link href="/how-it-works/" className="btn btn-secondary">
               See how it works
             </Link>
           </div>
-          <ul className="home-benefits">
-            <li>250 words daily</li>
-            <li>No card needed</li>
-            <li>Pause anytime</li>
-          </ul>
+          <p className="home-benefits">Free for 250 words a day. No card needed.</p>
         </div>
         <div className="home-visual">
-                              <LivePreview />
-                  </div>
+          <LivePreview />
+        </div>
       </section>
 
       <div className="home-more">
@@ -96,26 +88,24 @@ export default function Home() {
             <Link href="/google-docs-auto-typer/" className="home-card">
               <h3>Google Docs auto typer</h3>
               <p>Runs in the cloud. Close the tab and it keeps going.</p>
-              <span>Google Docs details <Icon.arrowRight /></span>
+              <span>Google Docs details</span>
             </Link>
             <Link href="/word-auto-typer/" className="home-card">
               <h3>Microsoft Word auto typer</h3>
               <p>An add-in for Word. Runs while your document is open.</p>
-              <span>Word details <Icon.arrowRight /></span>
+              <span>Word details</span>
             </Link>
           </div>
         </section>
 
-        
         <section className="home-guides" aria-labelledby="guides-title">
           <h2 id="guides-title">Guides</h2>
           <ul>
             {FEATURED_GUIDES.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}/`}>{g.title}</Link></li>)}
           </ul>
-          <Link href="/guides/">All guides <Icon.arrowRight /></Link>
+          <Link href="/guides/">All guides</Link>
         </section>
-
-              </div>
+      </div>
       <JsonLd data={STRUCTURED_DATA} />
     </>
   );

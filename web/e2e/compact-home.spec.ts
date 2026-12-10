@@ -15,8 +15,8 @@ test(
     const hero = await page.locator("main > section.home-hero").boundingBox();
     expect(hero!.y + hero!.height).toBeLessThanOrEqual(960);
     await expect(page.locator("main > section")).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("TypeWit: auto typer for Google Docs and Word");
-    for (const name of ["What is TypeWit?", "Works where you write", "Plans", "Guides"]) {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("The auto typer for Google Docs and Word");
+    for (const name of ["Works where you write", "Guides"]) {
       await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
     }
     await expect(page.locator(".home-more").getByRole("link", { name: /Google Docs auto typer/ })).toHaveAttribute("href", "/google-docs-auto-typer/");

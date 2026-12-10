@@ -111,7 +111,6 @@ export default function BillingPage() {
       <section className="billing-overview" aria-labelledby="plan-title">
         <div className="billing-plan-heading">
           <div>
-            <p className="eyebrow">Current plan</p>
             <h2 id="plan-title">{isPro ? "Pro" : profile.plan === "day_pass" ? "Day Pass" : "Free"}</h2>
             <p className="muted small">{describeLimits(limits)}</p>
           </div>

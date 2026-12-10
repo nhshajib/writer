@@ -163,7 +163,7 @@ export default function HomePage() {
           <div className="home-col">
             <section className="card home-live" aria-labelledby="live-title">
               <div className="card-head">
-                <h2 id="live-title">Now{live.length > 1 && <span className="count-pill">{live.length}</span>}</h2>
+                <h2 id="live-title">Running now</h2>
                 {live.length > 0 && <span className="small muted">{running} running{live.length - running ? ` · ${live.length - running} paused` : ""}</span>}
               </div>
               {live.length === 0

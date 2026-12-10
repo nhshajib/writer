@@ -371,7 +371,7 @@ test("a double click on Start starts one session", async ({ page, request }) => 
 test("the session page shows state, activity, breaks and test connection; finished sessions can be deleted", async ({ page, request }) => {
   const id = await startSession(page);
   await expect(page.getByText("State:", { exact: false }).first()).toBeAttached();
-  await expect(page.locator(".activity")).toContainText(/Waiting for the next insertion|Entering text/);
+  await expect(page.locator(".activity")).toContainText(/Waiting for the next part|Entering text/);
   await expect(page.getByText(/Next break: after part/)).toBeVisible();
   await page.getByRole("button", { name: "More actions" }).click();
   await page.getByRole("button", { name: "Test connection" }).click();

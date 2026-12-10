@@ -97,11 +97,8 @@ export function LiveHero({ drip, now, control, menu }: { drip: Drip; now: number
         {menu && <span className="lh-menu">{menu}</span>}
       </div>
       <div className="lh-figures">
-        <p className="lh-pct" aria-hidden="true">{p.percent}<span>%</span></p>
-        <div className="lh-facts">
-          <p><strong>{p.words_written.toLocaleString()}</strong> of {p.words_total.toLocaleString()} words entered</p>
-          <p className="muted">{statusLine(drip, now)}</p>
-        </div>
+        <p className="lh-next">{statusLine(drip, now).replace("Next part planned in ", "Next part in ")}</p>
+        <p className="lh-count"><strong>{p.words_written.toLocaleString()}</strong> of {p.words_total.toLocaleString()} words · {p.percent}%</p>
       </div>
       <div className="progress xl" role="progressbar" aria-label={`Progress for ${title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.percent}>
         <span style={{ width: `${p.percent}%` }} />

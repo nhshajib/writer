@@ -21,7 +21,13 @@ export function TabBar({ needsYou }: { needsYou: number }) {
   const path = usePathname().replace(/\/$/, "") || "/";
   const tabs = TABS.map(({ href, label, icon: TabIcon, match }) => (
           <li key={href}>
-            <Link href={href} aria-current={match(path) ? "page" : undefined}>
+            <Link href={href} aria-current={match(path) ? "page" : undefined}
+              onClick={(e) => {
+                // Tapping the tab you are on scrolls back to the top, as in iOS.
+                if (!match(path)) return;
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+              }}>
               <span className="tab-icon"><TabIcon />{href === "/app/" && needsYou > 0 && <span className="tab-dot" aria-hidden="true" />}</span>
               <span>{label}</span>
               {href === "/app/" && needsYou > 0 && <span className="sr-only"> ({needsYou} need{needsYou === 1 ? "s" : ""} you)</span>}

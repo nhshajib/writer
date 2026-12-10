@@ -226,3 +226,52 @@ export function useSheetDrag(sheet: RefObject<HTMLElement | null>, handle: RefOb
     };
   }, [sheet, handle, canClose, close]);
 }
+
+/**
+ * Press and hold a session row to open its menu, as in iOS. Opens the row's own
+ * "More for …" button, so the menu, its focus handling and its sheet are the same
+ * as a tap on that button. Moving the finger more than a few pixels cancels it.
+ */
+export function useLongPressMenus(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    let timer = 0, startX = 0, startY = 0, row: HTMLElement | null = null;
+    const cancel = () => { window.clearTimeout(timer); row?.removeAttribute("data-holding"); row = null; };
+    const start = (e: TouchEvent) => {
+      if (!phone() || e.touches.length !== 1) return;
+      const target = e.target as Element;
+      if (target.closest("button, input, select, textarea, dialog")) return;
+      const found = target.closest<HTMLElement>("li, article");
+      const trigger = found?.querySelector<HTMLButtonElement>('button[aria-label^="More for"]');
+      if (!found || !trigger) return;
+      row = found; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+      row.setAttribute("data-holding", "");
+      timer = window.setTimeout(() => {
+        const held = row; cancel();
+        if (!held) return;
+        // Swallow the click the release would otherwise send to the row's link.
+        const block = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
+        held.addEventListener("click", block, { capture: true, once: true });
+        window.setTimeout(() => held.removeEventListener("click", block, { capture: true }), 600);
+        navigator.vibrate?.(10);
+        trigger.click();
+      }, 450);
+    };
+    const move = (e: TouchEvent) => {
+      if (row && Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 8) cancel();
+    };
+    window.addEventListener("touchstart", start, { passive: true });
+    window.addEventListener("touchmove", move, { passive: true });
+    window.addEventListener("touchend", cancel);
+    window.addEventListener("touchcancel", cancel);
+    window.addEventListener("scroll", cancel, { passive: true });
+    return () => {
+      cancel();
+      window.removeEventListener("touchstart", start);
+      window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", cancel);
+      window.removeEventListener("touchcancel", cancel);
+      window.removeEventListener("scroll", cancel);
+    };
+  }, [enabled]);
+}

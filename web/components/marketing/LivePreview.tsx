@@ -38,7 +38,7 @@ export function LivePreview() {
         <div className="lp-progress" role="progressbar" aria-label="Example session progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={62}>
           <span style={{ width: "62%" }} />
         </div>
-        <p className="lp-card-meta"><span>248 of 400 words</span><span>{paused ? "Paused" : "Finishes in 22 min"}</span></p>
+        <p className="lp-card-meta"><span>248 of 400 words</span><span>{paused ? "Paused" : "Next part at 12:08"}</span></p>
         <button type="button" className="lp-pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
           {paused ? <Icon.play /> : <Icon.pause />}{paused ? "Resume" : "Pause"}<span className="sr-only"> the example session</span>
         </button>

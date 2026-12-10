@@ -3590,3 +3590,101 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 }
 :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .tab-new .tab-icon { background: #3a6aa8; color: #fff; }
 :root[data-theme="dark"] .btn-primary:hover { background: #4a7bb9; color: #fff; }
+
+/* Revision 4: a human hand. A book serif for public headings, one-colour headlines,
+   sentence-case labels, sections instead of boxes inside boxes, a straight document preview. */
+:root { --serif: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
+:is(h1, h2, .display):not(.app *):not(dialog *) { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; font-optical-sizing: auto; }
+:is(h1, .display):not(.app *):not(dialog *) { line-height: 1.08; }
+h3:not(.app *) { letter-spacing: -0.01em; }
+.display .soft, .home-slogan > span { color: inherit; }
+
+/* Sentence-case group labels (no spaced capitals) */
+.side-section, .palette-group, .settings-group > legend, .group-title, .sheet-choices legend, .setting h2,
+.signup-about .about-you legend, .onboarding-step, .billing-plan-heading .eyebrow, .eyebrow, .home-eyebrow, .footer-eyebrow {
+  text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 0.8125rem;
+}
+.side-section { font-size: 0.8125rem; }
+
+/* Homepage hero */
+.home-title { margin: 0; font-size: clamp(2.5rem, 5vw, 3.75rem); line-height: 1.06; color: var(--text); max-width: 13ch; text-wrap: balance; }
+.home-description { max-width: 34rem; margin-top: 20px; font-size: 1.0625rem; line-height: 1.6; color: var(--text-2); }
+.home-actions .btn { font-size: 1rem; }
+.home-actions .btn-primary svg { width: 18px; height: 18px; padding: 0; border: 0; }
+.home-benefits { display: block; margin-top: 16px; font-size: 0.875rem; color: var(--muted); }
+.home-benefits::before { content: none; }
+
+/* Hero preview: a straight document with the session bar docked under it */
+.home-visual { padding-top: 0; padding-bottom: 0; }
+.home-visual .lp-doc { transform: none; margin-right: 0; border-radius: 14px 14px 0 0; border-bottom: 0; box-shadow: none; }
+.home-visual .lp-doc-page { padding: 1.4rem 1.6rem 1.6rem; font-size: 0.875rem; }
+.home-visual .lp-line.short { display: none; }
+.home-visual .lp-card { position: static; width: auto; border-radius: 0 0 14px 14px; box-shadow: none; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem 0.9rem; padding: 0.85rem 1rem; background: var(--surface); }
+.home-visual .lp-card-head { display: contents; }
+.home-visual .lp-card-head strong { display: none; }
+.home-visual .lp-state { margin: 0; grid-column: 3; grid-row: 1; }
+.home-visual .lp-progress { grid-column: 2; grid-row: 1; height: 6px; }
+.home-visual .lp-card-meta { grid-column: 1 / -1; }
+.home-visual .lp-pause { grid-column: 1 / -1; background: var(--raised); border: 1px solid var(--border-strong); }
+.lp-doc-mark { background: var(--accent); }
+.lp-arriving { background: color-mix(in srgb, var(--accent-soft) 80%, transparent); box-shadow: none; }
+
+/* Homepage: sections separated by a rule, not cards in cards */
+.home-more > section { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 28px 0 0; }
+.home-card { box-shadow: none; }
+.home-card span, .home-guides > a { color: var(--accent); font-weight: 600; }
+
+/* Pricing: trust row reads as one line of text */
+.pricing-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; }
+.pricing-trust li { padding: 0; border: 0; background: none; border-radius: 0; align-items: center; }
+.pricing-trust span { flex-direction: row; gap: 0.35rem; }
+.pricing-trust strong { font-size: inherit; }
+.pricing-trust svg, .lp-trust svg { color: var(--muted); }
+.price-note .save { color: var(--text-2); }
+
+/* Dashboard: lead with what happens next */
+.lh-figures { display: grid; gap: 0.25rem; }
+.lh-next { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; }
+.lh-count { margin: 0; color: var(--muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.lh-count strong { color: var(--text-2); font-weight: 600; }
+
+/* Revision 4: native iOS behaviour on phones */
+@keyframes ios-push { from { transform: translateX(34%); opacity: 0; } }
+@keyframes ios-pop { from { transform: translateX(-22%); opacity: 0.4; } }
+@media (max-width: 767px) {
+  /* Pages: detail pages push in from the right and pop back; switching tabs does not animate */
+  .app-inner[data-enter="forward"] { animation: ios-push 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+  .app-inner[data-enter="back"] { animation: ios-pop 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+  .app-inner[data-enter="fade"] { animation: none; }
+  .app-inner > *, .app-inner .home-col > * { animation: none; }
+
+  /* Translucent bar: content scrolls under it */
+  .app-top { background: color-mix(in srgb, var(--app-bg) 78%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom-color: transparent; }
+  .tab-bar { background: color-mix(in srgb, var(--raised) 80%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+
+  /* Tabs: no bounce or pill pop; the current tab is solid and coloured */
+  .tab-bar li:not(.tab-new) a[aria-current="page"] .tab-icon { animation: none; background: none; }
+  .tab-bar a[aria-current="page"] { color: var(--accent); }
+  .tab-bar a[aria-current="page"] .tab-icon svg { stroke-width: 2.4; }
+  .tab-bar a:active, .tab-bar a:active .tab-icon, .tab-new a:active .tab-icon { transform: none; }
+  .tab-bar a:active { opacity: 0.55; transition: opacity 0s; }
+
+  /* Lists: inset grouped, rows highlight the moment they are touched */
+  .app-main :is(.row-list, .group-list, .list) > li { transition: background-color 0s; }
+  .app-main :is(li, article)[data-holding] { background: var(--surface-2); transition: background-color 200ms ease; }
+  .app-main :is(.row-list, .group-list, .list) > li:active, .app-main a.row-item:active, .app-main .group-list a:active { background: var(--surface-2); }
+
+  /* Segmented control: compact and grey, like iOS */
+  .seg { min-height: 32px; padding: 2px; border-radius: 9px; background: var(--surface-2); border: 0; }
+  .seg button { min-height: 28px !important; border-radius: 7px; font-size: 0.8125rem; }
+  .seg button[aria-pressed="true"] { background: var(--raised); box-shadow: 0 1px 3px rgba(21, 32, 46, 0.12); }
+
+  /* Toasts come down from the top */
+  .toast-region { inset: calc(var(--safe-top) + 64px) var(--gutter) auto var(--gutter); }
+}
+@media (max-width: 767px) and (prefers-reduced-transparency: reduce) {
+  .app-top, .tab-bar { background: var(--raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .app-inner[data-enter] { animation: page-in-plain 140ms linear backwards; }
+}

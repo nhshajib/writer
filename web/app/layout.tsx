@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/newsreader/opsz.css";
 import "./globals.css";
 import { MobileViewport } from "@/components/MobileViewport";
 import { SignInPreferenceTracker } from "@/components/auth/SignInPreferenceTracker";
