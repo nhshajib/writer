@@ -85,16 +85,8 @@ export default function Home() {
         </div>
         <div className="home-visual">
           <span className="home-orbit" aria-hidden="true" />
-          <span className="home-visual-label">
-            <Icon.check /> Your text. Always approved.
-          </span>
-          <LivePreview />
-          <span className="home-break-note">
-            <Icon.clock />Write. Rest. Continue.<small>
-              Custom blocks with Day Pass &amp; Pro
-            </small>
-          </span>
-        </div>
+                    <LivePreview />
+                  </div>
       </section>
 
       <div className="home-more">
@@ -105,10 +97,7 @@ export default function Home() {
             review the exact words and approve. You can pause, resume or stop a session from your phone or computer,
             then download its activity log.
           </p>
-          <p>
-            Use this document typer for authorized document-entry testing, demonstrations and accessible entry.
-            It doesn&apos;t write or rewrite content. Follow the <Link href="/responsible-use/">Responsible Use Agreement</Link>.
-          </p>
+
         </section>
 
         <section className="home-providers" aria-labelledby="where-title">
@@ -127,16 +116,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="home-plans" aria-labelledby="plans-title">
-          <h2 id="plans-title">Plans</h2>
-          <ul>
-            <li><strong>Free</strong><span>Use the auto typer free for 250 words a day, formatted paste and one-hour sessions, with no card.</span></li>
-            <li><strong>Day Pass · {DAY_PASS_PRICE}</strong><span>An auto typer Day Pass gives unlimited words for 24 hours. Pay once, no renewal.</span></li>
-            <li><strong>Pro · {PRO_PRICE.month.amount}/month</strong><span>Or {PRO_PRICE.year.total} a year. Drafting rhythm, scheduled starts and sessions up to a week.</span></li>
-          </ul>
-          <Link href="/pricing/">Compare plans <Icon.arrowRight /></Link>
-        </section>
-
+        
         <section className="home-guides" aria-labelledby="guides-title">
           <h2 id="guides-title">Guides</h2>
           <ul>
@@ -145,16 +125,7 @@ export default function Home() {
           <Link href="/guides/">All guides <Icon.arrowRight /></Link>
         </section>
 
-        <section className="home-intro home-fit" aria-labelledby="fit-title">
-          <h2 id="fit-title">What makes the best auto typer for your workflow?</h2>
-          <p>
-            Choose by where entry runs and what you need to control. TypeWit&apos;s Google Docs sessions run in the
-            cloud after you close your laptop; Word entry uses an add-in and needs the document open. Both let you
-            approve your own text and keep supported formatting. Test a short sample on Free before choosing a paid plan.
-          </p>
-          <Link href="/guides/choose-google-docs-auto-typer/">Use the comparison checklist <Icon.arrowRight /></Link>
-        </section>
-      </div>
+              </div>
       <JsonLd data={STRUCTURED_DATA} />
     </>
   );

@@ -39,8 +39,8 @@ export const viewport: Viewport = {
   // Lets the layout reach the screen edges on iPhone; safe-area padding keeps content clear.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edf6fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#000f22" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f4f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#13121c" },
   ],
 };
 

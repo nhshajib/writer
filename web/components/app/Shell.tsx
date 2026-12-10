@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Skeleton } from "@/components/app/Skeleton";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PullToRefresh, useSwipeBack } from "@/components/app/mobile/Gestures";
 import { CommandPalette } from "@/components/app/CommandPalette";
 import { TabBar } from "@/components/app/mobile/TabBar";
 import { NotificationBell } from "@/components/app/NotificationBell";
@@ -68,6 +69,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   useScrollRestoration(pathname);
   const enter = usePageDirection(pathname);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const backTo = BACK_TARGET[pathname];
+  const goBack = useCallback(() => {
+    if (window.history.length > 1) router.back(); else if (backTo) router.push(backTo);
+  }, [router, backTo]);
+  useSwipeBack(pageRef, Boolean(backTo), goBack);
 
   if (!session || state.status === "loading") {
     return <Skeleton label="Loading your dashboard…" />;
@@ -172,7 +179,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
           <main id="main" className="app-main" tabIndex={-1} data-tabs={!focused}>
-            <div className="app-inner" key={pathname} data-enter={enter}>{parent && <Link className="mobile-parent-link" href={parent.href}><Icon.chevronRight />{parent.label}</Link>}{children}</div>
+            <PullToRefresh enabled={pathname === "/app" || pathname === "/app/sessions"} onRefresh={value.refresh} />
+            <div className="app-inner" ref={pageRef} key={pathname} data-enter={enter}>{parent && <Link className="mobile-parent-link" href={parent.href}><Icon.chevronRight />{parent.label}</Link>}{children}</div>
           </main>
           {!focused && <TabBar needsYou={needsYou} />}
         </div>
@@ -182,6 +190,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </DashboardProvider>
   );
 }
+
+/** Pages a phone user can swipe back from, and where Back goes when there is no history. */
+const BACK_TARGET: Record<string, string> = {
+  "/app/session": "/app/sessions/", "/app/new": "/app/", "/app/billing/manage": "/app/billing/",
+  "/app/settings": "/app/account/", "/app/billing": "/app/account/", "/app/connections": "/app/account/",
+};
 
 /** How deep a page sits, so moving to a detail page reads as going forward and returning as going back. */
 function depthOf(path: string) {

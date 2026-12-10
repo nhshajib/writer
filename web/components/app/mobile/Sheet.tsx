@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
+import { useSheetDrag } from "@/components/app/mobile/Gestures";
 import { Icon } from "@/components/Icons";
 
 /**
@@ -19,6 +20,10 @@ export function Sheet({ open, onClose, title, children, dismissible = true, clas
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const inner = useRef<HTMLDivElement>(null);
+  const handle = useRef<HTMLDivElement>(null);
+  const closeSheet = useCallback(() => ref.current?.close(), []);
+  useSheetDrag(inner, handle, dismissible, closeSheet);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -30,7 +35,8 @@ export function Sheet({ open, onClose, title, children, dismissible = true, clas
   return (
     <dialog ref={ref} className={`sheet ${className}`} aria-label={title} onClose={onClose}
       onClick={(e) => dismissible && e.target === ref.current && ref.current?.close()}>
-      <div className="sheet-inner">
+      <div className="sheet-inner" ref={inner}>
+        <div className="sheet-drag" ref={handle}>
         <span className="sheet-grabber" aria-hidden="true" />
         <div className="sheet-head">
           {/* Only while open, so a closed menu adds no heading to the page outline (crawlers read it ahead of the h1).
@@ -39,6 +45,7 @@ export function Sheet({ open, onClose, title, children, dismissible = true, clas
           <button type="button" className="icon-btn" onClick={() => ref.current?.close()}>
             <Icon.close /><span className="sr-only">Close</span>
           </button>
+        </div>
         </div>
         <div className="sheet-body">{open && children}</div>
       </div>
