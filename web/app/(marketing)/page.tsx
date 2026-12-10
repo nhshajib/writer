@@ -84,33 +84,23 @@ export default function Home() {
           </ul>
         </div>
         <div className="home-visual">
-          <span className="home-orbit" aria-hidden="true" />
-                    <LivePreview />
+                              <LivePreview />
                   </div>
       </section>
 
       <div className="home-more">
-        <section className="home-intro" aria-labelledby="what-title">
-          <h2 id="what-title">What is TypeWit?</h2>
-          <p>
-            This automatic typer enters text you have already written over a time you choose. Select Natural or Steady,
-            review the exact words and approve. You can pause, resume or stop a session from your phone or computer,
-            then download its activity log.
-          </p>
-
-        </section>
 
         <section className="home-providers" aria-labelledby="where-title">
           <h2 id="where-title">Works where you write</h2>
           <div className="home-cards">
             <Link href="/google-docs-auto-typer/" className="home-card">
               <h3>Google Docs auto typer</h3>
-              <p>Runs in the cloud with no Chrome extension, so you can close the tab or the laptop. Use a new document or one you choose in Google&apos;s file picker.</p>
+              <p>Runs in the cloud. Close the tab and it keeps going.</p>
               <span>Google Docs details <Icon.arrowRight /></span>
             </Link>
             <Link href="/word-auto-typer/" className="home-card">
               <h3>Microsoft Word auto typer</h3>
-              <p>A Word add-in for Word on the web, which your organization can also deploy to Word for Windows and Mac. Word sessions run while that document is open.</p>
+              <p>An add-in for Word. Runs while your document is open.</p>
               <span>Word details <Icon.arrowRight /></span>
             </Link>
           </div>

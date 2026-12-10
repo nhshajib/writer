@@ -3549,3 +3549,13 @@ dialog[open] { animation: dialog-in 320ms var(--spring); }
   .tab-bar li a[aria-current="page"] .tab-icon, .app-mobile-title { animation: none !important; opacity: 1; }
 }
 .home-more .home-guides { grid-column: 1 / -1; }
+
+/* Revision 2: plain, solid controls; no glow, no gradients, no decorative icon tiles */
+.btn-primary, .btn-primary:hover { background: var(--accent); box-shadow: none; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary, .btn-secondary:hover { box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled) { transform: none; } }
+.card { box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { a.card:hover, .plan:hover, .home-card:hover { transform: none; box-shadow: none; } }
+.live-hero .doc-icon, .lh .doc-icon, .doc-row .doc-icon, .home-orbit { display: none; }
+.tab-new .tab-icon { box-shadow: none; }
