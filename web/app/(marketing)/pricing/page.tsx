@@ -82,7 +82,6 @@ function PricingContent() {
     <>
       <section className="hero pricing-hero" aria-labelledby="pricing-title">
         <div className="container">
-          <p className="kicker">Pricing</p>
           <h1 id="pricing-title" className="display pricing-display">Use the auto typer free. Upgrade for a day, or for good.</h1>
           <p className="lead">Try the auto typer free for 250 words a day, no card needed. Every plan works with Google Docs and Word and keeps your formatting.</p>
           {canceled && <p className="alert alert-info pricing-note" role="status">Checkout was canceled. You haven&apos;t been charged.</p>}

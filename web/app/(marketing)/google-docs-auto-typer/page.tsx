@@ -12,7 +12,7 @@ const DESCRIPTION = "Use TypeWit's auto typer for Google Docs to enter approved 
 export const metadata = pageMeta("/google-docs-auto-typer/", TITLE, DESCRIPTION);
 export default function GoogleDocsAutoTyper() {
   return <article className="prose seo-landing"><Breadcrumbs items={[{name:"Google Docs auto typer",path:"/google-docs-auto-typer/"}]} />
-    <p className="kicker">Cloud text entry</p><h1>Auto typer for Google Docs, on your schedule.</h1>
+<h1>Auto typer for Google Docs, on your schedule.</h1>
     <PageByline updated={PAGE_UPDATED["/google-docs-auto-typer/"]} />
     <p className="seo-summary">TypeWit is an auto typer for Google Docs that enters text you have already written. Paste your formatted draft, choose a new or existing document and approve the session. Entry runs in the cloud, so it continues after you close your laptop.</p>
     <div className="row"><Link href="/signup/" className="btn btn-primary">Start free</Link><Link href="/pricing/" className="btn btn-secondary">Compare plans</Link></div>

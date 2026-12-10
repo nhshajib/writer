@@ -9,7 +9,6 @@ export const metadata = pageMeta("/about/", "About TypeWit — Scheduled Documen
 export default function AboutPage() {
   return <article className="prose seo-landing">
     <Breadcrumbs items={[{ name: "About TypeWit", path: "/about/" }]} />
-    <p className="kicker">About the product</p>
     <h1>About TypeWit, the auto typer for Google Docs and Word</h1>
     <p className="seo-summary">TypeWit is a web app that enters text you approve into Google Docs or Microsoft Word over time. It is operated by Typewit Organization. You supply the words, review the destination and formatting, and control the session. TypeWit (typewit.com) is not related to Typewise, the AI keyboard app.</p>
     <h2>Two document workflows, one dashboard</h2>

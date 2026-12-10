@@ -12,7 +12,7 @@ const DESCRIPTION = "Use TypeWit's auto typer for Microsoft Word to enter approv
 export const metadata = pageMeta("/word-auto-typer/", TITLE, DESCRIPTION);
 export default function WordAutoTyper() {
   return <article className="prose seo-landing"><Breadcrumbs items={[{name:"Word auto typer",path:"/word-auto-typer/"}]} />
-    <p className="kicker">Microsoft Word add-in</p><h1>Auto typer for Microsoft Word, inside your document.</h1>
+<h1>Auto typer for Microsoft Word, inside your document.</h1>
     <PageByline updated={PAGE_UPDATED["/word-auto-typer/"]} />
     <p className="seo-summary">TypeWit is an auto typer for Microsoft Word that enters your approved text through an add-in, at the rhythm and finish time you choose. Add it yourself in Word on the web, or have an administrator deploy it to Word for Windows and Mac. Keep the document and panel open while it runs; Free covers 250 words a day.</p>
     <div className="row"><Link href="/signup/" className="btn btn-primary">Create a free account</Link><Link href="/app/connections/#word" className="btn btn-secondary">Word setup instructions</Link></div>

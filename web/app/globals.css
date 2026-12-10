@@ -3544,8 +3544,8 @@ dialog[open] { animation: dialog-in 320ms var(--spring); }
 
 /* Phone app: the nav bar title fades in once the large title scrolls away (Shell sets data-scrolled) */
 @media (max-width: 767px) {
-  .app-mobile-title { opacity: 0; transform: translateY(4px); transition: opacity 200ms ease, transform 200ms ease; }
-  html[data-scrolled] .app-mobile-title { opacity: 1; transform: none; }
+  .app-mobile-title { visibility: hidden; transform: translateY(4px); transition: visibility 0s 150ms, transform 150ms ease; }
+  html[data-scrolled] .app-mobile-title { visibility: visible; transform: none; transition: visibility 0s, transform 150ms ease; }
   html[data-scrolled] .app-top { border-bottom-color: var(--border); }
 }
 
@@ -3575,7 +3575,7 @@ dialog[open] { animation: dialog-in 320ms var(--spring); }
 input:not([type="checkbox"]):not([type="radio"]), select, textarea { border-color: var(--border-strong); }
 .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: none; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; box-shadow: none; }
-.progress, .lh-bar, .bar { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.progress, .lh-bar, .bar:not(.site-header .bar) { box-shadow: inset 0 0 0 1px var(--border-strong); }
 .icon-btn { min-width: 44px; min-height: 44px; }
 .btn-sm { min-height: 40px; }
 .badge, .count { font-size: 0.8125rem; }
@@ -3610,7 +3610,7 @@ h3:not(.app *) { letter-spacing: -0.01em; }
 .home-description { max-width: 34rem; margin-top: 20px; font-size: 1.0625rem; line-height: 1.6; color: var(--text-2); }
 .home-actions .btn { font-size: 1rem; }
 .home-actions .btn-primary svg { width: 18px; height: 18px; padding: 0; border: 0; }
-.home-benefits { display: block; margin-top: 16px; font-size: 0.875rem; color: var(--muted); }
+.home-benefits, .home-frame .home-benefits { display: block; margin-top: 16px; font-size: 0.875rem; line-height: 1.5; color: var(--muted); text-align: left; }
 .home-benefits::before { content: none; }
 
 /* Hero preview: a straight document with the session bar docked under it */
