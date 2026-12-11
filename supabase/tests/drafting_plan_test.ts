@@ -207,19 +207,21 @@ Deno.test("formatted drafting retains approved text and formatting on real inser
   });
 });
 
-Deno.test("sentence pauses split paragraphs at real sentence boundaries without losing source grouping", () => {
+Deno.test("sentence pauses keep a paragraph as one write and pause only between pieces", () => {
   const text = "Dr. Smith paid 3.14 dollars. Then he left. Another sentence ends here.";
   const config = { ...DEFAULT_DRAFTING, sentence_pause_seconds: 3, sentence_pause_variation_pct: 0 };
   const script = compileDrafting([text], config, 5);
-  assertEquals(script.source_unit_ends, [3]);
-  assertEquals(script.sentence_pauses_ms, [3000, 3000, 0]);
+  assertEquals(script.source_unit_ends, [1]);
+  assertEquals(script.sentence_pauses_ms, [0]);
   assertEquals(script.stats.typos, 0);
   assertEquals(executionText(script.chunks, script.chunk_deletions, 0, script.chunks.length), text);
+  const sentences = ["Dr. Smith paid 3.14 dollars. ", "Then he left. ", "Another sentence ends here."];
+  const bySentence = compileDrafting(sentences, config, 5);
+  assertEquals(bySentence.sentence_pauses_ms, [3000, 3000, 0]);
   const plan = planSession({ text, unit: "paragraph", seed: 5, plan: "pro", pacing: pace(config) });
   assertEquals(plan.ok, true);
-  assertEquals(plan.schedule.at(-1), 3600000);
-  assertEquals(plan.break_seconds, 6);
   assertEquals(plan.source_chunks, [text]);
+  assertEquals(plan.units.length, 1);
 });
 
 Deno.test("false-start cleanup stays bounded even beside unusually long words", () => {

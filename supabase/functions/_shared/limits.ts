@@ -80,3 +80,14 @@ function formatDuration(seconds: number): string {
   }
   return `${Math.round(seconds / 60)} minutes`;
 }
+
+/** Words of a canceled session that were never written, if it was started today (UTC); otherwise 0. */
+export function unwrittenWordsToday(
+  drip: { word_count: number | null; chunks_written: number; total_chunks: number; created_at: string },
+  now = Date.now(),
+): number {
+  if (!drip.word_count || drip.total_chunks <= 0) return 0;
+  if (drip.created_at.slice(0, 10) !== new Date(now).toISOString().slice(0, 10)) return 0;
+  const unwritten = 1 - Math.min(drip.chunks_written, drip.total_chunks) / drip.total_chunks;
+  return Math.floor(drip.word_count * unwritten);
+}

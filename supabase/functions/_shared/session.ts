@@ -35,9 +35,38 @@ import type { PlannedBreak } from "./pacing.ts";
 import type { ChunkFormat } from "./markdown.ts";
 import { backoffSeconds, MIN_GAP_SECONDS, plannedAt } from "./schedule.ts";
 
+/**
+ * When the last unit is expected, counting the closed hours still ahead. Stored schedules don't
+ * include writing-hour waits (the runner adds them as it reaches them), so a plain projection
+ * would show an early finish.
+ */
+export function projectedFinish(
+  row: {
+    session_started_at: string;
+    schedule: number[];
+    schedule_shift_seconds: number;
+    work_window?: WorkWindow | null;
+  },
+  from: number,
+): number {
+  const last = row.schedule.length - 1;
+  const plain = plannedAt(row, last);
+  if (!row.work_window || from > last || from < 0) return plain;
+  try {
+    const start = plannedAt(row, from);
+    const ahead = row.schedule.slice(from).map((offset) => offset - row.schedule[from]);
+    return start + (windowSchedule(ahead, start, row.work_window).at(-1) ?? 0);
+  } catch {
+    return plain;
+  }
+}
+
 export { bodyContent, endsWithTail };
 
 export const MAX_ATTEMPTS = 6;
+/** Rate-limit (429) retries before pausing: about 30 minutes at one try a minute. */
+export const MAX_QUOTA_RETRIES = 30;
+const QUOTA_STEP = 1000;
 /** Running this much later than planned shifts the rest of the schedule. */
 export const LATE_TOLERANCE_MS = 15_000;
 /** Quick re-checks when the user is typing at the same moment as an insertion. */
@@ -374,13 +403,20 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
     }
     // Quota pressure is not a broken connection. Back off without consuming
     // the finite outage budget, retaining write-ahead recovery information.
+    // Quota retries are counted separately (in thousands) so they have their
+    // own, longer budget instead of retrying forever.
     const quota = error instanceof ProviderError && error.status === 429;
-    const attempts = row.attempts + (quota ? 0 : 1);
-    if (attempts >= MAX_ATTEMPTS) {
+    const outages = row.attempts % QUOTA_STEP;
+    const quotaRetries = Math.floor(row.attempts / QUOTA_STEP) + (quota ? 1 : 0);
+    const attempts = (outages + (quota ? 0 : 1)) + quotaRetries * QUOTA_STEP;
+    if (outages + (quota ? 0 : 1) >= MAX_ATTEMPTS || quotaRetries >= MAX_QUOTA_RETRIES) {
       row.attempts = attempts;
-      return await pause("unreachable", message);
+      return await pause(
+        "unreachable",
+        quota ? "Google kept limiting requests for about half an hour. Resume to try again." : message,
+      );
     }
-    const delay = backoffSeconds(attempts);
+    const delay = backoffSeconds(attempts % QUOTA_STEP);
     const retryAt = iso(deps.now() + delay * 1000);
     const ok = await store.update(row.id, lease, {
       attempts,
@@ -392,7 +428,10 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
       pending_revision: row.pending_revision,
     });
     if (!ok) return "lost";
-    await log({ kind: "retry_scheduled", detail: { attempts, delay_seconds: delay, error: message } });
+    await log({
+      kind: "retry_scheduled",
+      detail: { attempts: (attempts % QUOTA_STEP) + quotaRetries, delay_seconds: delay, error: message },
+    });
     return "retrying";
   };
 
@@ -516,7 +555,7 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
         if (
           !(await store.update(row.id, lease, {
             schedule_shift_seconds: row.schedule_shift_seconds,
-            deadline_at: iso(plannedAt(row, total - 1)),
+            deadline_at: iso(projectedFinish(row, index)),
           }))
         ) return "lost";
       }
@@ -532,7 +571,7 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
         next_run_at: iso(target),
         lease_id: null,
         schedule_shift_seconds: row.schedule_shift_seconds,
-        deadline_at: iso(plannedAt(row, total - 1)),
+        deadline_at: iso(projectedFinish(row, index)),
       });
       return ok ? "waiting" : "lost";
     }
@@ -586,7 +625,7 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
       row.schedule_shift_seconds += by;
       await log({
         kind: "schedule_shifted",
-        detail: { by_seconds: by, reason: "behind_schedule", finish_at: iso(plannedAt(row, total - 1)) },
+        detail: { by_seconds: by, reason: "behind_schedule", finish_at: iso(projectedFinish(row, index)) },
       });
     }
 
@@ -603,7 +642,7 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
       pending_doc_length: docLength,
       document_baseline_length: baseline,
       schedule_shift_seconds: row.schedule_shift_seconds,
-      deadline_at: iso(plannedAt(row, total - 1)),
+      deadline_at: iso(projectedFinish(row, index)),
     });
     if (!marked) return "lost";
 
@@ -902,7 +941,9 @@ export function planResume(row: ResumableRow, now: number, doc: DocState | null,
     schedule_shift_seconds: shift,
   };
   const nextAt = scheduled && written < row.total_chunks ? Math.max(now, plannedAt(session, written)) : now;
-  const finishAt = scheduled ? iso(Math.max(nextAt, plannedAt(session, row.total_chunks - 1))) : null;
+  const finishAt = scheduled
+    ? iso(Math.max(nextAt, projectedFinish({ ...session, work_window: row.work_window }, written)))
+    : null;
 
   if (row.access_expires_at && scheduled && written < row.total_chunks && row.breaks?.some((b) => b.kind === "block")) {
     const startsAt = Date.parse(row.session_started_at!) + shift * 1000;

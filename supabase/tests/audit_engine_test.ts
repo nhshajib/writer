@@ -58,6 +58,17 @@ Deno.test("audit 16: repeated project quota responses never exhaust connection r
   assertEquals(doc.content, "Test text.");
 });
 
+Deno.test("endless rate limiting pauses after its own retry budget instead of retrying forever", async () => {
+  const clock = new Clock();
+  const store = new FakeStore(makeSession("Test text.", { clock, minutes: 1 }), clock);
+  const doc = new FakeDoc(clock);
+  doc.failures.write = Array.from({ length: 200 }, () => ({ error: new ProviderError("transient", "Quota", 429) }));
+  await runWorker(store, doc, clock, T0 + 3 * 3600000);
+  assertEquals(store.row.status, "paused");
+  assertEquals(store.row.attention, "unreachable");
+  assertEquals(doc.content, "");
+});
+
 Deno.test("audit 18: an expired window performs no provider I/O or conflict retries", async () => {
   const clock = new Clock();
   const row = Object.assign(makeSession("Test text.", { clock, minutes: 1 }), { status: "running", lease_id: "lease" });

@@ -177,12 +177,17 @@ export function compileDrafting(
   });
   const pauses = new Map<number, number>();
   if (cfg.sentence_pause_seconds > 0) {
+    // Pause only where an inserted piece ends anyway, so a pause never splits
+    // a word, paragraph or other piece into extra writes.
+    const unitEnds = new Set<number>();
+    let end = 0;
+    for (const source of sourceChunks) unitEnds.add(end += source.length);
     let boundary = 0;
     for (const sentence of splitIntoUnits(text, "sentence")) {
       boundary += sentence.length;
       if (boundary < text.length && sentence.trim()) {
         const scale = 1 + cfg.sentence_pause_variation_pct / 100 * (2 * random() - 1);
-        pauses.set(boundary, Math.round(cfg.sentence_pause_seconds * 1000 * scale));
+        if (unitEnds.has(boundary)) pauses.set(boundary, Math.round(cfg.sentence_pause_seconds * 1000 * scale));
       }
     }
   }

@@ -41,7 +41,14 @@ import { googleAccessToken, loadConnection, providerFor } from "../_shared/conne
 import { adminClient, encryptionKey, getSecret, requireEnv, testProviderEnabled } from "../_shared/env.ts";
 import { HttpError, json, readJson, serve } from "../_shared/http.ts";
 import { checkAccess } from "../_shared/access.ts";
-import { checkCreateLimits, effectivePlan, PLAN_LIMITS, type PlanTier, PRO_ONLY_MESSAGES } from "../_shared/limits.ts";
+import {
+  checkCreateLimits,
+  effectivePlan,
+  PLAN_LIMITS,
+  type PlanTier,
+  PRO_ONLY_MESSAGES,
+  unwrittenWordsToday,
+} from "../_shared/limits.ts";
 import { readWorkWindow } from "../_shared/workWindow.ts";
 import { type BreakAlignment, type PacingSettings } from "../_shared/pacing.ts";
 import { planSession, type SessionPlan } from "../_shared/plan.ts";
@@ -334,8 +341,12 @@ function readTarget(raw: CreateDripBody["insert_target"]): InsertTarget | null {
   return { heading_id: id, heading_text: text, level: level as number };
 }
 
-async function userPlan(userId: string): Promise<{ plan: PlanTier; agreed: boolean; expiresAt: string | null }> {
-  const { data, error } = await adminClient().from("profiles").select("plan, agreed_terms_version, day_pass_expires_at")
+async function userPlan(
+  userId: string,
+): Promise<{ plan: PlanTier; agreed: boolean; expiresAt: string | null; wordsUsedToday: number }> {
+  const { data, error } = await adminClient().from("profiles").select(
+    "plan, agreed_terms_version, day_pass_expires_at, words_used_today, usage_date",
+  )
     .eq(
       "user_id",
       userId,
@@ -345,6 +356,8 @@ async function userPlan(userId: string): Promise<{ plan: PlanTier; agreed: boole
     plan: effectivePlan(data ?? {}),
     agreed: data?.agreed_terms_version === CURRENT_TERMS_VERSION,
     expiresAt: data?.day_pass_expires_at ?? null,
+    // The daily counter resets at UTC midnight, the same day reserve_words uses.
+    wordsUsedToday: data?.usage_date === new Date().toISOString().slice(0, 10) ? data?.words_used_today ?? 0 : 0,
   };
 }
 
@@ -371,8 +384,8 @@ function checkedPlan(input: Parameters<typeof planSession>[0]): SessionPlan {
 
 async function previewPlan(userId: string, req: Request): Promise<Response> {
   const input = readPlanInput(await readJson<PlanBody>(req));
-  const { plan, expiresAt } = await userPlan(userId);
-  return json({ plan: planResponse(checkedPlan({ ...input, plan, accessExpiresAt: expiresAt })) });
+  const { plan, expiresAt, wordsUsedToday } = await userPlan(userId);
+  return json({ plan: planResponse(checkedPlan({ ...input, plan, accessExpiresAt: expiresAt, wordsUsedToday })) });
 }
 
 async function createDrip(userId: string, req: Request): Promise<Response> {
@@ -434,17 +447,18 @@ async function createDrip(userId: string, req: Request): Promise<Response> {
   }
   if (body.document_id) await assertNoActiveSession(connection.id, body.document_id);
 
-  const [{ plan: tier, agreed, expiresAt }, { count: activeDrips, error: countError }] = await Promise.all([
-    userPlan(userId),
-    db.from("drips").select("id", { count: "exact", head: true }).eq("user_id", userId).in("status", ACTIVE_STATUSES),
-  ]);
+  const [{ plan: tier, agreed, expiresAt, wordsUsedToday }, { count: activeDrips, error: countError }] = await Promise
+    .all([
+      userPlan(userId),
+      db.from("drips").select("id", { count: "exact", head: true }).eq("user_id", userId).in("status", ACTIVE_STATUSES),
+    ]);
   if (countError) throw new Error(countError.message);
   if (!agreed) throw new HttpError(403, "Please read and agree to the Responsible Use Agreement before writing.");
   if (tier !== "pro" && body.start_at) throw new HttpError(403, PRO_ONLY_MESSAGES.startLater);
   if (tier !== "pro" && target) throw new HttpError(403, PRO_ONLY_MESSAGES.headings);
 
   // Splits the text and builds the complete schedule before anything starts.
-  const plan = checkedPlan({ ...input, plan: tier, accessExpiresAt: expiresAt });
+  const plan = checkedPlan({ ...input, plan: tier, accessExpiresAt: expiresAt, wordsUsedToday });
   if (!plan.ok) return json({ error: plan.problems[0].message, problems: plan.problems }, 422);
   if (tier === "day_pass" && expiresAt && input.startsAt + (plan.schedule.at(-1) ?? 0) >= Date.parse(expiresAt)) {
     throw new HttpError(
@@ -606,11 +620,11 @@ async function startSession(
       mode: input.mode,
       timing_mode: input.mode === "as_soon_as_possible" ? "asap" : plan.pacing!.timing,
       pacing: plan.pacing,
-      breaks: plan.breaks,
+      breaks: plan.run_breaks ?? plan.breaks,
       request_id: body.request_id ?? null,
       text_sha256: textHash,
       approved_at: approvedAt.toISOString(),
-      schedule: plan.schedule,
+      schedule: plan.run_schedule ?? plan.schedule,
       schedule_seed: plan.seed,
       session_started_at: started.toISOString(),
       deadline_at: new Date(started.getTime() + lastOffset).toISOString(),
@@ -937,13 +951,21 @@ async function editPausedSettings(userId: string, id: string, req: Request): Pro
 }
 
 async function cancelDrip(userId: string, id: string): Promise<Response> {
-  return await transition(
+  const response = await transition(
     userId,
     id,
     ACTIVE_STATUSES,
     { status: "canceled", next_run_at: null, lease_id: null },
     "canceled",
   );
+  // Give back today's daily words for the part that was never written.
+  const { drip } = await response.clone().json() as { drip: Parameters<typeof unwrittenWordsToday>[0] };
+  const words = unwrittenWordsToday(drip);
+  if (words > 0) {
+    const { error } = await adminClient().rpc("release_words", { target_user: userId, words });
+    if (error) console.error("release_words on cancel failed", error.message);
+  }
+  return response;
 }
 
 async function transition(

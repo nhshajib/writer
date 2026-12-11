@@ -91,7 +91,11 @@ export function replanPaused(
       spans: clip(parsed.spans),
     }).chunk_formats;
   }
-  const schedule = [...row.schedule.slice(0, written), ...plan.schedule.map((ms) => anchor + wait + ms)];
+  // Writing hours are applied as the session runs, so store the schedule without their waits.
+  const runSchedule = plan.run_schedule ?? plan.schedule;
+  const runBreaks = plan.run_breaks ?? plan.breaks;
+  const schedule = [...row.schedule.slice(0, written), ...runSchedule.map((ms) => anchor + wait + ms)];
+  const projectedLast = anchor + wait + (plan.schedule.at(-1) ?? 0);
   if (schedule[schedule.length - 1] > PLAN_LIMITS.pro.maxDurationSeconds * 1000) {
     throw new Error("Your plan allows sessions up to 1 week, including the part already entered.");
   }
@@ -116,11 +120,12 @@ export function replanPaused(
     breaks: [
       ...(row.breaks ?? []).filter((b) => b.after_index < written - 1),
       ...(resting && wait > 0 ? [{ ...resting, start_ms: restStart }] : []),
-      ...plan.breaks.map((b) => ({ ...b, after_index: b.after_index + written, start_ms: b.start_ms + anchor + wait })),
+      ...runBreaks.map((b) => ({ ...b, after_index: b.after_index + written, start_ms: b.start_ms + anchor + wait })),
     ],
-    duration_seconds: Math.max(1, Math.ceil(schedule[schedule.length - 1] / 1000)),
+    duration_seconds: Math.max(1, Math.ceil(Math.max(projectedLast, schedule[schedule.length - 1]) / 1000)),
     deadline_at: new Date(
-      Date.parse(row.session_started_at) + row.schedule_shift_seconds * 1000 + schedule[schedule.length - 1],
+      Date.parse(row.session_started_at) + row.schedule_shift_seconds * 1000 +
+        Math.max(projectedLast, schedule[schedule.length - 1]),
     ).toISOString(),
     interval_seconds: Math.round((plan.stats?.median_gap_ms ?? 0) / 1000),
     insertion_unit: request.unit,

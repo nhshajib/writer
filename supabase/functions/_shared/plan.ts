@@ -43,6 +43,8 @@ export function rhythmPacing(rhythm: Exclude<SessionRhythm, "custom">, seconds: 
 
 export interface PlanRequest {
   accessExpiresAt?: string | null;
+  /** Words already used today (UTC), counted against a daily word limit. */
+  wordsUsedToday?: number;
   workWindow?: WorkWindow | null;
   startsAt?: number;
   revisionSweep?: boolean;
@@ -110,9 +112,16 @@ export interface SessionPlan {
   text_format: TextFormat;
   /** Supported formatting for each unit. */
   chunk_formats: ChunkFormat[] | null;
-  /** Offsets in ms from the start; empty when the plan has problems. */
+  /** Offsets in ms from the start; empty when the plan has problems. Includes waits for writing hours (for showing the finish time). */
   schedule: number[];
   breaks: PlannedBreak[];
+  /**
+   * With writing hours: the same schedule without those waits. This is what a session stores; the
+   * runner adds closed hours as it reaches them. Storing the waits too would count them twice when a
+   * unit runs late past closing time, losing a whole day.
+   */
+  run_schedule?: number[];
+  run_breaks?: PlannedBreak[];
   stats: ScheduleStats | null;
   seed: number;
   pacing: PacingSettings | null;
@@ -337,8 +346,17 @@ export function planSession(req: PlanRequest): SessionPlan {
     });
   }
 
-  if (limits.dailyWords !== null && words > limits.dailyWords) {
-    problems.push({ code: "words_over_plan", message: `Your plan allows ${limits.dailyWords} words per day.` });
+  const usedToday = Math.max(0, req.wordsUsedToday ?? 0);
+  if (limits.dailyWords !== null && words + usedToday > limits.dailyWords) {
+    const left = Math.max(0, limits.dailyWords - usedToday);
+    problems.push({
+      code: "words_over_plan",
+      message: usedToday > 0
+        ? `Your plan allows ${limits.dailyWords} words per day and ${left} ${
+          left === 1 ? "is" : "are"
+        } left today. This text has ${words}. Shorten it, or upgrade for unlimited words.`
+        : `Your plan allows ${limits.dailyWords} words per day.`,
+    });
   }
 
   // Refuse over-plan durations before buildPacing allocates break arrays.
@@ -421,9 +439,13 @@ export function planSession(req: PlanRequest): SessionPlan {
     }
   }
 
+  let runSchedule: number[] | undefined;
+  let runBreaks: PlannedBreak[] | undefined;
   if (req.workWindow && problems.length === 0) {
     try {
       const before = schedule;
+      runSchedule = schedule;
+      runBreaks = breaks;
       schedule = windowSchedule(schedule, req.startsAt ?? Date.now(), req.workWindow, limits.maxDurationSeconds * 1000);
       breaks = breaks.map((b) => ({ ...b, start_ms: b.start_ms + (schedule[b.after_index] - before[b.after_index]) }));
       const projected = schedule.at(-1) ?? totalMs;
@@ -495,6 +517,7 @@ export function planSession(req: PlanRequest): SessionPlan {
     units,
     schedule: ok ? schedule : [],
     breaks: ok ? breaks : [],
+    ...(ok && runSchedule ? { run_schedule: runSchedule, run_breaks: runBreaks } : {}),
     stats: ok ? scheduleStats(schedule) : null,
     seed,
     pacing,

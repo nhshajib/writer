@@ -293,3 +293,76 @@ Deno.test("narrow writing windows stop projecting as soon as the plan's elapsed 
     Intl.DateTimeFormat.prototype.formatToParts = original;
   }
 });
+
+Deno.test("writing hours: stored schedule has no baked waits and a late unit is not pushed twice", async () => {
+  const window = { start: "10:00", end: "17:00", time_zone: "UTC" };
+  const plan = planSession({
+    text: "First. Second. Third.",
+    unit: "sentence",
+    seed: 1,
+    durationSeconds: 120,
+    workWindow: window,
+    startsAt: T0,
+    plan: "day_pass",
+  });
+  assert(plan.ok);
+  assert(plan.run_schedule);
+  // The preview schedule waits for 10:00; the stored one does not.
+  assert(plan.schedule[0] >= 3600000);
+  assert(plan.run_schedule[0] < 3600000);
+  assert(plan.run_schedule.at(-1)! <= 120000);
+
+  // Simulation: units due at 16:59, 17:05 and 17:06; unit 0 runs late at 17:01.
+  const clock = new Clock();
+  const row = makeSession("First. Second. Third.", { clock, minutes: 1 });
+  const start = T0 + 7 * 3600000 + 59 * 60000; // 16:59
+  clock.now = start + 120000; // 17:01
+  Object.assign(row, {
+    status: "running",
+    lease_id: "fixture-lease",
+    work_window: window,
+    session_started_at: new Date(start).toISOString(),
+    schedule: [0, 6 * 60000, 7 * 60000],
+  });
+  const doc = new FakeDoc(clock);
+  const store = new FakeStore(row, clock);
+  await runSession(row, "fixture-lease", {
+    provider: doc,
+    store,
+    now: () => clock.now,
+    sleep: clock.sleep,
+    deadline: clock.now + 50000,
+  });
+  // Next unit waits until 10:00 the next day, not a day later.
+  const nextDay10 = T0 + 25 * 3600000;
+  assert(row.next_run_at);
+  const next = Date.parse(row.next_run_at);
+  assert(next >= nextDay10 && next < nextDay10 + 3600000, row.next_run_at);
+});
+
+Deno.test("sentence pauses never split a paragraph or word piece into extra writes", () => {
+  const cfg = { ...DEFAULT_DRAFTING, sentence_pause_seconds: 2, sentence_pause_variation_pct: 0 };
+  const paragraph = ["One. Two. Three.\n", "Four. Five."];
+  const script = compileDrafting(paragraph, cfg, 3);
+  assertEquals(script.chunks, paragraph);
+  assertEquals(script.sentence_pauses_ms, [2000, 0]);
+  const words = ["One. ", "Two ", "three."];
+  const byWord = compileDrafting(words, cfg, 3);
+  assertEquals(byWord.chunks, words);
+  assertEquals(byWord.sentence_pauses_ms, [2000, 0, 0]);
+});
+
+Deno.test("free word limit counts words already used today, and cancel refunds only today's unwritten words", async () => {
+  const { unwrittenWordsToday } = await import("../functions/_shared/limits.ts");
+  const base = { text: "One two three four five.", unit: "sentence" as const, seed: 1, durationSeconds: 600 };
+  assert(planSession({ ...base, plan: "free", wordsUsedToday: 245 }).ok);
+  const over = planSession({ ...base, plan: "free", wordsUsedToday: 246 });
+  assert(!over.ok);
+  assert(over.problems.some((p) => p.code === "words_over_plan" && p.message.includes("4 are left today")));
+  assert(planSession({ ...base, plan: "pro", wordsUsedToday: 100000 }).ok);
+  const today = "2026-10-19T08:00:00.000+00:00";
+  const row = { word_count: 100, chunks_written: 3, total_chunks: 10, created_at: today };
+  assertEquals(unwrittenWordsToday(row, T0), 70);
+  assertEquals(unwrittenWordsToday({ ...row, chunks_written: 10 }, T0), 0);
+  assertEquals(unwrittenWordsToday(row, T0 + 86400000), 0);
+});
