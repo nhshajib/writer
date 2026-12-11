@@ -11,7 +11,7 @@ import { type Theme, useTheme } from "@/lib/theme";
 const THEMES: { key: Theme; label: string; icon: () => React.JSX.Element }[] = [
   { key: "light", label: "Light", icon: Icon.sun },
   { key: "dark", label: "Dark", icon: Icon.moon },
-  { key: "system", label: "System", icon: Icon.monitor },
+  { key: "system", label: "Auto", icon: Icon.monitor },
 ];
 
 /** The person's name at the foot of the sidebar; opens appearance, help and sign out. */

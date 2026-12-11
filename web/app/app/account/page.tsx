@@ -10,9 +10,9 @@ import { supabase } from "@/lib/supabase";
 import { type Theme, useTheme } from "@/lib/theme";
 
 const THEMES: { key: Theme; label: string }[] = [
-  { key: "system", label: "System" },
   { key: "light", label: "Light" },
   { key: "dark", label: "Dark" },
+  { key: "system", label: "Automatic" },
 ];
 
 /** Everything about the account in one place: the fourth tab on phones, also reachable on desktop. */
@@ -45,6 +45,17 @@ export default function AccountPage() {
         <span className={`badge ${isPro ? "badge-pro" : ""}`}>{isPro ? "Pro" : profile.plan === "day_pass" ? "Day Pass" : "Free"}</span>
       </div>
 
+      <section className="group" aria-labelledby="appearance-title">
+        <h2 className="group-title" id="appearance-title">Appearance</h2>
+        <div className="group-list pad-row">
+          <div className="seg" role="group" aria-label="Appearance" style={{ "--n": 3, "--i": THEMES.findIndex((t) => t.key === theme) } as React.CSSProperties}>
+            {THEMES.map(({ key, label }) => (
+              <button key={key} type="button" aria-pressed={theme === key} onClick={() => setTheme(key)}>{label}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <Group title="Plan">
         <Row icon={Icon.card} href="/app/billing/" label="Plan & usage" value={isPro ? "Pro" : profile.plan === "day_pass" ? "Day Pass · unlimited words" : `${Math.min(wordsToday, limit)} / ${limit} today`} />
         {(isPro || profile.day_pass_expires_at || profile.subscription_status === "canceled") && <Row icon={Icon.receipt} href="/app/billing/manage/" label="Manage billing" />}
@@ -59,16 +70,6 @@ export default function AccountPage() {
         <Row icon={Icon.shield} href="/app/settings/#data" label="Data & privacy" />
       </Group>
 
-      <section className="group" aria-labelledby="appearance-title">
-        <h2 className="group-title" id="appearance-title">Appearance</h2>
-        <div className="group-list pad-row">
-          <div className="seg" role="group" aria-label="Appearance" style={{ "--n": 3, "--i": THEMES.findIndex((t) => t.key === theme) } as React.CSSProperties}>
-            {THEMES.map(({ key, label }) => (
-              <button key={key} type="button" aria-pressed={theme === key} onClick={() => setTheme(key)}>{label}</button>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="group" aria-labelledby="help-title">
         <h2 className="group-title" id="help-title">Help and policies</h2>

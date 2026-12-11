@@ -76,24 +76,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [router, backTo]);
   useSwipeBack(pageRef, Boolean(backTo), goBack);
   useLongPressMenus(pathname === "/app" || pathname === "/app/sessions");
-  // Hold the new page's entrance on its first frame until it has finished its first render,
-  // then let it play: the motion then starts smoothly instead of losing its first frames
-  // to the work of drawing the page. A timer backs up the frames in case they never come.
-  useEffect(() => {
-    const el = pageRef.current;
-    if (!el) return;
-    let a = 0, b = 0, idle = 0;
-    const go = () => { el.dataset.ready = ""; };
-    // After two frames the page has painted; waiting for the next idle moment also lets its
-    // first effects (data, focus, measuring) finish, so no stall lands on the moving frames.
-    const ric = "requestIdleCallback" in window ? window.requestIdleCallback.bind(window) : undefined;
-    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => { if (ric) idle = ric(go, { timeout: 120 }); else idle = window.setTimeout(go, 48); }); });
-    const t = window.setTimeout(go, 260);
-    return () => {
-      cancelAnimationFrame(a); cancelAnimationFrame(b); window.clearTimeout(t);
-      if (ric) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
-    };
-  }, [pathname]);
   // Show the small title in the top bar once the page's large title has scrolled away, as in iOS.
   useEffect(() => {
     const root = document.documentElement;
@@ -226,7 +208,8 @@ const BACK_TARGET: Record<string, string> = {
 
 /** How deep a page sits, so moving to a detail page reads as going forward and returning as going back. */
 function depthOf(path: string) {
-  if (path === "/app") return 0;
+  // The tab-bar pages sit side by side: switching between them doesn't slide, as in iOS.
+  if (path === "/app" || path === "/app/sessions" || path === "/app/documents" || path === "/app/account") return 0;
   if (path === "/app/session" || path === "/app/new" || path === "/app/billing/manage") return 2;
   return 1;
 }

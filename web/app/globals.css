@@ -3372,11 +3372,7 @@ body:has(.lp-hero) { background: var(--bg); }
 @keyframes page-in-plain { from { opacity: 0; } }
 /* "backwards" fill: the start frame shows at once, and nothing stays transformed afterwards,
    so fixed bars and sheets inside the page keep positioning against the screen. */
-.app-inner[data-enter="forward"] { animation: page-in-forward 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.app-inner[data-enter="back"] { animation: page-in-back 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.app-inner[data-enter="fade"] { animation: page-in-fade 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .app-inner[data-enter] { animation: page-in-plain 140ms linear backwards; }
 }
 
 .tab-bar ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -3652,9 +3648,6 @@ h3:not(.app *) { letter-spacing: -0.01em; }
 @keyframes ios-pop { from { transform: translateX(-22%); opacity: 0.4; } }
 @media (max-width: 767px) {
   /* Pages: detail pages push in from the right and pop back; switching tabs does not animate */
-  .app-inner[data-enter="forward"] { animation: ios-push 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
-  .app-inner[data-enter="back"] { animation: ios-pop 380ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
-  .app-inner[data-enter="fade"] { animation: none; }
   .app-inner > *, .app-inner .home-col > * { animation: none; }
 
   /* Translucent bar: content scrolls under it */
@@ -3685,7 +3678,6 @@ h3:not(.app *) { letter-spacing: -0.01em; }
   .app-top, .tab-bar { background: var(--raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  .app-inner[data-enter] { animation: page-in-plain 140ms linear backwards; }
 }
 .toast-region { pointer-events: none; }
 .toast-region > * { pointer-events: auto; }
@@ -3734,12 +3726,9 @@ h3:not(.app *) { letter-spacing: -0.01em; }
    - Solid top and tab bars: a frosted blur has to be redrawn under every scrolled or moving frame,
      which is what made scrolling and page changes stutter on phones.
    - Loading placeholders and live dots animate opacity and transform only, which the GPU handles. */
-.app-inner[data-enter]:not([data-ready]) { animation-play-state: paused; will-change: transform, opacity; }
 @keyframes ios-push { from { transform: translate3d(24px, 0, 0); opacity: 0; } }
 @keyframes ios-pop { from { transform: translate3d(-16px, 0, 0); opacity: 0; } }
 @media (max-width: 767px) {
-  .app-inner[data-enter="forward"] { animation: ios-push 260ms cubic-bezier(0.25, 0.9, 0.3, 1) backwards; }
-  .app-inner[data-enter="back"] { animation: ios-pop 240ms cubic-bezier(0.25, 0.9, 0.3, 1) backwards; }
   .app-top { background: var(--app-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid transparent; transition: border-color 160ms ease; }
   html[data-scrolled] .app-top { border-bottom-color: var(--border); }
   .tab-bar { background: var(--raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -3771,3 +3760,35 @@ h3:not(.app *) { letter-spacing: -0.01em; }
 @media (max-width: 767px) {
   .retention-actions .btn { flex: 1 1 auto; min-height: 44px; }
 }
+
+/* Page changes, final rules (these replace the earlier entrance experiments).
+   - The new page is never hidden, not even for a frame: a blank frame collapses the page,
+     which makes the phone's browser bars resize and the fixed tab bar jump.
+   - Switching tabs does not animate, as in iOS. Going deeper slides in; Back slides out.
+   - Only transform and a light fade from 0.7, both handled by the graphics chip. */
+@keyframes nav-push { from { transform: translate3d(32px, 0, 0); opacity: 0.7; } }
+@keyframes nav-pop { from { transform: translate3d(-24px, 0, 0); opacity: 0.7; } }
+@keyframes nav-fade { from { opacity: 0.6; } }
+.app-inner[data-enter] { animation: none; will-change: auto; }
+.app-inner[data-enter="forward"] { animation: nav-push 240ms cubic-bezier(0.25, 0.9, 0.3, 1); }
+.app-inner[data-enter="back"] { animation: nav-pop 220ms cubic-bezier(0.25, 0.9, 0.3, 1); }
+@media (min-width: 768px) { .app-inner[data-enter="fade"] { animation: nav-fade 160ms ease-out; } }
+@media (prefers-reduced-motion: reduce) { .app-inner[data-enter] { animation: none; } }
+/* The page is always at least as tall as the screen, so its height never collapses mid-change. */
+@media (max-width: 767px) { .app-main { min-height: 100lvh; } }
+
+/* Light / Dark switch in the public footer. */
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: transparent;
+  color: var(--text-2); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.theme-toggle:hover { background: var(--surface-2); color: var(--text); }
+.theme-toggle:active { transform: scale(0.97); }
+.theme-toggle svg { width: 16px; height: 16px; }
+@media (max-width: 767px) { .theme-toggle { min-height: 44px; } }
+/* Nothing may stick out sideways: on phones a page wider than the screen is zoomed out to fit,
+   so a slide that pokes past the edge makes the whole page shrink and snap back. */
+html, body { overflow-x: clip; }
+.app-main { overflow-x: clip; }

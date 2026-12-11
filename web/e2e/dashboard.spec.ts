@@ -109,8 +109,12 @@ test("search jumps to a session or page from the keyboard", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Plan & usage" })).toBeVisible();
 });
 
-test("the theme can be set to dark, kept across pages, and set back to the system's", async ({ page }) => {
+test("light is the default even on a dark device; dark is kept across pages; Auto follows the device", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/app/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#fbf9f5");
   await page.getByRole("button", { name: /Account menu/ }).click();
   await page.getByRole("button", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -119,8 +123,20 @@ test("the theme can be set to dark, kept across pages, and set back to the syste
   await expect(page.getByRole("heading", { name: "Sessions", level: 1 })).toBeVisible();
   await expectNoAxeViolations(page);
   await page.getByRole("button", { name: /Account menu/ }).click();
-  await page.getByRole("button", { name: "System" }).click();
+  await page.getByRole("button", { name: "Auto" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#0f1620");
+});
+
+test("public pages have a Light / Dark switch in the footer", async ({ page }) => {
+  await page.goto("/pricing/");
+  const toggle = page.getByRole("button", { name: "Dark mode" });
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Light mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
 test("the sessions list pauses in place and shows a quick look without leaving the page", async ({ page }) => {
