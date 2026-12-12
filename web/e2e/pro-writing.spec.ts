@@ -124,18 +124,3 @@ test("Pro adds text under a chosen heading of an existing document", async ({ pa
   expect(creates.at(-1).body.insert_target).toEqual({ heading_id: "h.results", heading_text: "Results", level: 1 });
 });
 
-test("Pro breaks can be set in hours, up to 8", async ({ page }) => {
-  await page.goto("/app/new/");
-  await page.locator(".destination-options").evaluate((el: HTMLDetailsElement) => { el.open = true; });
-  await page.getByLabel("Title").fill("Long one");
-  await toStep(page, 2);
-  await page.getByLabel("Text to enter").fill("One sentence. Another sentence. A third one.");
-  await toStep(page, 4);
-  await page.getByLabel("Finish within", { exact: true }).selectOption("1440");
-  await page.getByLabel("Longest break in").selectOption("h");
-  await page.getByRole("spinbutton", { name: "Longest break" }).fill("3");
-  await page.getByRole("spinbutton", { name: "Longest break" }).blur();
-  await expect(page.locator(".break-field").filter({ hasText: "Longest break" }).locator(".hint")).toContainText("3 h");
-  await expect(page.getByRole("status").filter({ hasText: /one insertion each|automated edits/ })).toBeVisible();
-  await expect(page.locator(".plan-preview .alert-error")).toHaveCount(0);
-});

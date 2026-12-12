@@ -84,15 +84,15 @@ test("a duration that is too short is explained before starting", async ({ page 
   await toStep(page, 2);
   await page.getByLabel("Text to enter").fill(ESSAY);
   await toStep(page, 3);
-  await page.getByRole("radio", { name: /^Characters/ }).check();
+  await page.getByRole("radio", { name: "Words", exact: true }).check();
+  await page.getByRole("radio", { name: /^One word at a time/ }).check();
   await toStep(page, 4);
-  await page.getByLabel("Finish within", { exact: true }).selectOption("5");
-  await expect(page.getByText(/characters need at least/).filter({ visible: true }).first()).toBeVisible();
+  await page.getByLabel("Finish within", { exact: true }).selectOption("custom");
+  await page.getByLabel("Minutes", { exact: true }).fill("1");
+  await expect(page.getByText(/words need at least/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/60 edits a minute/).filter({ visible: true }).first()).toBeVisible();
-  // Each step size shows whether it fits.
-  await toStep(page, 3);
-  await expect(page.getByRole("radio", { name: /^Characters.*needs at least 1[0-9] minutes/ })).toBeVisible();
-  await expect(page.getByRole("radio", { name: /^Word groups \d+ word groups/ })).toBeVisible();
+  // The chosen step size says how long it needs.
+  await expect(page.locator("#unit-hint")).toContainText("needs at least");
 
   // Continuing from the timing step is refused with the reason, and focus goes to the setting to change.
   await toStep(page, 4);
@@ -274,63 +274,6 @@ test("the session page passes axe in light and dark mode, with reduced motion re
   await page.emulateMedia({ reducedMotion: "reduce" });
   const transition = await page.locator(".progress > span").first().evaluate((el) => getComputedStyle(el).transitionDuration);
   expect(transition).toBe("0s");
-});
-
-test("pace settings: every slider has a labelled number box, and the estimate follows them", async ({ page }) => {
-  await page.goto("/app/new/");
-  await page.locator(".destination-options").evaluate((el: HTMLDetailsElement) => { el.open = true; });
-  await page.getByLabel("Title").fill("Flood essay");
-  await toStep(page, 2);
-  await page.getByLabel("Text to enter").fill(ESSAY);
-  await toStep(page, 4);
-  await page.getByRole("radio", { name: /^Typing speed/ }).check();
-  const summary = page.getByRole("status").filter({ hasText: "estimated to take" });
-  await expect(summary).toBeVisible();
-  const before = await summary.textContent();
-
-  // The number box and the slider are the same setting.
-  const speedBox = page.getByRole("spinbutton", { name: "Typing speed" });
-  const speedSlider = page.getByRole("slider", { name: "Typing speed" });
-  await expect(speedBox).toHaveValue("40");
-  await speedSlider.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(speedBox).toHaveValue("41");
-  await expect(speedSlider).toHaveAttribute("aria-valuetext", "41 words per minute");
-  await speedBox.fill("20");
-  await speedBox.blur();
-  await expect(speedSlider).toHaveValue("20");
-  await expect(summary).not.toHaveText(before!);
-  const slower = await summary.textContent();
-
-  // A break every minute adds breaks to the estimate; turning breaks off removes them again.
-  const every = page.getByRole("spinbutton", { name: "Active time between breaks" });
-  await every.fill("1");
-  await every.blur();
-  await expect(summary).toContainText("break");
-  const withBreaks = await summary.textContent();
-  expect(withBreaks).not.toBe(slower);
-  await page.getByLabel("Take breaks").uncheck();
-  await expect(summary).toHaveText(slower!);
-
-  for (const name of ["Timing variation"]) {
-    await expect(page.getByRole("spinbutton", { name })).toBeVisible();
-    await expect(page.getByRole("slider", { name })).toBeVisible();
-  }
-  await page.getByLabel("Take breaks").check();
-  for (const name of ["Active time between breaks", "Variation in that time", "Shortest break", "Longest break"]) {
-    await expect(page.getByRole("spinbutton", { name })).toBeVisible();
-    await expect(page.getByRole("slider", { name })).toBeVisible();
-  }
-  // The longest break can't go below the shortest.
-  await page.getByRole("spinbutton", { name: "Shortest break" }).fill("300");
-  await page.getByRole("spinbutton", { name: "Shortest break" }).blur();
-  await expect(page.getByRole("spinbutton", { name: "Longest break" })).toHaveValue("300");
-  // Out-of-range typing is clamped.
-  await page.getByRole("spinbutton", { name: "Timing variation" }).fill("90");
-  await page.getByRole("spinbutton", { name: "Timing variation" }).blur();
-  await expect(page.getByRole("spinbutton", { name: "Timing variation" })).toHaveValue("50");
-  await expect(page.getByText(/WPM.*5 characters|"word" is 5 characters/).first()).toBeVisible();
-  await expectNoAxeViolations(page);
 });
 
 test("review keeps the useful facts without repeating default settings", async ({ page }) => {

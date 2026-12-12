@@ -16,7 +16,7 @@ import { parseFormatted, type TextFormat } from "../../../supabase/functions/_sh
 import type { Session } from "@supabase/supabase-js";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConnectionReport } from "@/components/app/ConnectionReport";
-import { DEFAULT_PACE, PaceControls, paceFromSettings, pacingFor, usePace } from "@/components/app/PaceControls";
+import { DEFAULT_PACE, paceFromSettings, pacingFor, usePace } from "@/components/app/PaceControls";
 import { rhythmPacing, type SessionRhythm } from "../../../supabase/functions/_shared/plan.ts";
 import { ScheduleStrip } from "@/components/app/ScheduleStrip";
 import { StatusBadge } from "@/components/app/StatusBadge";
@@ -206,7 +206,7 @@ function WordSession({ documentUrl, userId }: { documentUrl: string; userId: str
   );
 }
 
-type Timing = "duration" | "speed" | "asap";
+type Timing = "duration" | "asap";
 
 function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier, expiresAt, defaults }: {
   expiresAt: string | null;
@@ -220,16 +220,17 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
 }) {
   const [text, setText] = useState("");
   const [workWindow, setWorkWindow] = useState<WorkWindow | null>(null);
-  const [revisionSweep, setRevisionSweep] = useState(false);
   const [textFormat, setTextFormat] = useState<TextFormat>("plain");
   const formatted = parseFormatted(text, textFormat);
   const plainText = formatted?.plain ?? text;
-  const [unit, setUnit] = useState<InsertionUnit>(defaults.unit ?? DEFAULT_INSERTION_UNIT);
+  const [unit, setUnit] = useState<InsertionUnit>(
+    defaults.unit === "word" || defaults.unit === "paragraph" ? defaults.unit : DEFAULT_INSERTION_UNIT);
   const [timing, setTiming] = useState<Timing>("duration");
-  useEffect(() => { if (timing === "asap") setRevisionSweep(false); }, [timing]);
   const [minutes, setMinutes] = useState(defaults.minutes ?? (tier === "pro" ? 60 : 30));
   const [pace, updatePace] = usePace();
-  const [rhythm, setRhythm] = useState<SessionRhythm>(defaults.rhythm && (defaults.rhythm !== "drafting" || tier === "pro") ? defaults.rhythm : tier === "pro" ? "custom" : "natural");
+  const [rhythm, setRhythm] = useState<Exclude<SessionRhythm, "custom">>(
+    defaults.rhythm === "steady" || defaults.rhythm === "natural" || defaults.rhythm === "drafting" && tier === "pro" ? defaults.rhythm : "natural");
+  const [mistakes, setMistakes] = useState<"few" | "more">("few");
   const [approved, setApproved] = useState(false);
   const [plan, setPlan] = useState<SessionPlan | null>(null);
   const [planKey, setPlanKey] = useState("");
@@ -249,13 +250,19 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
     if (tier !== "free" && defaults.writing_blocks) updatePace(blockPace(defaults.writing_blocks));
   }, [defaults, tier, updatePace]);
   const isPro = tier === "pro";
-  const rhythmPace = rhythm === "custom" ? (isPro ? pace : DEFAULT_PACE) : { ...DEFAULT_PACE, ...paceFromSettings(rhythmPacing(rhythm, minutes * 60)) };
+  // The same ready-made styles as the website; Drafting with "More" mistakes raises its rates (Pro).
+  const moreMistakes = isPro && rhythm === "drafting" && mistakes === "more";
+  const rhythmPace = { ...DEFAULT_PACE, ...paceFromSettings(rhythmPacing(rhythm, minutes * 60)), ...(moreMistakes ? { typoRate: 3, falseStartRate: 2 } : {}) };
+  const revisionSweep = isPro && rhythm === "drafting" && timing !== "asap";
+  const sentRhythm: SessionRhythm = timing === "asap" || moreMistakes ? "custom" : rhythm;
   const effectivePace = { ...rhythmPace, wordGrouping: pace.wordGrouping, blocksOn: tier !== "free" && pace.blocksOn, blockMinutes: pace.blockMinutes, blockBreakMinutes: pace.blockBreakMinutes };
   const simulatedDrafting = isPro && timing !== "asap" && (effectivePace.typoRate > 0 || effectivePace.falseStartRate > 0 || revisionSweep);
   useEffect(() => setApproved(false), [effectivePace.typoRate, effectivePace.falseStartRate, simulatedDrafting]);
   const pacing = timing === "asap" ? null : pacingFor(timing, minutes, effectivePace);
-  const key = JSON.stringify([text, textFormat, unit, timing, pacing, rhythm, seed ?? null, workWindow, revisionSweep]);
+  const key = JSON.stringify([text, textFormat, unit, timing, pacing, sentRhythm, seed ?? null, workWindow, revisionSweep]);
   const current = plan !== null && planKey === key;
+  // Any change to what or how TypeWit writes clears the approval.
+  useEffect(() => setApproved(false), [key]);
 
   useEffect(() => {
     if (!text.trim()) return setPlan(null);
@@ -267,7 +274,7 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
           body: {
             text,
             text_format: textFormat, work_window: workWindow, revision_sweep: revisionSweep,
-            rhythm,
+            rhythm: sentRhythm,
             insertion_unit: unit,
             mode: timing === "asap" ? "as_soon_as_possible" : "scheduled",
             ...(pacing ? { pacing } : {}),
@@ -278,7 +285,7 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
         const kept = seed ?? res.plan.seed;
         if (seed === undefined) setSeed(kept);
         setPlan(res.plan);
-        setPlanKey(JSON.stringify([text, textFormat, unit, timing, pacing, rhythm, kept, workWindow, revisionSweep]));
+        setPlanKey(JSON.stringify([text, textFormat, unit, timing, pacing, sentRhythm, kept, workWindow, revisionSweep]));
       } catch (e) {
         if (!stale) setError(e instanceof Error ? e.message : "Couldn't check the schedule.");
       }
@@ -315,7 +322,7 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
           document_title: title,
           text,
           text_format: textFormat, work_window: workWindow, revision_sweep: revisionSweep,
-          rhythm,
+          rhythm: sentRhythm,
           insertion_unit: unit,
           mode: timing === "asap" ? "as_soon_as_possible" : "scheduled",
           ...(pacing ? { pacing } : { duration_minutes: 1 }),
@@ -345,54 +352,63 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
         <span id="text-count" className="hint">{words.toLocaleString()} words · {plainText.length.toLocaleString()} characters</span>
       </div>
 
+      <p className="alert alert-info" role="note">
+        <span><strong>Keep Word open.</strong> TypeWit writes from this pane, so the session waits while this document or the pane is closed, or the computer sleeps, and continues when you come back.</span>
+      </p>
+
       <div className="field">
-        <label className="label" htmlFor="pane-unit">Insert one</label>
-        <select id="pane-unit" value={unit} onChange={(e) => setUnit(e.target.value as InsertionUnit)}>
-          {(["sentence", "word", "character", "paragraph"] as const).map((u) => <option key={u} value={u}>{u === "word" ? "words (choose grouping below)" : `${UNIT_LABEL[u].one} at a time`}</option>)}
+        <label className="label" htmlFor="pane-duration">{effectivePace.blocksOn ? "Writing time" : "Finish within"}</label>
+        <select id="pane-duration" value={timing === "asap" ? "asap" : minutes} aria-describedby="pane-duration-hint"
+          onChange={(e) => {
+            if (e.target.value === "asap") return setTiming("asap");
+            setTiming("duration");
+            setMinutes(Number(e.target.value));
+          }}>
+          {!DURATIONS.includes(minutes) && <option value={minutes}>{span(minutes * 60000)}</option>}
+          {DURATIONS.map((m) => <option key={m} value={m} disabled={m > PLAN_LIMITS[tier].maxMinutes}>{span(m * 60_000)}</option>)}
+          <option value="asap">All at once (one edit)</option>
         </select>
+        <span id="pane-duration-hint" className="hint">
+          {timing === "asap" ? "The whole text goes in as one edit." : effectivePace.blocksOn ? "Long rests are added to this writing time." : "Short pauses included."}
+        </span>
       </div>
 
       <div className="field">
-        <label className="label" htmlFor="pane-rhythm">Writing rhythm</label>
-        <select id="pane-rhythm" value={rhythm} onChange={(e) => { setRhythm(e.target.value as SessionRhythm); setTiming("duration"); setApproved(false); }}>
-          <option value="natural">Natural — varied timing and sentence pauses</option>
-          <option value="steady">Steady — fewer pauses</option>
-          <option value="drafting" disabled={!isPro}>Drafting — occasional corrected mistakes (Pro)</option>
-          <option value="custom" disabled={!isPro}>Custom settings (Pro)</option>
+        <label className="label" htmlFor="pane-rhythm">Style</label>
+        <select id="pane-rhythm" value={rhythm} disabled={timing === "asap"} onChange={(e) => setRhythm(e.target.value as typeof rhythm)}>
+          <option value="natural">Natural: varied timing, short pauses</option>
+          <option value="steady">Steady: fewer pauses</option>
+          <option value="drafting" disabled={!isPro}>Drafting: a few corrected mistakes (Pro)</option>
         </select>
       </div>
-      <fieldset className="field">
-        <legend className="label">Timing</legend>
-        {([["duration", "Target duration"], ["speed", "Typing speed"], ["asap", "All at once"]] as const).map(([value, label]) => (
-          <label key={value} className="check">
-            <input type="radio" name="pane-timing" value={value} checked={timing === value} disabled={value === "speed" && !isPro} onChange={() => { if (value === "speed") { updatePace(effectivePace); setRhythm("custom"); } setTiming(value); }} />
-            <span>{label}{value === "speed" && !isPro && " (Pro)"}</span>
-          </label>
-        ))}
-      </fieldset>
-
-      {timing === "duration" && (
-        <div className="field">
-          <label className="label" htmlFor="pane-duration">{effectivePace.blocksOn ? "Writing time" : "Total duration"}</label>
-          <select id="pane-duration" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} aria-describedby="pane-duration-hint">
-            {!DURATIONS.includes(minutes) && <option value={minutes}>{span(minutes * 60000)}</option>}
-            {DURATIONS.map((m) => <option key={m} value={m} disabled={m > PLAN_LIMITS[tier].maxMinutes}>{span(m * 60_000)}</option>)}
-          </select>
-          <span id="pane-duration-hint" className="hint">
-            {effectivePace.blocksOn ? "Long breaks are added to the writing time; the preview shows the full elapsed time." : "Breaks are included and the last insertion is planned for the end."} It&apos;s a target: closing this document or
-            the TypeWit pane, sleep or Word delays move the rest later.
-          </span>
-        </div>
+      {isPro && rhythm === "drafting" && timing !== "asap" && (
+        <fieldset className="field">
+          <legend className="label">Mistakes</legend>
+          <div className="segmented" role="radiogroup" aria-label="Mistakes">
+            <label><input type="radio" name="pane-mistakes" checked={mistakes === "few"} onChange={() => setMistakes("few")} /><span>A few</span></label>
+            <label><input type="radio" name="pane-mistakes" checked={mistakes === "more"} onChange={() => setMistakes("more")} /><span>More</span></label>
+          </div>
+          <span className="hint">Every mistake is corrected, and a final check leaves your exact approved text.</span>
+        </fieldset>
       )}
-      {unit === "sentence" && timing !== "asap" && <SentenceStepHint />}
-      {unit === "word" && timing !== "asap" && <WordGroupingControls value={pace.wordGrouping} onChange={wordGrouping => { updatePace({ wordGrouping }); setApproved(false); }} />}
-      <RhythmPreview pace={effectivePace} unit={unit} allAtOnce={timing === "asap"} revisionSweep={revisionSweep} />
-      {timing !== "asap" && <WritingBlockControls value={blocksFromPace(effectivePace)} plan={tier} expiresAt={expiresAt} onChange={value => { updatePace(blockPace(value)); setApproved(false); }} />}
+
+      <details className="more pane-fine-tune">
+        <summary>Fine-tune</summary>
+        <fieldset className="field" style={{ marginTop: "0.75rem" }}>
+          <legend className="label">Adds text by</legend>
+          <div className="segmented" role="radiogroup" aria-label="Adds text by">
+            {(["sentence", "word", "paragraph"] as const).map((u) => (
+              <label key={u}><input type="radio" name="pane-unit" checked={unit === u} onChange={() => setUnit(u)} /><span>{u === "word" ? "Words" : UNIT_LABEL[u].title}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        {unit === "sentence" && timing !== "asap" && <SentenceStepHint />}
+        {unit === "word" && timing !== "asap" && <WordGroupingControls value={pace.wordGrouping} onChange={wordGrouping => updatePace({ wordGrouping })} />}
+        {timing !== "asap" && <WritingBlockControls value={blocksFromPace(effectivePace)} plan={tier} expiresAt={expiresAt} onChange={value => updatePace(blockPace(value))} />}
+        <WorkWindowControls value={workWindow} onChange={setWorkWindow} enabled={tier !== "free"} />
+        <RhythmPreview pace={effectivePace} unit={unit} allAtOnce={timing === "asap"} revisionSweep={revisionSweep} />
+      </details>
       <WritingBlockSummary plan={current ? plan : null} />
-      <WorkWindowControls value={workWindow} onChange={v => { setWorkWindow(v); setApproved(false); }} enabled={tier !== "free"} />
-      <label className="check"><input type="checkbox" checked={revisionSweep} disabled={!isPro || timing === "asap"} onChange={e => { setRevisionSweep(e.target.checked); setApproved(false); }} />Final revision pass (Pro; restores approved text)</label>
-      {timing !== "asap" && isPro && <PaceControls timing={timing} pace={effectivePace} onChange={(change) => { updatePace({ ...effectivePace, ...change }); setRhythm("custom"); }} />}
-      {timing !== "asap" && !isPro && <p className="hint">Natural and Steady are included on Free. Pro adds custom speed, adjustable pauses and simulated corrections.</p>}
 
       <div className="plan-box" role="status" aria-live="polite">
         {!text.trim() ? "Add text to see the schedule." : !current ? "Checking the schedule…" : !plan.ok
@@ -401,7 +417,7 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
             <>
               <p className="small" style={{ marginTop: 0 }}>
                 {steps.toLocaleString()} {UNIT_LABEL[plan.unit][steps === 1 ? "one" : "many"]}{plan.unit_count !== steps ? `, ${plan.unit_count} automated edits including simulated corrections` : ""},{" "}
-                {timing === "speed" ? "estimated" : "planned"} {span(plan.duration_seconds * 1000)}
+                planned {span(plan.duration_seconds * 1000)}
                 {plan.breaks.length ? `, with ${plan.breaks.length} break${plan.breaks.length === 1 ? "" : "s"}` : ""}.
               </p>
               {plan.schedule.length > 1 && <ScheduleStrip offsets={plan.schedule} breaks={plan.breaks} label="Planned schedule" />}
@@ -415,8 +431,8 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
         <dt>Document</dt><dd>{title}</dd>
         <dt>Location</dt><dd>At the end of the document</dd>
         <dt>Length</dt><dd>{words.toLocaleString()} words</dd>
-        <dt>Mode</dt><dd>{UNIT_LABEL[unit].title}</dd>
-        <dt>Timing</dt><dd>{timing === "duration" ? "Target duration" : timing === "speed" ? `${pace.wpm} WPM` : "All at once"}</dd>
+        <dt>Adds text by</dt><dd>{timing === "asap" ? "All at once" : UNIT_LABEL[unit].title}</dd>
+        <dt>Style</dt><dd>{timing === "asap" ? "None" : rhythm === "drafting" ? `Drafting, ${moreMistakes ? "more" : "a few"} corrected mistakes` : rhythm === "natural" ? "Natural" : "Steady"}</dd>
         <dt>Duration</dt><dd>{current && plan.ok ? span(plan.duration_seconds * 1000) : "—"}</dd>
       </dl>
 
@@ -432,7 +448,7 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
         <span>I&apos;ve read this exact text and approve TypeWit entering it into this document.{simulatedDrafting && " I also approve the enabled simulated mistakes and corrections; pausing or stopping can leave temporary text in the document."}</span>
       </label>
       <p className="hint">
-        Each insertion is a real automated edit through Word, made at its planned time. Enabled drafting simulations make temporary mistakes and correct them; completed text matches your approval. Keep this document and the TypeWit pane open while it runs.
+        Each insertion is a real automated edit through Word, made at its planned time. Drafting makes temporary mistakes and corrects them; the finished text matches your approval.
       </p>
       {error && <p className="alert alert-error" role="alert">{error}</p>}
       <button type="submit" className="btn btn-primary btn-block btn-lg mt-2" disabled={busy}>

@@ -3,7 +3,6 @@ import { WritingBlockControls, blocksFromPace, blockPace } from "@/components/ap
 import { WritingBlockSummary } from "@/components/app/WritingBlockSummary";
 import { planProblemText } from "@/lib/planMessages";
 import { WordGroupingControls } from "@/components/app/WordGroupingControls";
-import { SentenceStepHint } from "@/components/app/SentenceStepHint";
 import { DEFAULT_INSERTION_UNIT } from "../../../../supabase/functions/_shared/chunker.ts";
 import { RhythmPreview } from "@/components/app/RhythmPreview";
 import { WorkWindowControls } from "@/components/app/WorkWindowControls";
@@ -22,12 +21,11 @@ import { Sheet } from "@/components/app/mobile/Sheet";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { ConnectionReport } from "@/components/app/ConnectionReport";
 import { ScheduleStrip } from "@/components/app/ScheduleStrip";
-import { DEFAULT_PACE, PaceControls, paceFromSettings, pacingFor, usePace } from "@/components/app/PaceControls";
+import { DEFAULT_PACE, paceFromSettings, pacingFor, usePace } from "@/components/app/PaceControls";
 import { api, ApiError, sha256Hex } from "@/lib/api";
-import { ACTIVE_STATUSES, type PacePreset, PLAN_LIMITS, type SessionDefaults, useDashboard } from "@/lib/dashboard";
+import { ACTIVE_STATUSES, PLAN_LIMITS, type SessionDefaults, useDashboard } from "@/lib/dashboard";
 import { saveSessionDefaults } from "@/components/app/SessionDefaultsForm";
 import { useToast } from "@/components/Toast";
-import { PacePresets } from "@/components/app/PacePresets";
 import { MarkdownPreview } from "@/components/app/MarkdownPreview";
 import { IMPORT_ACCEPT, importFile } from "@/lib/importDoc";
 import { rhythmPacing, type SessionRhythm } from "../../../../supabase/functions/_shared/plan.ts";
@@ -81,18 +79,21 @@ function localInputValue(date: Date): string {
 }
 
 const UNITS: { value: InsertionUnit; hint: string }[] = [
-  { value: "word", hint: "Single words or random 1–5-word groups. Recommended." },
-  { value: "sentence", hint: "One sentence per step; long sentences are split in two." },
+  { value: "sentence", hint: "One sentence at a time; long sentences are split in two. Recommended." },
+  { value: "word", hint: "Single words or small groups of words." },
   { value: "paragraph", hint: "One paragraph at a time." },
-  { value: "character", hint: "One character at a time." },
-  { value: "chunk", hint: "Equal groups of words, about once a minute." },
 ];
 
 const RHYTHMS = [
   ["natural", "Natural", "Varied timing, with short pauses at sentence ends."],
   ["steady", "Steady", "Fewer pauses for a simpler, consistent pace."],
-  ["drafting", "Drafting", "Adds occasional temporary typos and false starts, then corrects them."],
+  ["drafting", "Drafting", "Like Natural, plus a few typos and false starts that are fixed as it goes."],
 ] as const;
+
+/** Steps new sessions offer; older saved choices (characters, even parts) start as sentences. */
+function offeredUnit(unit: InsertionUnit | null | undefined): InsertionUnit {
+  return unit === "word" || unit === "paragraph" || unit === "sentence" ? unit : DEFAULT_INSERTION_UNIT;
+}
 
 function countWords(text: string): number {
   return (text.match(/\S+/g) ?? []).length;
@@ -138,21 +139,20 @@ export default function NewSessionPage() {
   // Start from the account's saved defaults; "Run again" replaces them with that session's settings.
   const defaults = dashboard.profile.session_defaults;
   const defaultMinutes = defaults?.minutes;
-  const [unit, setUnit] = useState<InsertionUnit>(defaults?.unit ?? DEFAULT_INSERTION_UNIT);
+  const [unit, setUnit] = useState<InsertionUnit>(offeredUnit(defaults?.unit));
   const [timing, setTiming] = useState<Timing>("duration");
   const [preset, setPreset] = useState<string>(() =>
     defaultMinutes ? DURATIONS.some((d) => d.minutes === defaultMinutes) ? String(defaultMinutes) : "custom" : "15");
-  const [customMinutes, setCustomMinutes] = useState(() => String(defaultMinutes ?? 90));
+  const [customMinutes, setCustomMinutes] = useState(() => String(defaultMinutes ?? 30));
   const [pace, updatePace] = usePace();
   const [rhythm, setRhythm] = useState<SessionRhythm>("natural");
   const [autoDuration, setAutoDuration] = useState(!defaultMinutes);
+  // How many simulated mistakes Drafting makes (Pro).
+  const [mistakes, setMistakes] = useState<"few" | "more">("few");
   useEffect(() => {
-    // The account's saved defaults come first; without one, the rhythm last used in this browser.
-    if (defaults?.rhythm && (defaults.rhythm !== "drafting" || canUse(plan, "drafting"))) return setRhythm(defaults.rhythm);
-    try {
-      const saved = localStorage.getItem("typewit.rhythm");
-      if (saved === "natural" || saved === "steady" || plan === "pro" && (saved === "custom" || saved === "drafting")) setRhythm(saved);
-    } catch { /* Keep the recommended rhythm if browser storage is unavailable. */ }
+    // Defaults live on the account only.
+    const saved = defaults?.rhythm;
+    if (saved === "natural" || saved === "steady" || saved === "drafting" && canUse(plan, "drafting")) setRhythm(saved);
   }, [plan, defaults?.rhythm]);
   // The saved word style goes into the pace, which loads from this browser first.
   const groupingApplied = useRef(false);
@@ -181,10 +181,6 @@ export default function NewSessionPage() {
     dashboard.setProfile({ session_defaults: next });
     toast("Saved as your defaults. Change them any time in Settings.");
   }
-  function rememberRhythm(next: SessionRhythm) {
-    setRhythm(next);
-    try { localStorage.setItem("typewit.rhythm", next); } catch { /* Browser storage is optional. */ }
-  }
   // Google Docs chosen with Google Picker in this visit.
   const [picked, setPicked] = useState<PastDoc[]>([]);
   const [picking, setPicking] = useState(false);
@@ -206,8 +202,6 @@ export default function NewSessionPage() {
   const [headingsError, setHeadingsError] = useState<string | null>(null);
   const [headingId, setHeadingId] = useState("");
   const [workWindow, setWorkWindow] = useState<WorkWindow | null>(null);
-  const [revisionSweep, setRevisionSweep] = useState(false);
-  useEffect(() => { if (timing === "asap") setRevisionSweep(false); }, [timing]);
   const [startLater, setStartLater] = useState(false);
   const [startAt, setStartAt] = useState(() => localInputValue(new Date(Date.now() + 60 * 60 * 1000)));
   const [destinationOpen, setDestinationOpen] = useState(false);
@@ -258,13 +252,14 @@ export default function NewSessionPage() {
       .then(({ data }) => {
         if (!data?.text) return;
         setText(data.text as string);
-        setRhythm(plan === "pro" ? "custom" : (data.pacing as PacingSettings | null)?.drafting?.sentence_pause_seconds ? "natural" : "steady");
+        const drafting = (data.pacing as PacingSettings | null)?.drafting;
+        setRhythm(drafting?.typo_rate_pct && plan === "pro" ? "drafting" : drafting?.sentence_pause_seconds ? "natural" : "steady");
+        setMistakes((drafting?.typo_rate_pct ?? 0) > 1 ? "more" : "few");
         setAutoDuration(false);
         if (data.text_format === "markdown" || data.text_format === "rich") setFormat(data.text_format);
-        if (data.insertion_unit) setUnit(data.insertion_unit as InsertionUnit);
+        setUnit(offeredUnit(data.insertion_unit as InsertionUnit | null));
         const pacing = data.pacing as PacingSettings | null;
         if (plan !== "free") setWorkWindow(data.work_window as WorkWindow | null);
-        if (plan === "pro") setRevisionSweep(Boolean(pacing?.drafting?.revision_sweep));
         if (data.timing_mode === "asap") setTiming("asap");
         else if (pacing) {
           setTiming(pacing.timing);
@@ -276,21 +271,21 @@ export default function NewSessionPage() {
               setCustomMinutes(String(mins));
             }
           }
-          updatePace(paceFromSettings(pacing));
+          const restored = paceFromSettings(pacing);
+          updatePace({ wordGrouping: restored.wordGrouping, blocksOn: restored.blocksOn, blockMinutes: restored.blockMinutes, blockBreakMinutes: restored.blockBreakMinutes });
         }
         const doc = source ? pastDocs.find((d) => d.key === `${source.connection_id}:${source.document_id}`) : undefined;
         if (doc && !doc.busy && connections.some((c) => c.id === doc.connectionId)) {
           setConnectionId(doc.connectionId);
           setTarget("existing");
           setPastDocKey(doc.key);
-        }
+        } else if (source?.document_title) setTitle(source.document_title);
         setFromNote(`Started from "${source?.document_title ?? "a past session"}". Check the text and settings, then approve.`);
       });
   }, [dashboard.drips, pastDocs, connections, updatePace]);
 
   useEffect(() => {
-    if (!canUse(plan, "typingSpeed") && timing === "speed") setTiming("duration");
-    if (!canUse(plan, "revisionPass") && revisionSweep) setRevisionSweep(false);
+    if (timing === "speed") setTiming("duration");
     if (!canUse(plan, "writingHours") && workWindow) setWorkWindow(null);
     if (!canUse(plan, "startLater") && startLater) setStartLater(false);
     if (!canUse(plan, "headingPlacement") && place !== "end") setPlace("end");
@@ -299,21 +294,7 @@ export default function NewSessionPage() {
     if (preset !== "custom" && Number(preset) > allowed) {
       setPreset(String(DURATIONS.filter((d) => d.minutes <= allowed).at(-1)?.minutes ?? allowed));
     }
-  }, [plan, timing, startLater, preset, format, place, workWindow, revisionSweep]);
-
-  function applyPreset(p: PacePreset) {
-    rememberRhythm("custom");
-    setAutoDuration(false);
-    setTiming(p.timing);
-    if (p.timing === "duration" && p.minutes) {
-      if (DURATIONS.some((d) => d.minutes === p.minutes)) setPreset(String(p.minutes));
-      else {
-        setPreset("custom");
-        setCustomMinutes(String(p.minutes));
-      }
-    }
-    updatePace({ ...DEFAULT_PACE, ...p.pace as Partial<typeof pace> });
-  }
+  }, [plan, timing, startLater, preset, format, place, workWindow]);
 
   // Keep the unsent text in this browser while it's being written.
   useEffect(() => {
@@ -343,12 +324,19 @@ export default function NewSessionPage() {
   const heading = headings?.find((h) => h.id === headingId) ?? null;
   const placeLabel = place === "heading" && heading ? `At the end of the "${heading.text}" section` : "At the end of the document";
 
-  // Free and Day Pass sessions use the ready-made rhythms (the server does the same); custom timing is Pro.
-  const rhythmPace = rhythm === "custom" ? (isPro ? pace : DEFAULT_PACE)
-    : { ...DEFAULT_PACE, ...paceFromSettings(rhythmPacing(rhythm, minutes * 60)) };
+  // Every session uses a ready-made style; Drafting with "More" mistakes raises its rates (Pro).
+  const style: Exclude<SessionRhythm, "custom"> = rhythm === "custom" ? "natural" : rhythm;
+  const moreMistakes = style === "drafting" && mistakes === "more" && isPro;
+  const rhythmPace = {
+    ...DEFAULT_PACE,
+    ...paceFromSettings(rhythmPacing(style, minutes * 60)),
+    ...(moreMistakes ? { typoRate: 3, falseStartRate: 2 } : {}),
+  };
   const effectivePace = { ...rhythmPace, wordGrouping: pace.wordGrouping, blocksOn: plan !== "free" && pace.blocksOn, blockMinutes: pace.blockMinutes, blockBreakMinutes: pace.blockBreakMinutes };
-  // All at once has no pacing, so it's sent as a custom rhythm whatever card is chosen.
-  const sentRhythm: SessionRhythm = timing === "asap" ? "custom" : rhythm;
+  // All at once has no pacing, and "More" mistakes changes the Drafting rates, so both are sent as custom.
+  const sentRhythm: SessionRhythm = timing === "asap" || moreMistakes ? "custom" : style;
+  // The final check is part of Drafting.
+  const revisionSweep = isPro && style === "drafting" && timing !== "asap";
   const sessionTitle = title.trim() || plainText.trim().split(/\n|(?<=[.!?])\s/)[0]?.slice(0, 80) || "Untitled session";
   useEffect(() => {
     if (!autoDuration || timing !== "duration") return;
@@ -358,15 +346,7 @@ export default function NewSessionPage() {
   }, [words, autoDuration, timing, limits.minutes, unit, pace.wordGrouping]);
   function chooseRhythm(next: SessionRhythm) {
     if (next === "drafting" && !canUse(plan, "drafting")) return;
-    rememberRhythm(next);
-    setApproved(false);
-    // The ready-made rhythms are planned for a finish time, not a typing speed.
-    if (next !== "custom" && timing === "speed") setTiming("duration");
-  }
-  function customize(change: Partial<typeof pace>) {
-    updatePace({ ...effectivePace, ...change });
-    rememberRhythm("custom");
-    setApproved(false);
+    setRhythm(next);
   }
   const simulatedDrafting = timing !== "asap" && isPro && (effectivePace.typoRate > 0 || effectivePace.falseStartRate > 0 || revisionSweep);
   useEffect(() => setApproved(false), [effectivePace.typoRate, effectivePace.falseStartRate, simulatedDrafting]);
@@ -374,7 +354,8 @@ export default function NewSessionPage() {
   const pacingKey = JSON.stringify(pacing);
   const windowKey = JSON.stringify(workWindow);
   const inputKey = JSON.stringify([text, format, unit, timing, pacingKey, sentRhythm, seed ?? null, windowKey, revisionSweep, startLater ? startAt : null]);
-  useEffect(() => setApproved(false), [windowKey, revisionSweep]);
+  // Any change to what or how TypeWit writes clears the approval.
+  useEffect(() => setApproved(false), [inputKey, target, pastDocKey, title, place, headingId, connectionId]);
   const current = preview !== null && previewKey === inputKey;
   useEffect(() => setStepError(null), [inputKey]);
   const ready = text.trim() !== "" && (timing !== "duration" || minutesValid);
@@ -561,8 +542,8 @@ export default function NewSessionPage() {
       return { message: `Choose a finish time between 1 minute and ${span(limits.minutes * 60 * 1000)}.`, field: preset === "custom" ? "custom-minutes" : "duration" };
     }
     const startTime = startLater ? new Date(startAt) : null;
-    if (startTime && !(startTime.getTime() > Date.now())) return { message: "Choose a start time in the future.", field: "start-at", open: "more" };
-    if (startTime && startTime.getTime() > Date.now() + 7 * 24 * 60 * 60 * 1000) return { message: "Sessions can be scheduled up to 7 days ahead.", field: "start-at", open: "more" };
+    if (startTime && !(startTime.getTime() > Date.now())) return { message: "Choose a start time in the future.", field: "start-at" };
+    if (startTime && startTime.getTime() > Date.now() + 7 * 24 * 60 * 60 * 1000) return { message: "Sessions can be scheduled up to 7 days ahead.", field: "start-at" };
     if (current && !preview.ok) return { message: preview.problems.map(planProblemText).join(" "), field: "duration" };
     return null;
   }
@@ -685,30 +666,29 @@ export default function NewSessionPage() {
   const optionFor = (u: InsertionUnit) => (current ? preview.options.find((o) => o.unit === u) : undefined);
   const steps = current && preview.ok ? preview.source_unit_count ?? preview.unit_count : 0;
   const plannedDuration = current && preview.ok
-    ? `${span(preview.duration_seconds * 1000)}${preview.break_seconds ? ` (${span(preview.active_seconds * 1000)} entering, ${span(preview.break_seconds * 1000)} of breaks)` : ""}${timing === "speed" ? ", estimated" : ""}`
+    ? `${span(preview.duration_seconds * 1000)}${preview.break_seconds ? ` (${span(preview.active_seconds * 1000)} entering, ${span(preview.break_seconds * 1000)} of breaks)` : ""}`
     : timing === "asap" ? "All at once" : "—";
   const docLabel = target === "new" ? `New Google Doc "${sessionTitle}"` : chosenDoc?.title ?? "Choose a document";
   const entryLabel = timing === "asap" ? "All at once, in one edit"
     : unit !== "word" ? UNIT_LABEL[unit].title
     : effectivePace.wordGrouping === "single" ? "One word at a time" : "Random groups of 1–5 words";
   const rhythmLabel = timing === "asap" ? "None (all at once)"
-    : rhythm === "custom" ? "Custom pace"
-    : rhythm === "drafting" ? "Drafting, with simulated corrections"
-    : rhythm === "natural" ? "Natural" : "Steady";
-  const timingLabel = timing === "asap" ? "All at once" : timing === "speed" ? `Typing speed, ${effectivePace.wpm} WPM` : `Finish within ${span(minutes * 60 * 1000)}`;
-  // What's been changed in More options, so a folded section still says what it holds.
+    : style === "drafting" ? `Drafting, ${moreMistakes ? "more" : "a few"} corrected mistakes and a final check`
+    : style === "natural" ? "Natural" : "Steady";
+  const timingLabel = timing === "asap" ? "All at once" : `Finish within ${span(minutes * 60 * 1000)}`;
+  // What's been changed in Fine-tune, so a folded section still says what it holds.
   const changed = [
+    unit !== DEFAULT_INSERTION_UNIT && `by ${UNIT_LABEL[unit].title.toLowerCase()}`,
     place === "heading" && "under a heading",
-    unit !== "word" && UNIT_LABEL[unit].title.toLowerCase(),
-    timing === "speed" && "typing speed",
-    timing === "asap" && "all at once",
-    rhythm === "custom" && timing !== "asap" && "custom pace",
+    effectivePace.blocksOn && "long rests",
     workWindow && "writing hours",
-    startLater && "starts later",
-    revisionSweep && "revision pass",
   ].filter(Boolean) as string[];
+  const unitOption = optionFor(unit);
+  const unitHint = unitOption
+    ? `${unitOption.units.toLocaleString()} ${UNIT_LABEL[unit][unitOption.units === 1 ? "one" : "many"]}${unitOption.fits || timing !== "duration" ? "" : `; needs at least ${span(unitOption.minimum_duration_seconds * 1000)}`}. ${UNITS.find((u) => u.value === unit)?.hint ?? ""}`
+    : UNITS.find((u) => u.value === unit)?.hint ?? "";
   const quickSummary = current && preview.ok && timing !== "asap"
-    ? `${timing === "speed" ? "About " : ""}${span(preview.duration_seconds * 1000)} · ${steps.toLocaleString()} ${UNIT_LABEL[preview.unit][steps === 1 ? "one" : "many"]}${preview.breaks.length ? ` · ${preview.breaks.length} ${preview.breaks.length === 1 ? "break" : "breaks"}` : ""}`
+    ? `${span(preview.duration_seconds * 1000)} · ${steps.toLocaleString()} ${UNIT_LABEL[preview.unit][steps === 1 ? "one" : "many"]}${preview.breaks.length ? ` · ${preview.breaks.length} ${preview.breaks.length === 1 ? "break" : "breaks"}` : ""}`
     : null;
 
   return (
@@ -719,7 +699,7 @@ export default function NewSessionPage() {
           <h1 id="new-title" tabIndex={-1}>New session</h1>
           {isMobile
             ? <p className="step-indicator" tabIndex={-1} aria-live="polite">Step {step} of 2 · {step === 1 ? "Set up" : "Review & start"}</p>
-            : <p className="new-sub">Paste your text, pick a rhythm, then review and start.</p>}
+            : <p className="new-sub">Paste your text, choose when it should finish, then review and start.</p>}
         </div>
       </div>
       {!isMobile && <ol className="session-stages" aria-label="Steps">
@@ -833,66 +813,86 @@ export default function NewSessionPage() {
         </fieldset>
         </details>
 
+        <section className="form-section when-setup" data-step-section="1" aria-labelledby="when-title">
+          <h2 id="when-title">When</h2>
+          <div className="row duration-row">
+            <div className="field">
+              <label className="label" htmlFor="duration">{effectivePace.blocksOn ? "Writing time" : "Finish within"}</label>
+              <select id="duration" value={timing === "asap" ? "asap" : preset} aria-describedby="duration-hint"
+                onChange={(e) => {
+                  setAutoDuration(false);
+                  if (e.target.value === "asap") return setTiming("asap");
+                  setTiming("duration");
+                  setPreset(e.target.value);
+                }}>
+                {DURATIONS.map((d) => (
+                  <option key={d.minutes} value={d.minutes} disabled={d.minutes > limits.minutes}>
+                    {d.label}{d.minutes > limits.minutes ? ` (${PLAN_NAME[planForMinutes(d.minutes)]})` : ""}
+                  </option>
+                ))}
+                <option value="custom">Custom…</option>
+                <option value="asap">All at once (one edit)</option>
+              </select>
+            </div>
+            {timing === "duration" && preset === "custom" && (
+              <div className="field duration-custom">
+                <label className="label" htmlFor="custom-minutes">Minutes</label>
+                <input id="custom-minutes" type="number" inputMode="numeric" min={1} max={limits.minutes} step={1}
+                  value={customMinutes} onChange={(e) => { setCustomMinutes(e.target.value); setAutoDuration(false); }} aria-invalid={!minutesValid} />
+              </div>
+            )}
+          </div>
+          <p id="duration-hint" className="hint">
+            {timing === "asap"
+              ? "The whole text goes in as one edit, with no pacing."
+              : <>{autoDuration ? "Suggested for your text. " : ""}{effectivePace.blocksOn ? "Long rests are added to this writing time." : "Short pauses included."} You can close this page after starting.</>}
+            {plan === "day_pass" && dashboard.profile.day_pass_expires_at && ` Your Day Pass ends ${when(dashboard.profile.day_pass_expires_at)}, so the session must finish before then.`}
+          </p>
+          <div className="field start-later">
+            <label className="check" htmlFor="start-later" {...lockedWrap(plan, "startLater")}>
+              <input id="start-later" type="checkbox" checked={startLater} onChange={(e) => setStartLater(e.target.checked)} {...lockedProps(plan, "startLater")} />
+              <span>Start later<PlanLock plan={plan} feature="startLater" /></span>
+            </label>
+            {startLater && (
+              <div className="field" style={{ maxWidth: 280, marginBottom: 0 }}>
+                <label className="label" htmlFor="start-at">Start at (your time)</label>
+                <input id="start-at" type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)}
+                  min={localInputValue(new Date())} max={localInputValue(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))}
+                  aria-describedby="start-at-hint" />
+                <span id="start-at-hint" className="hint">
+                  {Intl.DateTimeFormat().resolvedOptions().timeZone} time. Up to 7 days ahead.
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+
         <section className="form-section rhythm-setup" data-step-section="1" aria-labelledby="rhythm-title">
-          <h2 id="rhythm-title">Rhythm</h2>
-          {timing === "asap"
-            ? (
-              <p className="alert alert-info">
-                <span>All at once is on: the whole text goes in as one edit, with no rhythm.{" "}
-                  <button type="button" className="link-btn" onClick={() => { setTiming("duration"); setApproved(false); }}>Use a rhythm instead</button></span>
-              </p>
-            )
-            : <p className="muted">How your text arrives. Natural works well for most writing.</p>}
-          <div className="rhythm-cards" role="group" aria-label="Writing rhythm">
+          <h2 id="rhythm-title">Style</h2>
+          <div className="rhythm-cards" role="group" aria-label="Writing style">
             {RHYTHMS.map(([key, name, description]) => (
-              <button key={key} type="button" className="rhythm-card" aria-pressed={timing !== "asap" && rhythm === key}
+              <button key={key} type="button" className="rhythm-card" aria-pressed={timing !== "asap" && style === key}
                 disabled={timing === "asap"} {...(key === "drafting" ? lockedProps(plan, "drafting") : {})} onClick={() => chooseRhythm(key)}>
                 <strong>{name}{key === "natural" && <span className="badge badge-blue">Recommended</span>}{key === "drafting" && <PlanLock plan={plan} feature="drafting" />}</strong>
                 <span>{description}</span>
               </button>
             ))}
           </div>
-          {timing !== "asap" && rhythm !== "custom" && <p className="hint mobile-only" aria-live="polite">{RHYTHMS.find(([key]) => key === rhythm)?.[2]}</p>}
-          {timing !== "asap" && rhythm === "custom" && (
-            <p className="hint">
-              Using your custom pace from More options.{" "}
-              <button type="button" className="link-btn" onClick={() => chooseRhythm("natural")}>Switch back to Natural</button>
-            </p>
-          )}
-          {timing === "duration" && (
-            <div className="row duration-row" style={{ marginTop: "1rem", alignItems: "flex-end", gap: "1rem" }}>
-              <div className="field" style={{ maxWidth: 320, marginBottom: 0 }}>
-                <label className="label" htmlFor="duration">{effectivePace.blocksOn ? "Writing time" : "Finish within"}</label>
-                <select id="duration" value={preset} onChange={(e) => { setPreset(e.target.value); setAutoDuration(false); }} aria-describedby="duration-hint">
-                  {DURATIONS.map((d) => (
-                    <option key={d.minutes} value={d.minutes} disabled={d.minutes > limits.minutes}>
-                      {d.label}{d.minutes > limits.minutes ? ` (${PLAN_NAME[planForMinutes(d.minutes)]})` : ""}
-                    </option>
-                  ))}
-                  <option value="custom">Custom…</option>
-                </select>
+          {timing === "asap" && <p className="hint">Styles don&apos;t apply to All at once.</p>}
+          {timing !== "asap" && style === "drafting" && isPro && (
+            <fieldset className="mistake-level">
+              <legend className="label">Mistakes</legend>
+              <div className="segmented" role="radiogroup" aria-label="Mistakes">
+                <label><input type="radio" name="mistakes" value="few" checked={mistakes === "few"} onChange={() => setMistakes("few")} /><span>A few</span></label>
+                <label><input type="radio" name="mistakes" value="more" checked={mistakes === "more"} onChange={() => setMistakes("more")} /><span>More</span></label>
               </div>
-              {preset === "custom" && (
-                <div className="field" style={{ maxWidth: 180, marginBottom: 0 }}>
-                  <label className="label" htmlFor="custom-minutes">Minutes</label>
-                  <input id="custom-minutes" type="number" inputMode="numeric" min={1} max={limits.minutes} step={1}
-                    value={customMinutes} onChange={(e) => { setCustomMinutes(e.target.value); setAutoDuration(false); }} aria-invalid={!minutesValid} />
-                </div>
-              )}
-              <p id="duration-hint" className="hint" style={{ flexBasis: "100%", margin: 0 }}>
-                {autoDuration ? "Suggested for your text. " : ""}{effectivePace.blocksOn ? "Sentence pauses included. Long breaks are added to this writing time." : "Breaks included."} You can close this page after starting.
-                {plan === "day_pass" && dashboard.profile.day_pass_expires_at && ` Your Day Pass ends ${when(dashboard.profile.day_pass_expires_at)}, so the session must finish before then.`}
-              </p>
-            </div>
+              <p className="hint">Every mistake is corrected. At the end, TypeWit checks the last words and leaves your exact approved text. Keep the session running until it finishes.</p>
+            </fieldset>
           )}
-          {timing === "speed" && <p className="hint" style={{ marginTop: "1rem" }}>Typing at {effectivePace.wpm} WPM, set in More options. The finish time is an estimate.</p>}
-          {unit === "sentence" && timing !== "asap" && <SentenceStepHint />}
-          {unit === "word" && timing !== "asap" && <WordGroupingControls value={pace.wordGrouping} onChange={wordGrouping => { updatePace({ wordGrouping }); setApproved(false); }} />}
-          {timing !== "asap" && <WritingBlockControls value={blocksFromPace(effectivePace)} plan={plan} expiresAt={dashboard.profile.day_pass_expires_at} onChange={value => { updatePace(blockPace(value)); setApproved(false); }} />}
-          <WritingBlockSummary plan={current ? preview : null} />
           {current && !preview.ok && stepError !== preview.problems.map(planProblemText).join(" ") && <p className="alert alert-error" role="alert">{preview.problems.map(planProblemText).join(" ")}</p>}
           {previewError && <p className="alert alert-error" role="alert">{previewError}</p>}
           {quickSummary && <p className="timing-line"><Icon.clock /><span><span className="sr-only">Planned: </span>{quickSummary}</span></p>}
+          <WritingBlockSummary plan={current ? preview : null} />
           <details className="more timing-details"><summary>See the full timing</summary>
             <RhythmPreview pace={effectivePace} unit={unit} allAtOnce={timing === "asap"} revisionSweep={revisionSweep} />
             <PlanSummary plan={current ? preview : null} error={previewError} hasText={words > 0} timing={timing} onReshuffle={() => setSeed(undefined)} />
@@ -900,25 +900,30 @@ export default function NewSessionPage() {
         </section>
 
         <details className="session-advanced" data-step-section="1" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
-        <summary>More options <span className="hint"> · {changed.length ? `Changed: ${changed.join(", ")}` : "placement, steps, timing, writing hours, start time"}</span></summary>
-        <p className="advanced-intro">
-          All optional. Changes update the schedule before you approve it.{" "}
-          <button type="button" className="link-btn" onClick={saveAsDefaults}>Save rhythm, finish time and steps as my defaults</button>
-        </p>
+        <summary>Fine-tune <span className="hint"> · {changed.length ? `Changed: ${changed.join(", ")}` : "optional"}</span></summary>
         <fieldset id="entry-settings" className="form-section">
-          <legend className="sr-only">Placement and steps</legend>
+          <legend className="sr-only">How text is added</legend>
+          <h3 className="review-sub" id="unit-title">Adds text by</h3>
+          <div className="segmented" role="radiogroup" aria-labelledby="unit-title">
+            {UNITS.map((u) => (
+              <label key={u.value}>
+                <input type="radio" name="unit" value={u.value} checked={unit === u.value} onChange={() => setUnit(u.value)} aria-describedby="unit-hint" />
+                <span>{u.value === "word" ? "Words" : UNIT_LABEL[u.value].title}</span>
+              </label>
+            ))}
+          </div>
+          <p id="unit-hint" className="hint">{unitHint}</p>
+          {unit === "word" && timing !== "asap" && <WordGroupingControls value={pace.wordGrouping} onChange={wordGrouping => updatePace({ wordGrouping })} />}
+
           <h3 className="review-sub" id="place-title">Where the text goes</h3>
-          <div className="choices" role="radiogroup" aria-labelledby="place-title">
-            <label className="choice">
+          <div className="segmented" role="radiogroup" aria-labelledby="place-title">
+            <label>
               <input type="radio" name="place" value="end" checked={place === "end"} onChange={() => setPlace("end")} />
-              <span><strong>End of the document</strong><small>After everything already in it.</small></span>
+              <span>End of document</span>
             </label>
-            <label className="choice" {...lockedWrap(plan, "headingPlacement")}>
+            <label {...lockedWrap(plan, "headingPlacement")}>
               <input type="radio" name="place" value="heading" checked={place === "heading"} onChange={() => setPlace("heading")} {...lockedProps(plan, "headingPlacement")} />
-              <span>
-                <strong>Under a heading<PlanLock plan={plan} feature="headingPlacement" /></strong>
-                <small>At the end of a section of an existing Google Doc.</small>
-              </span>
+              <span>Under a heading<PlanLock plan={plan} feature="headingPlacement" /></span>
             </label>
           </div>
           {place === "heading" && (
@@ -937,101 +942,26 @@ export default function NewSessionPage() {
                     <select id="heading" value={headingId} onChange={(e) => setHeadingId(e.target.value)} aria-describedby="heading-hint">
                       <option value="">Choose a heading</option>
                       {headings.map((h) => (
-                        <option key={h.id} value={h.id}>{`${" ".repeat(Math.max(0, h.level - 1))}${h.text}`}</option>
+                        <option key={h.id} value={h.id}>{`${"\u00a0".repeat(Math.max(0, h.level - 1) * 2)}${h.text}`}</option>
                       ))}
                     </select>
                     <span id="heading-hint" className="hint">
-                      The text goes at the end of that section, before the next heading of the same level. The section
-                      needs an empty line at its end.
+                      The text goes at the end of that section. The section needs an empty line at its end.
                     </span>
                   </>
                 )}
             </div>
           )}
-          <h3 className="review-sub">Steps</h3>
-          <p className="muted">How much text each edit adds.</p>
-          <div className="choices" role="radiogroup" aria-label="Insert one">
-            {UNITS.map((u) => {
-              const option = optionFor(u.value);
-              const count = option ? `${option.units.toLocaleString()} ${UNIT_LABEL[u.value][option.units === 1 ? "one" : "many"]}` : null;
-              const tooSlow = option && !option.fits && timing === "duration" ? ` · needs at least ${span(option.minimum_duration_seconds * 1000)}` : "";
-              return (
-                <label key={u.value} className="choice">
-                  <input type="radio" name="unit" value={u.value} checked={unit === u.value} onChange={() => setUnit(u.value)} />
-                  <span>
-                    <strong>{UNIT_LABEL[u.value].title}</strong>
-                    <small>{count ? `${count}${tooSlow}` : u.hint}</small>
-                  </span>
-                </label>
-              );
-            })}
-          </div>
         </fieldset>
 
         <fieldset id="timing-settings" className="form-section">
-          <legend className="sr-only">Timing</legend>
-          <h3 className="review-sub">Timing</h3>
-          <div className="choices" role="radiogroup" aria-label="Timing mode">
-            <label className="choice">
-              <input type="radio" name="timing" value="duration" checked={timing === "duration"} onChange={() => setTiming("duration")} />
-              <span><strong>Finish time</strong><small>{effectivePace.blocksOn ? "Choose writing time under Rhythm; long breaks are added." : "Fit everything, breaks included, into the time chosen under Rhythm."}</small></span>
-            </label>
-            <label className="choice" {...lockedWrap(plan, "typingSpeed")}>
-              <input type="radio" name="timing" value="speed" checked={timing === "speed"} onChange={() => { updatePace(effectivePace); rememberRhythm("custom"); setTiming("speed"); }} {...lockedProps(plan, "typingSpeed")} />
-              <span><strong>Typing speed<PlanLock plan={plan} feature="typingSpeed" /></strong><small>Set words per minute; see how long it takes.</small></span>
-            </label>
-            <label className="choice">
-              <input type="radio" name="timing" value="asap" checked={timing === "asap"} onChange={() => setTiming("asap")} />
-              <span><strong>All at once</strong><small>One edit, no pacing.</small></span>
-            </label>
-          </div>
-          <p className="hint">The finish time is a target: Google Docs delays can make it later, and TypeWit never rushes to catch up.</p>
-
-          <h3 className="review-sub">Pace &amp; corrections{!isPro && <PlanLock plan={plan} feature="customPace" />}</h3>
-          {timing === "asap"
-            ? <p className="hint">Not used for All at once.</p>
-            : isPro
-            ? (
-              <>
-                <PacePresets timing={timing === "speed" ? "speed" : "duration"} minutes={minutes} pace={effectivePace} onApply={applyPreset} />
-                <PaceControls timing={timing} pace={effectivePace} onChange={customize} collapsed={isMobile} />
-              </>
-            )
-            : (
-              <p className="hint">
-                Natural and Steady set the pace for you. Custom speed, pauses, breaks, corrected mistakes and saved presets come with Pro.{" "}
-                <button type="button" className="link-btn" data-locked="customPace">See what Pro adds</button>
-              </p>
-            )}
-
+          <legend className="sr-only">Breaks and writing hours</legend>
+          {timing !== "asap" && <WritingBlockControls value={blocksFromPace(effectivePace)} plan={plan} expiresAt={dashboard.profile.day_pass_expires_at} onChange={value => updatePace(blockPace(value))} />}
           <WorkWindowControls value={workWindow} onChange={setWorkWindow} enabled={canUse(plan, "writingHours")} plan={plan} />
-
-          <div className="field" style={{ marginTop: "1.25rem" }}>
-            <label className="check" htmlFor="start-later" {...lockedWrap(plan, "startLater")}>
-              <input id="start-later" type="checkbox" checked={startLater} onChange={(e) => setStartLater(e.target.checked)} {...lockedProps(plan, "startLater")} />
-              <span>Start later instead of now<PlanLock plan={plan} feature="startLater" /></span>
-            </label>
-            {startLater && (
-              <div className="field" style={{ maxWidth: 280, marginBottom: 0 }}>
-                <label className="label" htmlFor="start-at">Start at (your time)</label>
-                <input id="start-at" type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)}
-                  min={localInputValue(new Date())} max={localInputValue(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))}
-                  aria-describedby="start-at-hint" />
-                <span id="start-at-hint" className="hint">
-                  Your time zone: {Intl.DateTimeFormat().resolvedOptions().timeZone}. Up to 7 days ahead. The schedule counts from this time.
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="field" style={{ marginTop: "1rem" }}>
-            <label className="check" htmlFor="revision-sweep" {...lockedWrap(plan, "revisionPass")}>
-              <input id="revision-sweep" type="checkbox" checked={revisionSweep} disabled={timing === "asap"} onChange={e => setRevisionSweep(e.target.checked)} {...lockedProps(plan, "revisionPass")} />
-              <span>Final revision pass<PlanLock plan={plan} feature="revisionPass" /></span>
-            </label>
-            <span className="hint">After entry, briefly revisits up to three ending words, then restores your exact approved text. Keep the session running until it finishes.</span>
-          </div>
         </fieldset>
+        <p className="advanced-intro">
+          <button type="button" className="link-btn" onClick={saveAsDefaults}>Save these settings as my defaults</button>
+        </p>
         </details>
 
         <div className="form-section upgrade-section" data-step-section="1">
@@ -1050,14 +980,13 @@ export default function NewSessionPage() {
             <ReviewRow label="Document" value={docLabel} onEdit={() => edit(target === "new" ? "title" : "doc", "destination")} />
             {place === "heading" && <ReviewRow label="Insertion location" value={placeLabel} onEdit={() => edit("heading", "more")} />}
             {effectivePace.blocksOn && <ReviewRow label="Writing blocks" value={`About ${span(effectivePace.blockMinutes * 60000)} writing, then ${span(effectivePace.blockBreakMinutes * 60000)} rest. Automatic continuation.`} onEdit={() => edit("rhythm-title")} />}
-            <ReviewRow label="Text per step" value={entryLabel} onEdit={() => edit(unit === "word" && timing !== "asap" ? "rhythm-title" : "entry-settings", unit === "word" && timing !== "asap" ? undefined : "more")} />
-            <ReviewRow label="Rhythm" value={rhythmLabel} onEdit={() => edit("rhythm-title")} />
-            <ReviewRow label="Timing" value={timingLabel} onEdit={() => edit(timing === "duration" ? "duration" : "timing-settings", timing === "duration" ? undefined : "more")} />
+            <ReviewRow label="Adds text by" value={entryLabel} onEdit={() => edit("entry-settings", "more")} />
+            <ReviewRow label="Style" value={rhythmLabel} onEdit={() => edit("rhythm-title")} />
+            <ReviewRow label="Timing" value={timingLabel} onEdit={() => edit("duration")} />
             {format !== "plain" && <ReviewRow label="Formatting" value="Headings, emphasis, lists, alignment and highlights kept" />}
-            {startLater && <ReviewRow label="Starts" value={when(new Date(startAt).getTime())} onEdit={() => edit("start-at", "more")} />}
+            {startLater && <ReviewRow label="Starts" value={when(new Date(startAt).getTime())} onEdit={() => edit("start-at")} />}
             {workWindow && <ReviewRow label="Writing hours" value={`${workWindow.start}–${workWindow.end} · ${workWindow.time_zone}. Waiting may move the finish later.`} onEdit={() => edit("timing-settings", "more")} />}
-            {revisionSweep && <ReviewRow label="Final revision pass" value="A small temporary edit at the end, then your exact approved text is restored." onEdit={() => edit("revision-sweep", "more")} />}
-            {simulatedDrafting && <ReviewRow label="Simulated edits" value={`Neighbor-key typos ${effectivePace.typoRate}%, false starts ${effectivePace.falseStartRate}% per eligible English word; temporary text is deleted and corrected.`} />}
+            {simulatedDrafting && <ReviewRow label="Mistakes" value={`About ${effectivePace.typoRate}% of English words get a typo and ${effectivePace.falseStartRate}% a false start; each is deleted and corrected, and a final check leaves your exact text.`} onEdit={() => edit("rhythm-title")} />}
             <ReviewRow label="Text length" value={`${words.toLocaleString()} words, ${plainText.length.toLocaleString()} characters`} />
             <ReviewRow label="Planned duration" value={plannedDuration} />
           </dl>

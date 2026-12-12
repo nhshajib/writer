@@ -45,6 +45,26 @@ Deno.test("real plan route retains single-word requests through parsing and reje
         assert(plan.problems.some((p: { code: string }) => p.code === "invalid_settings"));
       }
     }
+    // New sessions only take sentences, words or paragraphs, planned for a finish time.
+    const refused = async (body: Record<string, unknown>) =>
+      await handler(
+        new Request("http://local.invalid/drips/plan", {
+          method: "POST",
+          headers: { authorization: "Bearer fixture", "content-type": "application/json" },
+          body: JSON.stringify({ text: "One approved sentence.", rhythm: "natural", ...body }),
+        }),
+      );
+    for (const unit of ["character", "chunk"]) {
+      const response = await refused({ insertion_unit: unit, pacing: standardPacing(600) });
+      assertEquals(response.status, 400);
+      assertEquals((await response.json()).error, "Choose sentences, words or paragraphs.");
+    }
+    const speed = await refused({
+      insertion_unit: "sentence",
+      pacing: { ...standardPacing(600), timing: "speed", duration_seconds: undefined, wpm: 40 },
+    });
+    assertEquals(speed.status, 400);
+    assert(String((await speed.json()).error).includes("Typing speed"));
   } finally {
     globalThis.fetch = fetch;
     Object.defineProperty(Deno, "serve", { value: serve, configurable: true, writable: true });

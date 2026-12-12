@@ -12,7 +12,8 @@ for(const rhythm of ['natural','steady','drafting'] as const) {
     await page.goto('/app/new/');
     await page.getByRole('button',{name:new RegExp('^'+rhythm,'i')}).click();
     await expect(page.locator('.word-grouping')).toHaveCount(0);
-    await expect(page.locator('.sentence-step-hint')).toContainText('over 20 words');
+    await page.locator('.session-advanced').evaluate((el:HTMLDetailsElement)=>{el.open=true;});
+    await expect(page.locator('#unit-hint')).toContainText('long sentences are split in two');
     const response=page.waitForResponse(r=>r.url().endsWith('/drips/plan')&&r.request().postDataJSON()?.text===text&&r.request().postDataJSON()?.rhythm===rhythm);
     await page.getByLabel('Text to enter',{exact:true}).fill(text);
     const {plan}=await(await response).json();
@@ -31,14 +32,14 @@ for(const rhythm of ['natural','steady','drafting'] as const) {
 test('Settings recommends sentences while an explicitly saved Word preference remains usable',async({page,request})=>{
   await page.goto('/app/settings/#defaults');
   const form=page.getByRole('form',{name:'Session defaults',exact:true});
-  await expect(form.getByLabel('Steps',{exact:true})).toHaveValue('sentence');
+  await expect(form.getByLabel('Adds text by',{exact:true})).toHaveValue('sentence');
   await expect(form.getByRole('group',{name:'How words arrive',exact:true})).toHaveCount(0);
-  await form.getByLabel('Steps',{exact:true}).selectOption('word');
+  await form.getByLabel('Adds text by',{exact:true}).selectOption('word');
   await form.getByRole('radio',{name:'One word at a time',exact:true}).check();
   await form.getByRole('button',{name:'Save defaults',exact:true}).click();
   await expect(page.locator('.toast')).toContainText('New sessions start from these settings');
   await page.goto('/app/new/');
-  await expect(page.getByRole('radio',{name:/^One word at a time/})).toBeChecked();
   await page.locator('.session-advanced').evaluate((el:HTMLDetailsElement)=>{el.open=true;});
-  await expect(page.getByRole('radio',{name:/^Word groups/})).toBeChecked();
+  await expect(page.getByRole('radio',{name:/^One word at a time/})).toBeChecked();
+  await expect(page.getByRole('radio',{name:'Words',exact:true})).toBeChecked();
 });

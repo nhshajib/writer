@@ -219,9 +219,9 @@ test("session defaults saved in Settings are where New session starts, and every
   }
   await page.getByRole("link", { name: "Session defaults", exact: true }).click();
   const form = page.getByRole("form", { name: "Session defaults" });
-  await form.getByLabel("Rhythm").selectOption("steady");
+  await form.getByLabel("Style").selectOption("steady");
   await form.getByLabel("Finish within").selectOption("120");
-  await form.getByLabel("Steps").selectOption("sentence");
+  await form.getByLabel("Adds text by").selectOption("sentence");
   await form.getByRole("button", { name: "Save defaults" }).click();
   await expect(page.locator(".toast")).toHaveText(/New sessions start from these settings/);
   await expectNoAxeViolations(page);
@@ -234,8 +234,8 @@ test("session defaults saved in Settings are where New session starts, and every
 
   // Changing a session and saving it as the defaults updates Settings too.
   await page.getByRole("button", { name: /^Natural/ }).click();
-  await page.getByRole("button", { name: /Save rhythm, finish time and steps as my defaults/ }).click();
+  await page.getByRole("button", { name: /Save these settings as my defaults/ }).click();
   await expect(page.locator(".toast")).toHaveText(/Saved as your defaults/);
   await page.goto("/app/settings/#defaults");
-  await expect(page.getByRole("form", { name: "Session defaults" }).getByLabel("Rhythm")).toHaveValue("natural");
+  await expect(page.getByRole("form", { name: "Session defaults" }).getByLabel("Style")).toHaveValue("natural");
 });

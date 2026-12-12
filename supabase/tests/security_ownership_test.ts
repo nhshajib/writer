@@ -74,7 +74,7 @@ Deno.test("security: another user's session cannot be read, paused or controlled
     assertEquals((await request("/pause", "POST")).status, 404);
     assertEquals(unauthorizedWrites, 0);
     const rich = JSON.stringify({
-      plain: "x".repeat(1000),
+      plain: "x ".repeat(500),
       paragraphs: [{ start: 0, end: 1000, kind: "normal" }],
       spans: Array.from({ length: 1000 }, () => ({ start: 0, end: 1000, bold: true })),
     });
@@ -85,7 +85,7 @@ Deno.test("security: another user's session cannot be read, paused or controlled
         body: JSON.stringify({
           text: rich,
           text_format: "rich",
-          insertion_unit: "character",
+          insertion_unit: "word",
           duration_minutes: 100,
         }),
       }),

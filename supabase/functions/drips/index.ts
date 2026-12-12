@@ -268,7 +268,10 @@ function readPacing(raw: unknown): PacingSettings {
   };
 }
 
-function readPlanInput(body: PlanBody) {
+/** Steps a new session can use. Older sessions with other steps keep running and can still be edited. */
+const NEW_SESSION_UNITS: readonly InsertionUnit[] = ["sentence", "word", "paragraph"];
+
+function readPlanInput(body: PlanBody, { newSession = false } = {}) {
   if (body.revision_sweep !== undefined && typeof body.revision_sweep !== "boolean") {
     throw new HttpError(400, "Final revision pass must be on or off.");
   }
@@ -289,10 +292,16 @@ function readPlanInput(body: PlanBody) {
   if (!INSERTION_UNITS.includes(unit)) {
     throw new HttpError(400, "insertion_unit must be sentence, paragraph, word, character or chunk.");
   }
+  if (newSession && !NEW_SESSION_UNITS.includes(unit)) {
+    throw new HttpError(400, "Choose sentences, words or paragraphs.");
+  }
   if (mode !== "scheduled" && mode !== "as_soon_as_possible") {
     throw new HttpError(400, "mode must be scheduled or as_soon_as_possible.");
   }
   const pacing = body.pacing !== undefined ? readPacing(body.pacing) : undefined;
+  if (newSession && pacing?.timing === "speed") {
+    throw new HttpError(400, "Typing speed is no longer offered. Choose how long the session should take.");
+  }
   if (mode === "scheduled" && !pacing && (!Number.isFinite(durationMinutes) || durationMinutes < 1)) {
     throw new HttpError(400, "duration_minutes must be a number of at least 1.");
   }
@@ -383,14 +392,14 @@ function checkedPlan(input: Parameters<typeof planSession>[0]): SessionPlan {
 }
 
 async function previewPlan(userId: string, req: Request): Promise<Response> {
-  const input = readPlanInput(await readJson<PlanBody>(req));
+  const input = readPlanInput(await readJson<PlanBody>(req), { newSession: true });
   const { plan, expiresAt, wordsUsedToday } = await userPlan(userId);
   return json({ plan: planResponse(checkedPlan({ ...input, plan, accessExpiresAt: expiresAt, wordsUsedToday })) });
 }
 
 async function createDrip(userId: string, req: Request): Promise<Response> {
   const body = await readJson<CreateDripBody>(req);
-  const input = readPlanInput(body);
+  const input = readPlanInput(body, { newSession: true });
   const { text } = input;
 
   if (!body.connection_id || !UUID_RE.test(body.connection_id)) {

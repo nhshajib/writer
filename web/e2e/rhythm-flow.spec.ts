@@ -18,7 +18,7 @@ for (const width of [390, 1280]) {
     await page.goto("/app/new/");
     await page.getByLabel("Text to enter").fill(text);
     await toStep(page, 3);
-    await page.getByRole("radio", { name: /^Word groups/ }).check();
+    await page.getByRole("radio", { name: "Words", exact: true }).check();
     const response = page.waitForResponse(r => r.url().endsWith("/drips/plan") && r.request().postDataJSON()?.pacing?.word_grouping === "single");
     await page.getByRole("radio", { name: /^One word at a time/ }).check();
     const { plan } = await (await response).json();
@@ -44,19 +44,14 @@ for (const width of [390, 1280]) {
     expect(created.body.text).toBe(text);
   });
 }
-test("recommended Pro settings preserve word grouping and require correction approval", async ({ page, request }) => {
+test("Drafting keeps the word grouping and requires correction approval", async ({ page, request }) => {
   await page.goto("/app/new/");
   await page.getByLabel("Text to enter").fill(text);
   await toStep(page, 3);
-  await page.getByRole("radio", { name: /^Word groups/ }).check();
+  await page.getByRole("radio", { name: "Words", exact: true }).check();
   await page.getByRole("radio", { name: /^One word at a time/ }).check();
-  await toStep(page, 4);
-  await page.getByRole("spinbutton", { name: "Neighbor-key typos", exact: true }).fill("12");
-  await page.getByRole("button", { name: "Use recommended settings", exact: true }).click();
-  await expect(page.getByRole("spinbutton", { name: "Neighbor-key typos", exact: true })).toHaveValue("1");
-  await expect(page.getByRole("spinbutton", { name: "False starts", exact: true })).toHaveValue("1");
+  await page.getByRole("button", { name: /^Drafting/ }).click();
   await expect(page.getByRole("radio", { name: /^One word at a time/ })).toBeChecked();
-  await page.getByLabel("Final revision pass").check();
   await toStep(page, 5);
   await expect(page.getByText(/I also approve the enabled simulated mistakes/)).toBeVisible();
   await page.getByLabel(/I've read this exact text/).check();

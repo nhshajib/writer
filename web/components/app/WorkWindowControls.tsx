@@ -9,7 +9,7 @@ import { PlanLock } from "./PlanLock";
 export function WorkWindowControls({ value, onChange, enabled, plan }: { value: WorkWindow | null; onChange: (value: WorkWindow | null) => void; enabled: boolean; plan?: PlanTier }) {
   const id = useId();
   const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  return <fieldset className="field" style={{ marginTop: "1rem" }}>
+  return <fieldset className="field work-window-controls" style={{ marginTop: "1rem" }}>
     <legend className="label">Writing hours{plan && <PlanLock plan={plan} feature="writingHours" />}</legend>
     <label className="check" {...(plan && !enabled ? { "data-locked": "writingHours" } : {})}><input type="checkbox" checked={Boolean(value)} {...(plan && !enabled ? { "aria-disabled": true } : { disabled: !enabled })} onChange={e => onChange(e.target.checked ? { start: "09:00", end: "17:00", time_zone: zone() } : null)} />Write only during chosen hours</label>
     <p className="hint">{enabled ? "Optional. Try 9 AM–5 PM in your time zone. Outside these hours the session waits automatically, then continues. Overnight windows work too. This can move the finish time later." : plan ? "Outside the hours you choose, the session waits, then continues." : <>Included with <Link href="/app/billing/">Day Pass and Pro</Link>. Free sessions can still run in the background.</>}</p>

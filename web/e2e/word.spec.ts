@@ -84,7 +84,7 @@ test("the Word add-in enters the approved text into the open document, operated 
   const text = "Flood day.\nThe river rose overnight, émojis 👨‍👩‍👧 stay whole.\n\nThe end.";
   await tabTo(page, page.getByLabel("Text to enter"));
   await page.keyboard.insertText(text);
-  await page.getByRole("radio", { name: "All at once" }).check();
+  await page.getByLabel("Finish within", { exact: true }).selectOption("asap");
   await expect(page.getByText(/planned 1 second/)).toBeVisible();
 
   // Test connection checks the document without changing it.
@@ -216,14 +216,14 @@ test("Free Word offers the same Natural and Steady rhythms", async ({ page, requ
   await request.post("/__test/profile", { data: { plan: "free" } });
   await useFakeWord(page, { host: "Word", url: DOC_URL });
   await page.goto("/word/");
-  await expect(page.getByLabel("Writing rhythm")).toHaveValue("natural");
+  await expect(page.getByLabel("Style", { exact: true })).toHaveValue("natural");
   const response = page.waitForResponse((r) => r.url().endsWith("/drips/plan") && r.request().method() === "POST");
   await page.getByLabel("Text to enter").fill("One sentence for this document. Another sentence follows.");
   const natural = await (await response).json();
   expect(natural.plan.ok).toBe(true);
   expect(natural.plan.pacing.drafting.sentence_pause_seconds).toBe(2);
   const steadyResponse = page.waitForResponse((r) => r.url().endsWith("/drips/plan") && r.request().method() === "POST");
-  await page.getByLabel("Writing rhythm").selectOption("steady");
+  await page.getByLabel("Style", { exact: true }).selectOption("steady");
   const steady = await (await steadyResponse).json();
   expect(steady.plan.ok).toBe(true);
   expect(steady.plan.pacing.drafting.sentence_pause_seconds).toBe(0);
@@ -241,7 +241,7 @@ test("Word detects a concurrent edit after its write and recovers without a dupl
   await page.route("https://appsforoffice.microsoft.com/**", route => route.fulfill({ contentType: "text/javascript", body }));
   await page.goto("/word/");
   await page.getByLabel("Text to enter").fill("Approved testing text.");
-  await page.getByRole("radio", { name: "All at once" }).check();
+  await page.getByLabel("Finish within", { exact: true }).selectOption("asap");
   await expect(page.getByText(/planned 1 second/)).toBeVisible();
   await page.getByLabel(/I've read this exact text/).check();
   await page.getByRole("button", { name: "Start session" }).click();
@@ -255,7 +255,8 @@ test("Free Word offers strict single-word entry without premium pacing controls"
   await request.post("/__test/profile", { data: { plan: "free" } });
   await useFakeWord(page, { host: "Word", url: DOC_URL });
   await page.goto("/word/");
-  await page.getByLabel("Insert one", { exact: true }).selectOption("word");
+  await openFineTune(page);
+  await page.getByRole("radio", { name: "Words", exact: true }).check();
   await page.getByLabel("Text to enter").fill("One approved sentence. Another follows.");
   const response = page.waitForResponse(r => r.url().endsWith("/drips/plan") && r.request().postDataJSON()?.pacing?.word_grouping === "single");
   await page.getByRole("radio", { name: /^One word at a time/ }).check();
@@ -272,6 +273,7 @@ test("Day Pass Word plans customizable block rests", async ({page,request})=>{
   await useFakeWord(page,{host:"Word",url:DOC_URL});
   await page.goto("/word/");
   await page.getByLabel("Text to enter",{exact:true}).fill("An approved sentence. ".repeat(30));
+  await openFineTune(page);
   await page.getByLabel("Take a long break between writing blocks",{exact:true}).check();
   await page.getByLabel("Writing time",{exact:true}).selectOption("120");
   const response=page.waitForResponse(r=>r.url().endsWith("/drips/plan")&&r.request().postDataJSON()?.pacing?.writing_blocks?.break_seconds===28800);
@@ -286,6 +288,7 @@ test("Word restores paid writing-block defaults and shows pass expiry", async ({
   await request.post("/__test/profile",{data:{plan:"free",day_pass_expires_at:new Date(Date.now()+86400000).toISOString(),session_defaults:{minutes:120,writing_blocks:{block_seconds:7200,break_seconds:28800}}}});
   await useFakeWord(page,{host:"Word",url:DOC_URL});
   await page.goto("/word/");
+  await openFineTune(page);
   await expect(page.getByLabel("Take a long break between writing blocks",{exact:true})).toBeChecked();
   await expect(page.getByLabel("Write for about",{exact:true})).toHaveValue("120");
   await expect(page.getByLabel("Break between blocks",{exact:true})).toHaveValue("480");
@@ -296,8 +299,9 @@ for(const rhythm of ['natural','steady','drafting'] as const) {
   test(`Word ${rhythm} defaults to sentences and splits long sentences without changing text`,async({page})=>{
     await useFakeWord(page,{host:'Word',url:DOC_URL});
     await page.goto('/word/');
-    await expect(page.getByLabel('Insert one',{exact:true})).toHaveValue('sentence');
-    await page.getByLabel('Writing rhythm',{exact:true}).selectOption(rhythm);
+    await openFineTune(page);
+    await expect(page.getByRole('radio',{name:'Sentences',exact:true})).toBeChecked();
+    await page.getByLabel('Style',{exact:true}).selectOption(rhythm);
     const text=Array.from({length:31},()=> 'approved').join(' ')+'.';
     const response=page.waitForResponse(r=>r.url().endsWith('/drips/plan')&&r.request().postDataJSON()?.text===text&&r.request().postDataJSON()?.rhythm===rhythm);
     await page.getByLabel('Text to enter',{exact:true}).fill(text);
@@ -306,4 +310,8 @@ for(const rhythm of ['natural','steady','drafting'] as const) {
     expect(plan.source_unit_lengths.reduce((a:number,b:number)=>a+b,0)).toBe(text.length);
     await expect(page.locator('.sentence-step-hint')).toContainText('over 20 words');
   });
+}
+
+async function openFineTune(page: import("@playwright/test").Page) {
+  await page.locator(".pane-fine-tune").evaluate((el: HTMLDetailsElement) => { el.open = true; });
 }

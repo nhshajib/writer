@@ -3792,3 +3792,33 @@ h3:not(.app *) { letter-spacing: -0.01em; }
    so a slide that pokes past the edge makes the whole page shrink and snap back. */
 html, body { overflow-x: clip; }
 .app-main { overflow-x: clip; }
+
+/* New session: one-line choices (segmented), the When row and the Drafting mistake level */
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); max-width: 100%; }
+.segmented label { position: relative; display: inline-flex; }
+.segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.segmented label > span { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0 0.9rem; border-radius: 9px; font-size: 0.9375rem; font-weight: 550; color: var(--text-2); transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.segmented input:checked + span { background: var(--raised); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
+.segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.segmented input:disabled + span, .segmented [aria-disabled="true"] + span { opacity: 0.6; }
+.quick-session .duration-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin-top: 0.75rem; }
+.quick-session .duration-row .field { margin-bottom: 0; flex: 0 1 320px; min-width: 0; }
+.quick-session .duration-row .duration-custom { flex: 0 1 140px; }
+.quick-session #duration-hint { margin-top: 0.5rem; }
+.quick-session .start-later { margin-top: 1rem; margin-bottom: 0; }
+.mistake-level { border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
+.mistake-level .segmented { margin-top: 0.35rem; }
+.session-advanced .review-sub:first-of-type { margin-top: 0; }
+.session-advanced .segmented + .hint { margin-top: 0.5rem; }
+@media (max-width: 767px) {
+  .segmented { display: flex; width: 100%; }
+  .segmented label { flex: 1 1 0; }
+  .segmented label > span { flex: 1; justify-content: center; text-align: center; min-height: 44px; padding: 0 0.5rem; }
+  .quick-session .duration-row .field { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .segmented label > span { transition: none; } }
+.session-advanced .writing-block-controls,
+.session-advanced .work-window-controls { border: 0; border-radius: 0; padding: 0; margin: 1.5rem 0 0; min-width: 0; }
+.session-advanced .writing-block-controls > legend,
+.session-advanced .work-window-controls > legend { padding: 0; margin-bottom: 0.5rem; font-size: 1rem; font-weight: 650; color: var(--text); }
+.session-advanced #timing-settings { padding-top: 0; }
