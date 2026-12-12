@@ -18,6 +18,7 @@ import { clearDeletedAccountBrowserData } from "@/lib/deletedAccountStorage";
 import { useTheme, type Theme } from "@/lib/theme";
 import { setShortcutsOn, shortcutsOn, useDisplayPrefs, type DisplayPrefs } from "@/lib/display";
 import { readQuickStart, writeQuickStart } from "@/lib/quickStart";
+import { type PushState, pushState, sendTestPush, turnPushOff, turnPushOn } from "@/lib/push";
 
 const SECTIONS = [
   ["profile", "Profile", Icon.user],
@@ -367,6 +368,7 @@ export default function SettingsPage() {
         <section className="setting" id="notifications" hidden={activeSection !== "notifications"} aria-labelledby="notify-title">
           <div><h2 id="notify-title">Notifications</h2><p>Updates always appear under the bell at the top of every page.</p></div>
           <div className="stack" style={{ gap: 0 }}>
+            <BrowserNotifications onSaved={saved} onError={setError} />
             <label className="check" htmlFor="email-completed">
               <input id="email-completed" type="checkbox" role="switch" checked={emailOn.completed} disabled={Boolean(busy?.startsWith("email-"))}
                 onChange={(e) => toggleEmail("completed", e.target.checked)} />
@@ -621,5 +623,58 @@ function Choice({ label, hint, name, value, options, onChange }: {
       </div>
       {hint && <p className="hint">{hint}</p>}
     </fieldset>
+  );
+}
+
+const PUSH_NOTE: Record<PushState, string> = {
+  unavailable: "",
+  unsupported: "This browser can't show notifications. Emails below still work.",
+  install: "On iPhone and iPad, first add TypeWit to your Home Screen: tap Share, then Add to Home Screen. Open it from there and turn this on.",
+  blocked: "Notifications are blocked for TypeWit in this browser. Allow them in the browser's site settings, then come back.",
+  off: "A notice on this device when a session finishes or needs you, even when TypeWit isn't open.",
+  on: "On for this device. Turn it on separately on each phone or computer you use.",
+};
+
+/** The browser-notification switch for this device. Hidden until the server is set up for it. */
+function BrowserNotifications({ onSaved, onError }: { onSaved: (message?: string) => void; onError: (message: string | null) => void }) {
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { pushState().then(setState).catch(() => setState("unavailable")); }, []);
+  if (state === null || state === "unavailable") return null;
+  const canToggle = state === "on" || state === "off";
+  async function toggle(on: boolean) {
+    setBusy(true);
+    onError(null);
+    try {
+      const next = on ? await turnPushOn() : await turnPushOff();
+      setState(next);
+      if (next === "on") onSaved("Browser notifications are on for this device.");
+      else if (!on) onSaved("Browser notifications are off for this device.");
+    } catch {
+      onError("Couldn't change browser notifications. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function test() {
+    setBusy(true);
+    try {
+      const sent = await sendTestPush();
+      onSaved(sent ? "Test sent. It should appear in a few seconds." : "Couldn't reach this device. Turn notifications off and on again.");
+    } catch {
+      onError("Couldn't send a test notification.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="browser-notifications">
+      <label className="check setting-switch" htmlFor="push-device">
+        <input id="push-device" type="checkbox" role="switch" checked={state === "on"} disabled={busy || !canToggle}
+          aria-describedby="push-note" onChange={(e) => toggle(e.target.checked)} />
+        <span><strong>Browser notifications on this device</strong><span id="push-note">{PUSH_NOTE[state]}</span></span>
+      </label>
+      {state === "on" && <button type="button" className="btn btn-ghost btn-sm" onClick={test} disabled={busy}>Send a test</button>}
+    </div>
   );
 }

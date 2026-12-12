@@ -1,4 +1,5 @@
 import { adminClient } from "./env.ts";
+import { sendPush } from "./push.ts";
 import { buildEmail, buildNotification, emailConfigFromEnv, type NotificationKind, sendEmail } from "./notify.ts";
 
 export interface NotifiableDrip {
@@ -39,6 +40,14 @@ export async function notifyUser(drip: NotifiableDrip, kind: NotificationKind): 
       .select("id");
     if (error) throw new Error(error.message);
     if (!inserted?.length) return; // already notified
+
+    // Browser notifications go to every device the user allowed; they have their own switch on each device.
+    await sendPush(drip.user_id, {
+      title: content.title,
+      body: content.body,
+      url: `/app/session/?id=${drip.id}`,
+      tag: `${drip.id}:${kind}`,
+    });
 
     const { data: profile } = await db.from("profiles")
       .select("email_notifications, email_on_completed, email_on_attention")

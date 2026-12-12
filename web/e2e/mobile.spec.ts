@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { fillNewSession } from "./helpers";
+import { fillNewSession, toStep } from "./helpers";
 
 /* The phone layout (390×844, touch), against the mock API. Desktop Chromium emulation, not a real iPhone. */
 
@@ -106,19 +106,23 @@ test("the sessions list keeps its filter after Back, and sorting is in a sheet",
 
 test("a new session is two stages on mobile and editing clears approval", async ({ page, request }) => {
   await page.goto("/app/new/");
-  await expect(page.getByText("Step 1 of 2 · Set up")).toBeVisible();
-  await page.getByRole("button", { name: "Review session", exact: true }).click();
+  await expect(page.getByText("Step 1 of 3 · Your text")).toBeVisible();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.locator(".step-bar .alert-error")).toHaveText("Add the text you want entered.");
   await page.getByLabel("Text to enter").fill(TEXT);
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByText("Step 2 of 3 · Where and when")).toBeVisible();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByText("Step 3 of 3 · Style")).toBeVisible();
   await page.getByRole("button", { name: "Review session", exact: true }).click();
-  await expect(page.getByText("Step 2 of 2 · Review & start")).toBeVisible();
+  await expect(page.getByText("Last step · Review and start")).toBeVisible();
   const approve = page.getByLabel(/I've read this exact text/);
   await approve.check();
   await expectNoAxeViolations(page);
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await toStep(page, 2);
   await expect(page.getByLabel("Text to enter")).toHaveText(TEXT);
   await page.getByLabel("Text to enter").fill(TEXT + " One more.");
-  await page.getByRole("button", { name: "Review session", exact: true }).click();
+  await toStep(page, 5);
   await expect(approve).not.toBeChecked();
   await approve.check();
   await page.getByRole("button", { name: "Start session" }).click();
@@ -208,6 +212,8 @@ test("Home on a phone leads with the session and a full-width control on the ses
 test("tapping a Pro feature on Free opens a simple upgrade sheet that closes with its X", async ({ page, request }) => {
   await request.post("/__test/profile", { data: { plan: "free" } });
   await page.goto("/app/new/");
+  await page.getByLabel("Text to enter").fill(TEXT);
+  await toStep(page, 3);
   const drafting = page.getByRole("button", { name: /^Drafting/ });
   await expect(drafting).toBeDisabled();
   await drafting.click({ force: true });

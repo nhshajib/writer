@@ -253,6 +253,8 @@ Edge Function secrets (Dashboard → Edge Functions → Secrets):
 | `ENABLE_TEST_PROVIDER` | optional | set to `false` in production to disable the `test` provider |
 | `RESEND_API_KEY` | for email | from [resend.com](https://resend.com); without it, notifications are in-app only |
 | `EMAIL_FROM` | for email | sender, e.g. `TypeWit <noreply@typewit.com>` (needs a verified domain in Resend). Defaults to Resend's test sender, which only delivers to your own Resend account email. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | for browser notifications | a key pair from `npx web-push generate-vapid-keys`. Without them the Settings switch stays hidden. Never change the pair once people have subscribed, or their devices stop receiving. |
+| `VAPID_SUBJECT` | optional | contact for push services; defaults to `mailto:support@typewit.com` |
 
 ## Connecting Google (to do)
 

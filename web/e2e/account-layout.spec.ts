@@ -13,7 +13,7 @@ test('settings show one section, retain drafts, and support deep links and brows
   await expect(page.locator('#profile')).toBeVisible();
   await page.getByLabel('Name',{exact:true}).fill('Unsaved name');
   const nav = page.getByRole('navigation',{name:'Settings sections'});
-  for (const [id,label] of [['defaults','Session defaults'],['notifications','Notifications'],['accessibility','Accessibility'],['security','Security'],['data','Data & privacy'],['danger','Delete account']]) {
+  for (const [id,label] of [['defaults','Session defaults'],['notifications','Notifications'],['appearance','Appearance & accessibility'],['shortcuts','Keyboard shortcuts'],['accounts','Connected accounts'],['security','Security'],['data','Data & privacy'],['danger','Delete account']]) {
     await nav.getByRole('link',{name:label,exact:true}).click();
     await expect(page.locator('.setting:visible')).toHaveCount(1);
     await expect(page.locator(`#${id}`)).toBeVisible();

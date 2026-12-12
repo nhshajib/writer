@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { toStep } from './helpers';
 const session = { access_token: 'e2e-token', refresh_token: 'e2e-refresh', token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now()/1000)+86400, user: { id:'u1', aud:'authenticated', role:'authenticated', email:'me@gmail.com', user_metadata:{}, app_metadata:{} } };
 test.beforeEach(async ({page,request}) => {
   await request.post('/__test/reset');
@@ -89,7 +90,7 @@ test('formatting toolbar saves underline, strike, alignment and numbered lists o
   await expect(editor.locator('ol')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.screenshot({path:'test-results/editor-mobile.png',fullPage:true});
-  await page.getByRole('button',{name:'Review session',exact:true}).click();
+  await toStep(page,5);
   await page.getByLabel(/I've read this exact text/).check();
   await page.getByRole('button',{name:'Start session',exact:true}).click();
   await expect(page).toHaveURL(/\/app\/session/);

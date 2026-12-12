@@ -10,10 +10,13 @@ test.beforeEach(async ({page,request}) => {
 async function setup(page: Page) {
   await page.goto("/app/new/");
   await page.getByLabel("Text to enter",{exact:true}).fill(SOURCE);
-  await page.locator(".session-advanced").evaluate((el: HTMLDetailsElement) => { el.open = true; });
+  await toStep(page, 3);
   await page.getByLabel("Take a long break between writing blocks",{exact:true}).check();
-  await page.getByLabel("Writing time",{exact:true}).selectOption("120");
   await page.getByLabel("Break between blocks",{exact:true}).selectOption("360");
+  // On phones the writing time sits with "when", one step earlier.
+  await toStep(page, 1);
+  await page.getByLabel("Writing time",{exact:true}).selectOption("120");
+  await toStep(page, 3);
   await expect(page.locator(".block-summary")).toContainText("8 hours total");
 }
 test("Day Pass chooses block/rest times, previews total time and starts that exact schedule",async({page,request})=>{
@@ -33,7 +36,7 @@ test("Day Pass explains a restart past expiry and keeps text while the user shor
   await request.post("/__test/profile",{data:{plan:"free",day_pass_expires_at:new Date(Date.now()+10800000).toISOString()}});
   await page.goto("/app/new/");
   await page.getByLabel("Text to enter",{exact:true}).fill(SOURCE);
-  await page.locator(".session-advanced").evaluate((el: HTMLDetailsElement) => { el.open = true; });
+  await toStep(page, 3);
   await page.getByLabel("Take a long break between writing blocks",{exact:true}).check();
   await page.getByLabel("Writing time",{exact:true}).selectOption("120");
   await page.getByLabel("Break between blocks",{exact:true}).selectOption("480");
@@ -51,7 +54,8 @@ test("Free mobile discovers writing blocks without enabling paid settings",async
   await request.post("/__test/profile",{data:{plan:"free",day_pass_expires_at:null}});
   await page.setViewportSize({width:390,height:844});
   await page.goto("/app/new/");
-  await page.locator(".session-advanced").evaluate((el: HTMLDetailsElement) => { el.open = true; });
+  await page.getByLabel("Text to enter",{exact:true}).fill(SOURCE);
+  await toStep(page, 3);
   await page.getByText("Take a long break between writing blocks",{exact:true}).click();
   await expect(page.getByRole("dialog")).toContainText(/writing blocks/i);
   await page.getByRole("button",{name:"Close",exact:true}).click();

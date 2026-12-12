@@ -23,6 +23,7 @@ export const RATE_LIMITS = {
   billingSummary: [120, 60],
   billingReprice: [12, 3600],
   clientError: [30, 60],
+  push: [30, 3600],
 } as const satisfies Record<string, readonly [number, number]>;
 
 /**

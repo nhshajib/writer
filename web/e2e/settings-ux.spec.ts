@@ -67,3 +67,39 @@ test("Session defaults: document, mistakes and writing hours are saved", async (
   await page.getByRole("button", { name: "Save defaults" }).click();
   await expect.poll(() => sent).toMatchObject({ target: "ask", mistakes: "more", work_window: { start: "09:00", end: "17:00" } });
 });
+
+test("Browser notifications: hidden until set up, then this device can subscribe and send a test", async ({ page, context }) => {
+  await page.goto("/app/settings/#notifications");
+  await expect(page.getByRole("switch", { name: /Email me when a session finishes/ })).toBeVisible();
+  await expect(page.getByRole("switch", { name: /Browser notifications/ })).toHaveCount(0);
+
+  const calls: string[] = [];
+  await page.route("**/functions/v1/drips/push**", async (route) => {
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    const path = new URL(route.request().url()).pathname;
+    calls.push(path);
+    const body = path.endsWith("/push") ? { public_key: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM" }
+      : path.endsWith("/test") ? { sent: 1 } : { subscribed: path.endsWith("/subscribe") };
+    await route.fulfill({ json: body, headers: cors });
+  });
+  await context.grantPermissions(["notifications"]);
+  // Headless Chromium has no push service, so stand in for the browser's subscription.
+  await page.addInitScript(() => {
+    let current: unknown = null;
+    const fake = { endpoint: "https://fcm.googleapis.com/fcm/send/e2e", toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/e2e", keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } }), unsubscribe: async () => { current = null; return true; } };
+    PushManager.prototype.subscribe = async function () { current = fake; return fake as unknown as PushSubscription; };
+    PushManager.prototype.getSubscription = async function () { return current as PushSubscription | null; };
+  });
+  await page.reload();
+  const toggle = page.getByRole("switch", { name: /Browser notifications on this device/ });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked({ timeout: 15000 });
+  expect(calls.some((c) => c.endsWith("/push/subscribe"))).toBe(true);
+  await page.getByRole("button", { name: "Send a test" }).click();
+  await expect(page.getByText(/Test sent/)).toBeVisible();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked({ timeout: 15000 });
+  expect(calls.some((c) => c.endsWith("/push/unsubscribe"))).toBe(true);
+});

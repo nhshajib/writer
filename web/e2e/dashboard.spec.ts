@@ -214,7 +214,7 @@ test("editing settings is offered on every plan: Pro pauses to edit, Free sees w
 
 test("session defaults saved in Settings are where New session starts, and every Settings link lands on a section", async ({ page }) => {
   await page.goto("/app/settings/");
-  for (const id of ["profile", "defaults", "notifications", "accessibility", "security", "data", "danger"]) {
+  for (const id of ["profile", "defaults", "notifications", "appearance", "shortcuts", "accounts", "security", "data", "danger"]) {
     await expect(page.locator(`section#${id}`)).toHaveCount(1);
   }
   await page.getByRole("link", { name: "Session defaults", exact: true }).click();

@@ -161,7 +161,18 @@ export function useDashboardLoader() {
         words_used_today: 0, usage_date: "",
       }) as Profile;
       current = { ...current, plan: effectivePlan(current), session_defaults: (defaults as { session_defaults?: SessionDefaults } | null)?.session_defaults ?? {} };
-      if (!prefsError && prefs) current = { ...current, ...(prefs as Partial<Profile>), prefs_ready: true };
+      if (!prefsError && prefs) {
+        const p = prefs as Partial<Profile>;
+        current = {
+          ...current,
+          time_zone: p.time_zone ?? null,
+          keep_finished_days: p.keep_finished_days ?? 15,
+          email_on_started: p.email_on_started ?? false,
+          email_on_expiring: p.email_on_expiring ?? true,
+          email_weekly: p.email_weekly ?? false,
+          prefs_ready: true,
+        };
+      }
       // Someone who ticked the agreement before social sign-in has it recorded now.
       if (current.agreed_terms_version !== CURRENT_TERMS_VERSION) {
         const recorded = await recordPendingAgreement();

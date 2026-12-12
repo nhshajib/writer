@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import {expect,test,type Page} from '@playwright/test';
-import {fillNewSession} from './helpers';
+import {fillNewSession, toStep} from './helpers';
 const session={access_token:'e2e-token',refresh_token:'e2e-refresh',token_type:'bearer',expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,user:{id:'u1',aud:'authenticated',role:'authenticated',email:'mobile@example.test',user_metadata:{},app_metadata:{}}};
 async function checkAccessibility(page:Page) {
   // Match the existing suite: inspect settled colors, not an intermediate theme transition.
@@ -77,7 +77,7 @@ test('phone keyboard clears fixed controls, and reviewing a session keeps plan c
   await expect(page.locator('.step-bar')).toBeHidden();
   await page.evaluate(()=>{(document.activeElement as HTMLElement).blur();Object.defineProperty(window.visualViewport,'height',{value:844,configurable:true});window.visualViewport!.dispatchEvent(new Event('resize'));});
   await expect(page.locator('.step-bar')).toBeVisible();
-  await page.getByRole('button',{name:'Review session',exact:true}).click();
+  await toStep(page,5);
   await page.getByLabel(/I've read this exact text/).check();
   await expect(page.getByRole('button',{name:'Start session',exact:true})).toBeEnabled();
   await checkAccessibility(page);

@@ -3893,3 +3893,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; border: 1p
 .connected-list svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
 .connected-list span { display: grid; font-size: 0.875rem; color: var(--text-2); overflow-wrap: anywhere; }
 .connected-list strong { color: var(--text); }
+
+/* Browser notifications switch in Settings › Notifications */
+.browser-notifications { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.browser-notifications .setting-switch { flex: 1 1 280px; }

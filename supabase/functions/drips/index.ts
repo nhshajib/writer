@@ -33,6 +33,10 @@ import {
 //   POST /drips/documents           create a new document in a connected account
 //   GET  /drips/headings?connection_id=&document_id=  a Google document's headings (Pro: insert under a heading)
 //   POST /drips/account/delete      delete my account and everything TypeWit stores for it
+//   GET  /drips/push                browser notifications: the server key, and whether set up
+//   POST /drips/push/subscribe      save this device's browser subscription
+//   POST /drips/push/unsubscribe    forget this device's browser subscription
+//   POST /drips/push/test           send a test notification to my devices
 
 import { requireUser } from "../_shared/auth.ts";
 import { countWords, DEFAULT_INSERTION_UNIT, INSERTION_UNITS, type InsertionUnit } from "../_shared/chunker.ts";
@@ -58,6 +62,7 @@ import { textRevision } from "../_shared/providers/word.ts";
 import { notifyUser } from "../_shared/notifyUser.ts";
 import { SESSION_RETENTION } from "../_shared/retention.ts";
 import { rateLimit } from "../_shared/rateLimit.ts";
+import { sendPush, validateSubscription, vapidFromEnv } from "../_shared/push.ts";
 import { computeProgress, type ProgressInput } from "../_shared/progress.ts";
 import { type EditableSession, replanPaused } from "../_shared/replan.ts";
 import { randomSeed } from "../_shared/schedule.ts";
@@ -141,6 +146,7 @@ serve(async (req) => {
     return await checkConnection(user.id, req);
   }
   if (parts[0] === "clear" && parts.length === 1 && method === "POST") return await clearFinished(user.id);
+  if (parts[0] === "push") return await pushRoute(user.id, parts[1], method, req);
   if (parts[0] === "connections") {
     if (parts.length === 1 && method === "GET") return await listConnections(user.id);
     if (parts[1] === "test" && method === "POST") return await createTestConnection(user.id, user.email);
@@ -1094,6 +1100,46 @@ async function keepDrip(userId: string, id: string): Promise<Response> {
 }
 
 /** Deletes every finished session of the user. Unfinished sessions are kept. */
+async function pushRoute(userId: string, action: string | undefined, method: string, req: Request): Promise<Response> {
+  const vapid = vapidFromEnv();
+  if (action === undefined && method === "GET") return json({ public_key: vapid?.publicKey ?? null });
+  if (method !== "POST") throw new HttpError(404, "Not found");
+  await rateLimit(userId, "push", { failClosed: true });
+  if (!vapid) throw new HttpError(503, "Browser notifications aren't available yet.");
+  const db = adminClient();
+  if (action === "subscribe") {
+    const body = await readJson<{ endpoint: string; keys: { p256dh: string; auth: string }; device?: unknown }>(req);
+    const problem = validateSubscription(body);
+    if (problem) throw new HttpError(400, problem);
+    const { count } = await db.from("push_subscriptions").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).neq("endpoint", body.endpoint);
+    if ((count ?? 0) >= 10) throw new HttpError(400, "Turn notifications off on a device you no longer use first.");
+    const device = typeof body.device === "string" ? body.device.slice(0, 120) : null;
+    const { error } = await db.from("push_subscriptions").upsert(
+      { user_id: userId, endpoint: body.endpoint, p256dh: body.keys.p256dh, auth: body.keys.auth, device },
+      { onConflict: "endpoint" },
+    );
+    if (error) throw new Error(error.message);
+    return json({ subscribed: true });
+  }
+  if (action === "unsubscribe") {
+    const body = await readJson<{ endpoint?: unknown }>(req);
+    if (typeof body.endpoint !== "string") throw new HttpError(400, "That isn't a browser subscription.");
+    await db.from("push_subscriptions").delete().eq("user_id", userId).eq("endpoint", body.endpoint);
+    return json({ subscribed: false });
+  }
+  if (action === "test") {
+    const sent = await sendPush(userId, {
+      title: "Notifications are on",
+      body: "TypeWit will tell you here when a session finishes or needs you.",
+      url: "/app/",
+      tag: "test",
+    }, { vapid });
+    return json({ sent });
+  }
+  throw new HttpError(404, "Not found");
+}
+
 async function clearFinished(userId: string): Promise<Response> {
   const db = adminClient();
   const { data, error } = await db.from("drips").delete().eq("user_id", userId).in("status", FINISHED_STATUSES)

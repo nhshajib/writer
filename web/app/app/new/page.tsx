@@ -769,10 +769,10 @@ export default function NewSessionPage() {
       </ol>}
       {isMobile && (step === 2 || step === 3) && (
         <nav className="flow-summary" aria-label="Your choices so far">
-          <button type="button" onClick={() => goToStep(1)}><Icon.doc />{words.toLocaleString()} {words === 1 ? "word" : "words"}</button>
-          <button type="button" onClick={() => goToStep(2)}>{docShort}</button>
-          <button type="button" onClick={() => goToStep(2)}><Icon.clock />{timeShort}</button>
-          {step === 3 && <button type="button" onClick={() => goToStep(3)}>{styleShort}</button>}
+          <button type="button" aria-label={`Text: ${words.toLocaleString()} ${words === 1 ? "word" : "words"}. Change`} onClick={() => goToStep(1)}><Icon.doc />{words.toLocaleString()} {words === 1 ? "word" : "words"}</button>
+          <button type="button" aria-label={`Document: ${docShort}. Change`} onClick={() => goToStep(2)}>{docShort}</button>
+          <button type="button" aria-label={`Timing: ${timeShort}. Change`} onClick={() => goToStep(2)}><Icon.clock />{timeShort}</button>
+          {step === 3 && <button type="button" aria-label={`Style: ${styleShort}`} onClick={() => goToStep(3)}>{styleShort}</button>}
         </nav>
       )}
       {fromNote && <p className="alert alert-info mb-4" role="status">{fromNote}</p>}
