@@ -6,9 +6,9 @@ import type { PlanTier } from "../../../supabase/functions/_shared/limits";
 import { PlanLock } from "./PlanLock";
 
 /** With `plan`, a locked control shows the shared plan badge and leaves the upgrade link to the page. */
-export function WorkWindowControls({ value, onChange, enabled, plan }: { value: WorkWindow | null; onChange: (value: WorkWindow | null) => void; enabled: boolean; plan?: PlanTier }) {
+export function WorkWindowControls({ value, onChange, enabled, plan, defaultZone }: { value: WorkWindow | null; onChange: (value: WorkWindow | null) => void; enabled: boolean; plan?: PlanTier; defaultZone?: string }) {
   const id = useId();
-  const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const zone = () => defaultZone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   return <fieldset className="field work-window-controls" style={{ marginTop: "1rem" }}>
     <legend className="label">Writing hours{plan && <PlanLock plan={plan} feature="writingHours" />}</legend>
     <label className="check" {...(plan && !enabled ? { "data-locked": "writingHours" } : {})}><input type="checkbox" checked={Boolean(value)} {...(plan && !enabled ? { "aria-disabled": true } : { disabled: !enabled })} onChange={e => onChange(e.target.checked ? { start: "09:00", end: "17:00", time_zone: zone() } : null)} />Write only during chosen hours</label>

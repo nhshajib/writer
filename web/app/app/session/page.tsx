@@ -552,7 +552,7 @@ function SessionView() {
                   <div className="stack-6">
                     <p className="small muted">
                       Progress announcements for screen readers are {announceProgress ? "on" : "off"}.{" "}
-                      <Link href="/app/settings/#accessibility">Change in Settings</Link>
+                      <Link href="/app/settings/#appearance">Change in Settings</Link>
                     </p>
                     {finished
                       ? (

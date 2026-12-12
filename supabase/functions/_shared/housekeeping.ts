@@ -1,6 +1,7 @@
 import { sendMarketingEmails, syncMarketingContacts } from "./marketing.ts";
 import { adminClient } from "./env.ts";
 import { expireFinishedSessions } from "./retention.ts";
+import { sendStartedEmails, sendWeeklySummaries } from "./settingsEmails.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -34,6 +35,11 @@ export async function housekeeping(claimed: number, now = Date.now()): Promise<v
     if (new Date(now).getUTCMinutes() % 15 === 7) {
       const { warned, deleted } = await expireFinishedSessions(now);
       if (warned || deleted) console.log("typewit.session_retention", { warned, deleted });
+    }
+    // "Session started" emails each tick (cheap when there are none); weekly summaries hourly.
+    await sendStartedEmails(now).catch((e) => console.error("Started emails failed", e));
+    if (new Date(now).getUTCMinutes() === 23) {
+      await sendWeeklySummaries(now).catch((e) => console.error("Weekly summaries failed", e));
     }
     // Marketing email: every 10 minutes is prompt enough, and keeps each tick light.
     if (new Date(now).getUTCMinutes() % 10 === 0) {

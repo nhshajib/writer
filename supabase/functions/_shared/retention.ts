@@ -1,8 +1,10 @@
 import { adminClient } from "./env.ts";
+import { sendExpiringEmail } from "./settingsEmails.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** How long a finished session is kept, when the warning goes out, and how long "Keep" adds (once). */
+/** How long a finished session is kept by default (each person can choose 7, 15 or 30 days in Settings),
+ * when the warning goes out, and how long "Keep" adds (once). */
 export const SESSION_RETENTION = { keepDays: 15, warnDaysBefore: 3, extendDays: 30 } as const;
 
 const FINISHED = ["completed", "canceled", "failed"];
@@ -45,7 +47,11 @@ export async function expireFinishedSessions(now = Date.now()): Promise<{ warned
       console.error("Expiry warning failed", row.id, error.message);
       continue;
     }
-    await db.from("drips").update({ delete_warned_at: nowIso }).eq("id", row.id).eq("delete_after", row.delete_after);
+    const { data: marked } = await db.from("drips").update({ delete_warned_at: nowIso }).eq("id", row.id)
+      .eq("delete_after", row.delete_after).is("delete_warned_at", null).select("id");
+    if (marked?.length) {
+      await sendExpiringEmail(row, notice).catch((e) => console.error("Expiry email failed", row.id, e));
+    }
     warned++;
   }
 

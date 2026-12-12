@@ -15,12 +15,17 @@ import { CURRENT_TERMS_VERSION } from "@/lib/terms";
 import { loadMarketingConsent, saveMarketingConsent } from "@/lib/marketing";
 import { isMinor } from "@/lib/billing";
 import { clearDeletedAccountBrowserData } from "@/lib/deletedAccountStorage";
+import { useTheme, type Theme } from "@/lib/theme";
+import { setShortcutsOn, shortcutsOn, useDisplayPrefs, type DisplayPrefs } from "@/lib/display";
+import { readQuickStart, writeQuickStart } from "@/lib/quickStart";
 
 const SECTIONS = [
   ["profile", "Profile", Icon.user],
   ["defaults", "Session defaults", Icon.sliders],
   ["notifications", "Notifications", Icon.bell],
-  ["accessibility", "Accessibility", Icon.eye],
+  ["appearance", "Appearance & accessibility", Icon.eye],
+  ["shortcuts", "Keyboard shortcuts", Icon.bolt],
+  ["accounts", "Connected accounts", Icon.cloud],
   ["security", "Security", Icon.lock],
   ["data", "Data & privacy", Icon.shield],
   ["danger", "Delete account", Icon.trash],
@@ -39,7 +44,7 @@ export default function SettingsPage() {
   useEffect(() => {
     const read = () => {
       const hash = window.location.hash.slice(1);
-      const id = hash === "agreement" ? "data" : hash;
+      const id = hash === "agreement" ? "data" : hash === "accessibility" ? "appearance" : hash;
       setActiveSection(SECTIONS.some(([key]) => key === id) ? id : "profile");
     };
     read();
@@ -66,7 +71,44 @@ export default function SettingsPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const showEndPro = profile.plan === "pro" || Boolean(profile.subscription_status && !["canceled", "incomplete_expired"].includes(profile.subscription_status)) || Boolean(error?.includes("End Pro now"));
   const [announce, setAnnounce] = useState(true);
-  useEffect(() => setAnnounce(readAnnounceProgress()), []);
+  const [theme, setTheme] = useTheme();
+  const [display, setDisplay] = useDisplayPrefs();
+  const [keys, setKeys] = useState(true);
+  const [quick, setQuick] = useState(true);
+  useEffect(() => { setAnnounce(readAnnounceProgress()); setKeys(shortcutsOn()); setQuick(readQuickStart()); }, []);
+  // An unsaved name: ask before leaving the page.
+  const nameDirty = name.trim() !== displayName.trim() && name.trim() !== "";
+  useEffect(() => {
+    if (!nameDirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [nameDirty]);
+  function saved(message = "Saved.") { done(message); }
+
+  /** Saves one or more preference columns straight away, undoing the change if it fails. */
+  async function savePref(patch: Partial<typeof profile>, key: string, message = "Saved.") {
+    const before = Object.fromEntries(Object.keys(patch).map((k) => [k, profile[k as keyof typeof profile]])) as Partial<typeof profile>;
+    setBusy(key);
+    setProfile(patch, { pending: true });
+    try {
+      const { error: updateError } = await supabase().from("profiles").update(patch).eq("user_id", user.id);
+      if (updateError) throw new Error(updateError.message);
+      setProfile(patch);
+      saved(message);
+    } catch {
+      setProfile(before);
+      setError("Couldn't save that setting. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
+  const detectedZone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" : "UTC";
+  const [zones, setZones] = useState<string[]>([]);
+  useEffect(() => {
+    try { setZones((Intl as unknown as { supportedValuesOf(k: string): string[] }).supportedValuesOf("timeZone")); } catch { setZones([]); }
+  }, []);
+  const keepDays = profile.keep_finished_days ?? 15;
 
   const finishedCount = drips.filter((d) => ["completed", "canceled", "failed"].includes(d.status)).length;
   const [confirmClear, setConfirmClear] = useState(false);
@@ -298,12 +340,28 @@ export default function SettingsPage() {
               <dt>Email</dt><dd>{user.email}</dd>
               <dt>Sign-in</dt><dd>{providers.map((p) => (p === "google" ? "Google" : p === "discord" ? "Discord" : p === "email" ? "Email and password" : p)).join(", ")}</dd>
             </dl>
+            {profile.prefs_ready && (
+              <div className="field" style={{ maxWidth: 420 }}>
+                <label className="label" htmlFor="time-zone">Time zone</label>
+                <select id="time-zone" value={profile.time_zone ?? ""} disabled={busy === "zone"} aria-describedby="time-zone-hint"
+                  onChange={(e) => savePref({ time_zone: e.target.value || null }, "zone")}>
+                  <option value="">Automatic: this device ({detectedZone})</option>
+                  {(zones.length ? zones : [detectedZone]).map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+                </select>
+                <span id="time-zone-hint" className="hint">Used for writing hours and the times in emails. Set it if you travel or share a computer.</span>
+              </div>
+            )}
           </div>
         </section>
 
         <section className="setting" id="defaults" hidden={activeSection !== "defaults"} aria-labelledby="defaults-title">
           <div><h2 id="defaults-title">Session defaults</h2><p>Save starting settings for new sessions. Adjust them before each run.</p></div>
           <SessionDefaultsForm />
+          <label className="check setting-switch" htmlFor="quick-start">
+            <input id="quick-start" type="checkbox" role="switch" checked={quick}
+              onChange={(e) => { setQuick(e.target.checked); writeQuickStart(e.target.checked); saved(); }} />
+            <span><strong>Offer &ldquo;Use my usual settings&rdquo;</strong>On phones, after you paste your text, one tap takes you straight to the review with these defaults. Kept in this browser.</span>
+          </label>
         </section>
 
         <section className="setting" id="notifications" hidden={activeSection !== "notifications"} aria-labelledby="notify-title">
@@ -319,6 +377,23 @@ export default function SettingsPage() {
                 onChange={(e) => toggleEmail("attention", e.target.checked)} />
               <span>Email me when a session pauses and needs me (for example, the document can&apos;t be reached).</span>
             </label>
+            {profile.prefs_ready && <>
+              <label className="check" htmlFor="email-started">
+                <input id="email-started" type="checkbox" role="switch" checked={profile.email_notifications && Boolean(profile.email_on_started)} disabled={busy === "email-started"}
+                  onChange={(e) => savePref({ email_on_started: e.target.checked, ...(e.target.checked ? { email_notifications: true } : {}) }, "email-started")} />
+                <span>Email me when a session starts writing.</span>
+              </label>
+              <label className="check" htmlFor="email-expiring">
+                <input id="email-expiring" type="checkbox" role="switch" checked={profile.email_notifications && profile.email_on_expiring !== false} disabled={busy === "email-expiring"}
+                  onChange={(e) => savePref({ email_on_expiring: e.target.checked, ...(e.target.checked ? { email_notifications: true } : {}) }, "email-expiring")} />
+                <span>Email me 3 days before a finished session is deleted, so I can copy or keep it.</span>
+              </label>
+              <label className="check" htmlFor="email-weekly">
+                <input id="email-weekly" type="checkbox" role="switch" checked={profile.email_notifications && Boolean(profile.email_weekly)} disabled={busy === "email-weekly"}
+                  onChange={(e) => savePref({ email_weekly: e.target.checked, ...(e.target.checked ? { email_notifications: true } : {}) }, "email-weekly")} />
+                <span>Send me a short weekly summary. Nothing is sent in a week without sessions.</span>
+              </label>
+            </>}
             {offers !== null && (isMinor(profile) || !profile.age_confirmed_at
               ? <p className="hint">Offers by email are only for adults (18 or over).</p>
               : (
@@ -331,12 +406,65 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        <section className="setting" id="accessibility" hidden={activeSection !== "accessibility"} aria-labelledby="a11y-title">
-          <div><h2 id="a11y-title">Accessibility</h2><p>Kept in this browser.</p></div>
-          <label className="check" htmlFor="announce-progress">
-            <input id="announce-progress" type="checkbox" role="switch" checked={announce} onChange={(e) => { setAnnounce(e.target.checked); writeAnnounceProgress(e.target.checked); }} />
-            <span>Announce session progress every 10% to screen readers. Status changes, such as paused or finished, are always announced.</span>
-          </label>
+        <section className="setting" id="appearance" hidden={activeSection !== "appearance"} aria-labelledby="a11y-title">
+          <div><h2 id="a11y-title">Appearance &amp; accessibility</h2><p>Saved as you change them, in this browser.</p></div>
+          <div className="stack setting-stack">
+            <Choice label="Theme" hint="Match device follows your phone or computer's light or dark setting." name="theme"
+              value={theme} onChange={(v) => { setTheme(v as Theme); saved(); }}
+              options={[["light", "Light"], ["dark", "Dark"], ["system", "Match device"]]} />
+            <Choice label="Text size" hint="Makes all text and controls larger." name="text-size"
+              value={display.text} onChange={(v) => { setDisplay({ text: v as DisplayPrefs["text"] }); saved(); }}
+              options={[["default", "Default"], ["large", "Large"], ["xl", "Extra large"]]} />
+            <label className="check setting-switch" htmlFor="contrast">
+              <input id="contrast" type="checkbox" role="switch" checked={display.contrast === "more"}
+                onChange={(e) => { setDisplay({ contrast: e.target.checked ? "more" : "default" }); saved(); }} />
+              <span><strong>Higher contrast</strong>Darker borders and secondary text.</span>
+            </label>
+            <label className="check setting-switch" htmlFor="motion">
+              <input id="motion" type="checkbox" role="switch" checked={display.motion === "reduce"}
+                onChange={(e) => { setDisplay({ motion: e.target.checked ? "reduce" : "device" }); saved(); }} />
+              <span><strong>Reduce motion</strong>Turns off slides and animations. When off, TypeWit follows your device&apos;s setting.</span>
+            </label>
+            <label className="check setting-switch" htmlFor="announce-progress">
+              <input id="announce-progress" type="checkbox" role="switch" checked={announce} onChange={(e) => { setAnnounce(e.target.checked); writeAnnounceProgress(e.target.checked); saved(); }} />
+              <span><strong>Announce progress to screen readers</strong>Every 10% of a running session. Status changes, such as paused or finished, are always announced.</span>
+            </label>
+          </div>
+        </section>
+
+        <section className="setting" id="shortcuts" hidden={activeSection !== "shortcuts"} aria-labelledby="keys-title">
+          <div><h2 id="keys-title">Keyboard shortcuts</h2><p>For computers with a keyboard.</p></div>
+          <div className="stack setting-stack">
+            <dl className="shortcut-list">
+              <div><dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> <kbd>K</kbd></dt><dd>Search sessions and pages</dd></div>
+              <div><dt><kbd>/</kbd></dt><dd>Search sessions and pages</dd></div>
+              <div><dt><kbd>N</kbd></dt><dd>Start a new session</dd></div>
+              <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+              <div><dt><kbd>Esc</kbd></dt><dd>Close a menu, sheet or dialog</dd></div>
+            </dl>
+            <label className="check setting-switch" htmlFor="single-keys">
+              <input id="single-keys" type="checkbox" role="switch" checked={keys}
+                onChange={(e) => { setKeys(e.target.checked); setShortcutsOn(e.target.checked); saved(); }} />
+              <span><strong>Single-key shortcuts</strong>Turn off if you use speech input or press keys by accident. <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> always works.</span>
+            </label>
+          </div>
+        </section>
+
+        <section className="setting" id="accounts" hidden={activeSection !== "accounts"} aria-labelledby="accounts-title">
+          <div><h2 id="accounts-title">Connected accounts</h2><p>Where TypeWit can write.</p></div>
+          <div className="stack setting-stack">
+            {connections.filter((c) => c.provider === "google" && c.connected !== false).length
+              ? (
+                <ul className="connected-list">
+                  {connections.filter((c) => c.provider === "google" && c.connected !== false).map((c) => (
+                    <li key={c.id}><Icon.doc /><span><strong>Google Docs</strong>{c.account_email ?? "Google account"}</span></li>
+                  ))}
+                </ul>
+              )
+              : <p className="muted">No Google account connected yet.</p>}
+            <p className="small muted">Microsoft Word needs no connection here: sessions run in the TypeWit add-in inside Word.</p>
+            <Link href="/app/connections/" className="btn btn-secondary btn-sm" style={{ justifySelf: "start" }}>Manage connections</Link>
+          </div>
         </section>
 
         <section className="setting" id="security" hidden={activeSection !== "security"} aria-labelledby="security-title">
@@ -394,13 +522,28 @@ export default function SettingsPage() {
               <li>The activity log stores times, counts and outcomes, not your text.</li>
               <li>Your Google access token is stored encrypted. A short-lived copy is sent to your browser only while Google&apos;s file picker is open. TypeWit can only open documents it created or that you chose in that picker (Google&apos;s <code>drive.file</code> permission).</li>
               <li>Word sessions run in the TypeWit add-in inside Word, which edits only the document it is open in. TypeWit stores no Microsoft password or token.</li>
-              <li>Session defaults and saved presets are stored on your account. This browser also remembers your custom pace, last-used rhythm, any unsent draft, your theme and your announcement preference.</li>
+              <li>Session defaults are stored on your account. This browser also remembers any unsent draft, your theme, text size, contrast and motion choices, shortcuts and announcement preference.</li>
             </ul>
             <p className="small" style={{ color: "var(--text-2)" }}>
               <strong>Responsible use. </strong>
             {profile.agreed_terms_version === CURRENT_TERMS_VERSION ? <>You accepted version {CURRENT_TERMS_VERSION}. </> : <>You haven&apos;t accepted the current version. </>}
               <Link href="/responsible-use">Read the agreement</Link>
             </p>
+            {profile.prefs_ready && (
+              <fieldset className="setting-choice">
+                <legend className="label">Keep finished sessions for</legend>
+                <div className="segmented" role="radiogroup" aria-label="Keep finished sessions for">
+                  {([7, 15, 30] as const).map((d) => (
+                    <label key={d}>
+                      <input type="radio" name="keep-days" value={d} checked={keepDays === d} disabled={busy === "keep"}
+                        onChange={() => savePref({ keep_finished_days: d }, "keep", `Saved. Finished sessions are now kept for ${d} days.`)} />
+                      <span>{d} days</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="hint">Then their saved text, schedule and log are deleted. You get a reminder 3 days before, and can keep a session 30 more days once. Your Google Docs are never touched.</p>
+              </fieldset>
+            )}
             <button type="button" className="btn btn-secondary btn-sm" onClick={downloadData}>Download account summary</button>
             <p className="hint">This JSON includes account details and session summaries, not your complete personal-data record. For a full access or portability request, <a href={`mailto:${SUPPORT_EMAIL}?subject=Privacy%20request`}>contact TypeWit about privacy</a>. You do not need a paid plan.</p>
             {!confirmClear
@@ -412,7 +555,7 @@ export default function SettingsPage() {
               : (
                 <div className="confirm" role="alertdialog" aria-labelledby="clear-title" onKeyDown={(e) => e.key === "Escape" && setConfirmClear(false)}>
                   <p id="clear-title">Delete {finishedCount} finished session{finishedCount === 1 ? "" : "s"}?</p>
-                  <p className="small muted">Their saved text, schedules and logs are removed from TypeWit. Unfinished sessions and your Google Docs are not touched. Finished sessions are also deleted automatically 15 days after they finish.</p>
+                  <p className="small muted">Their saved text, schedules and logs are removed from TypeWit. Unfinished sessions and your Google Docs are not touched. Finished sessions are also deleted automatically {keepDays} days after they finish.</p>
                   <div className="row">
                     <button type="button" className="btn btn-danger-solid btn-sm" onClick={clearFinished} disabled={busy === "clear"} autoFocus>Delete</button>
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmClear(false)}>Keep</button>
@@ -458,5 +601,25 @@ export default function SettingsPage() {
       </div>
       </div>
     </>
+  );
+}
+
+/** A labelled set of mutually exclusive options, shown as a segmented control. */
+function Choice({ label, hint, name, value, options, onChange }: {
+  label: string; hint?: string; name: string; value: string; options: [string, string][]; onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset className="setting-choice">
+      <legend className="label">{label}</legend>
+      <div className="segmented" role="radiogroup" aria-label={label}>
+        {options.map(([key, text]) => (
+          <label key={key}>
+            <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />
+            <span>{text}</span>
+          </label>
+        ))}
+      </div>
+      {hint && <p className="hint">{hint}</p>}
+    </fieldset>
   );
 }

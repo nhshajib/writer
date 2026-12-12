@@ -182,11 +182,11 @@ test("screen readers hear progress milestones, not every insertion", async ({ pa
   const second = await live.textContent();
   expect(second === first || /^\d0% entered: 4 of 10 parts\.$/.test(second ?? "")).toBe(true);
 
-  // Turning milestones off keeps status changes. The option lives in Settings › Accessibility, linked from Details.
+  // Turning milestones off keeps status changes. The option lives in Settings › Appearance, linked from Details.
   await page.getByRole("tab", { name: "Details" }).click();
   await page.getByRole("link", { name: "Change in Settings" }).click();
-  await page.waitForURL(/\/app\/settings\/?#accessibility$/);
-  await page.getByRole("switch", { name: /Announce session progress every 10%/ }).uncheck();
+  await page.waitForURL(/\/app\/settings\/?#appearance$/);
+  await page.getByRole("switch", { name: /Announce progress to screen readers/ }).uncheck();
   await page.goto(`/app/session/?id=${id}`);
   await request.post("/__test/advance", { data: { id, written: 7 } });
   await reload();

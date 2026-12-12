@@ -217,7 +217,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
   // Session defaults, with the same rules as set_session_defaults.
   if (path === "/rest/v1/rpc/set_session_defaults") {
     const d = body.defaults as Record<string, unknown>;
-    const ok = d && typeof d === "object" && Object.keys(d).every((k) => ["rhythm", "minutes", "word_grouping", "unit", "writing_blocks"].includes(k))
+    const ok = d && typeof d === "object" && Object.keys(d).every((k) => ["rhythm", "minutes", "word_grouping", "unit", "writing_blocks", "target", "mistakes", "work_window"].includes(k))
       && (d.rhythm === undefined || ["natural", "steady", "drafting"].includes(String(d.rhythm)))
       && (d.minutes === undefined || (Number.isInteger(d.minutes) && Number(d.minutes) >= 1 && Number(d.minutes) <= 10080));
     if (!ok || d.writing_blocks !== undefined && validateWritingBlocks(d.writing_blocks)) return send(res, 400, { message: "Those defaults aren't supported." });

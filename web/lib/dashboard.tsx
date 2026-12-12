@@ -32,6 +32,13 @@ export interface Profile {
   pace_presets?: PacePreset[];
   /** What New session starts from (see set_session_defaults); missing until the column exists. */
   session_defaults?: SessionDefaults;
+  /** Settings preferences; all missing until their migration has run (then `prefs_ready` is true). */
+  prefs_ready?: boolean;
+  time_zone?: string | null;
+  keep_finished_days?: 7 | 15 | 30;
+  email_on_started?: boolean;
+  email_on_expiring?: boolean;
+  email_weekly?: boolean;
 }
 
 /** Starting values for New session, saved on the account. Every session is still checked against the plan. */
@@ -41,6 +48,12 @@ export interface SessionDefaults {
   minutes?: number;
   word_grouping?: "random" | "single";
   unit?: InsertionUnit;
+  /** "ask": open the document choice instead of assuming a new Google Doc. */
+  target?: "new" | "ask";
+  /** Pro Drafting: how many corrected mistakes. */
+  mistakes?: "few" | "more";
+  /** Default writing hours, in the profile's time zone. */
+  work_window?: { start: string; end: string };
 }
 
 export interface PacePreset {
@@ -114,6 +127,7 @@ export function useDashboardLoader() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [profileGuard] = useState(() => new ProfileRefreshGuard<Profile>([
     "email_notifications", "email_on_completed", "email_on_attention", "session_defaults", "pace_presets",
+    "time_zone", "keep_finished_days", "email_on_started", "email_on_expiring", "email_weekly",
     "agreed_terms_version", "age_confirmed_at", "birth_year", "birth_month",
   ]));
 
@@ -127,7 +141,7 @@ export function useDashboardLoader() {
     try {
       await finishGoogleConnectReturn();
       const client = supabase();
-      const [{ data: profile, error: profileError }, { data: defaults }, conns, list, { data: notes }] = await Promise.all([
+      const [{ data: profile, error: profileError }, { data: defaults }, conns, list, { data: notes }, { data: prefs, error: prefsError }] = await Promise.all([
         client.from("profiles")
           .select("plan, day_pass_expires_at, subscription_status, email_notifications, email_on_completed, email_on_attention, agreed_terms_version, words_used_today, usage_date, age_confirmed_at, birth_year, birth_month, pace_presets")
           .maybeSingle(),
@@ -137,6 +151,8 @@ export function useDashboardLoader() {
         api<{ drips: Drip[] }>("drips"),
         client.from("notifications").select("id, drip_id, kind, title, body, read_at, created_at")
           .order("created_at", { ascending: false }).limit(20),
+        // Also on its own, so the dashboard loads before the settings-preferences migration has run.
+        client.from("profiles").select("time_zone, keep_finished_days, email_on_started, email_on_expiring, email_weekly").maybeSingle(),
       ]);
       if (!profileGuard.isCurrent(snapshot)) return;
       if (profileError) throw new Error(profileError.message);
@@ -145,6 +161,7 @@ export function useDashboardLoader() {
         words_used_today: 0, usage_date: "",
       }) as Profile;
       current = { ...current, plan: effectivePlan(current), session_defaults: (defaults as { session_defaults?: SessionDefaults } | null)?.session_defaults ?? {} };
+      if (!prefsError && prefs) current = { ...current, ...(prefs as Partial<Profile>), prefs_ready: true };
       // Someone who ticked the agreement before social sign-in has it recorded now.
       if (current.agreed_terms_version !== CURRENT_TERMS_VERSION) {
         const recorded = await recordPendingAgreement();

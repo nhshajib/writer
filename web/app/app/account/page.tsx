@@ -66,6 +66,7 @@ export default function AccountPage() {
         <Row icon={Icon.user} href="/app/settings/#profile" label="Profile" />
         <Row icon={Icon.sliders} href="/app/settings/#defaults" label="Session defaults" />
         <Row icon={Icon.bell} href="/app/settings/#notifications" label="Notifications" />
+        <Row icon={Icon.eye} href="/app/settings/#appearance" label="Text size & accessibility" />
         <Row icon={Icon.lock} href="/app/settings/#security" label="Security" />
         <Row icon={Icon.shield} href="/app/settings/#data" label="Data & privacy" />
       </Group>

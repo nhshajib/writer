@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { formatRelative, useDashboard } from "@/lib/dashboard";
 import { STATE_LABEL, stateOf } from "@/lib/types";
+import { shortcutsOn } from "@/lib/display";
 
 interface Item {
   key: string;
@@ -43,10 +44,17 @@ export function CommandPalette() {
         e.preventDefault();
         open();
       }
+      // Single-key shortcuts, unless typing somewhere or turned off in Settings.
+      const target = e.target as HTMLElement | null;
+      const typing = target?.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='dialog']");
+      if (typing || e.metaKey || e.ctrlKey || e.altKey || !shortcutsOn()) return;
+      if (e.key === "/") { e.preventDefault(); open(); }
+      else if (e.key === "n" || e.key === "N") { e.preventDefault(); router.push("/app/new/"); }
+      else if (e.key === "?") { e.preventDefault(); router.push("/app/settings/#shortcuts"); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [router]);
 
   function open() {
     setQuery("");

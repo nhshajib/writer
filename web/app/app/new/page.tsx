@@ -22,6 +22,7 @@ import { useIsMobile } from "@/lib/useMediaQuery";
 import { ConnectionReport } from "@/components/app/ConnectionReport";
 import { ScheduleStrip } from "@/components/app/ScheduleStrip";
 import { DEFAULT_PACE, paceFromSettings, pacingFor, usePace } from "@/components/app/PaceControls";
+import { readQuickStart } from "@/lib/quickStart";
 import { api, ApiError, sha256Hex } from "@/lib/api";
 import { ACTIVE_STATUSES, PLAN_LIMITS, type SessionDefaults, useDashboard } from "@/lib/dashboard";
 import { saveSessionDefaults } from "@/components/app/SessionDefaultsForm";
@@ -91,6 +92,14 @@ const RHYTHMS = [
 ] as const;
 
 /** Steps new sessions offer; older saved choices (characters, even parts) start as sentences. */
+type FlowStep = 1 | 2 | 3 | 5;
+/** Which phone step holds each field, so a problem or an Edit opens the right one. */
+const FIELD_STEP: Record<string, FlowStep> = {
+  text: 1, account: 2, title: 2, doc: 2, duration: 2, "custom-minutes": 2, "start-at": 2,
+  "rhythm-title": 3, "entry-settings": 3, heading: 3, "timing-settings": 3,
+};
+const STEP_NAME: Record<FlowStep, string> = { 1: "Your text", 2: "Where and when", 3: "Style", 5: "Review and start" };
+
 function offeredUnit(unit: InsertionUnit | null | undefined): InsertionUnit {
   return unit === "word" || unit === "paragraph" || unit === "sentence" ? unit : DEFAULT_INSERTION_UNIT;
 }
@@ -170,6 +179,10 @@ export default function NewSessionPage() {
 
   async function saveAsDefaults() {
     const next: SessionDefaults = {
+      // Keep the defaults this screen doesn't set.
+      ...(defaults?.target ? { target: defaults.target } : {}),
+      ...(rhythm === "drafting" ? { mistakes } : defaults?.mistakes ? { mistakes: defaults.mistakes } : {}),
+      ...(workWindow ? { work_window: { start: workWindow.start, end: workWindow.end } } : {}),
       ...(rhythm !== "custom" ? { rhythm } : {}),
       ...(timing === "duration" && minutesValid ? { minutes: Math.round(minutes) } : {}),
       word_grouping: pace.wordGrouping,
@@ -205,10 +218,24 @@ export default function NewSessionPage() {
   const [startLater, setStartLater] = useState(false);
   const [startAt, setStartAt] = useState(() => localInputValue(new Date(Date.now() + 60 * 60 * 1000)));
   const [destinationOpen, setDestinationOpen] = useState(false);
+  const accountZone = dashboard.profile.time_zone || (typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "") || "UTC";
+  // Saved document, mistakes and writing-hours defaults, applied once. "Run again" replaces them later.
+  const extrasApplied = useRef(false);
+  useEffect(() => {
+    if (extrasApplied.current || !defaults) return;
+    extrasApplied.current = true;
+    if (defaults.target === "ask") setDestinationOpen(true);
+    if (defaults.mistakes) setMistakes(defaults.mistakes);
+    if (defaults.work_window && canUse(plan, "writingHours")) setWorkWindow({ ...defaults.work_window, time_zone: accountZone });
+  }, [defaults, plan, accountZone]);
   const [moreOpen, setMoreOpen] = useState(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const [step, setStep] = useState<1 | 2>(1);
+  // Phones: 1 text, 2 where and when, 3 style, 5 review. Larger screens: 1 (everything) and 5 (review).
+  const [step, setStep] = useState<FlowStep>(1);
+  // Set when Edit on the review opened a step: its main button goes straight back to the review.
+  const [returnToReview, setReturnToReview] = useState(false);
+  const [quickStart] = useState(readQuickStart);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [stepError, setStepError] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -216,6 +243,18 @@ export default function NewSessionPage() {
   const requestId = useRef<string>(crypto.randomUUID());
   // Set synchronously, so two clicks in the same moment can't both submit.
   const starting = useRef(false);
+
+  // The browser's back and forward buttons (and the phone's back gesture) move between steps.
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const next = (event.state?.newStep ?? 1) as FlowStep;
+      setStep((prev) => { setDirection(next < prev ? "back" : "forward"); return next; });
+      setStepError(null);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // The schedule preview comes from the server, so it is exactly what will run.
   const [preview, setPreview] = useState<SessionPlan | null>(null);
@@ -561,17 +600,26 @@ export default function NewSessionPage() {
     });
   }
 
-  function goToStep(next: 1 | 2) {
+  function goToStep(next: FlowStep, record = true) {
     setDirection(next < step ? "back" : "forward");
     setStep(next);
     setStepError(null);
+    if (next === 5) setReturnToReview(false);
+    // Each step is a history entry, so the phone's back gesture goes to the previous step.
+    if (record && next !== step) window.history.pushState({ ...window.history.state, newStep: next }, "");
     window.scrollTo(0, 0);
     requestAnimationFrame(() => document.getElementById("new-title")?.focus());
   }
 
+  function back() {
+    if (window.history.state?.newStep) window.history.back();
+    else goToStep(isMobile ? (step === 5 ? 3 : Math.max(1, step - 1)) as FlowStep : 1, false);
+  }
+
   /** From the review, back to the setting to change. */
   function edit(field: string, open?: "destination" | "more") {
-    goToStep(1);
+    goToStep(isMobile ? FIELD_STEP[field] ?? 3 : 1);
+    if (isMobile) setReturnToReview(true);
     reveal(field, open);
   }
 
@@ -580,22 +628,27 @@ export default function NewSessionPage() {
     else router.push("/app/");
   }
 
-  function continueStep() {
+  /** Next step on phones; the review everywhere else, or when `toReview` (the usual-settings path). */
+  function continueStep(toReview = false) {
+    const direct = toReview || returnToReview || !isMobile;
     const problem = setupProblem();
-    if (problem) {
+    const problemStep = problem ? FIELD_STEP[problem.field] ?? 3 : 0;
+    if (problem && (direct || problemStep <= step)) {
+      if (isMobile && problemStep !== step) goToStep(problemStep as FlowStep);
       setStepError(problem.message);
       reveal(problem.field, problem.open);
       // Too many words is the one problem a purchase solves: offer it right away.
       if (problem.message === wordLimitMessage) upgrade("unlimitedWords");
       return;
     }
+    if (!direct && step < 3) { goToStep((step + 1) as FlowStep); return; }
     if (!current) { setStepError("Checking your schedule. Please try again in a moment."); return; }
-    goToStep(2);
+    goToStep(5);
   }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (step !== 2) { continueStep(); return; }
+    if (step !== 5) { continueStep(); return; }
     if (starting.current) return;
     setError(null);
     setProblems([]);
@@ -687,6 +740,14 @@ export default function NewSessionPage() {
   const unitHint = unitOption
     ? `${unitOption.units.toLocaleString()} ${UNIT_LABEL[unit][unitOption.units === 1 ? "one" : "many"]}${unitOption.fits || timing !== "duration" ? "" : `; needs at least ${span(unitOption.minimum_duration_seconds * 1000)}`}. ${UNITS.find((u) => u.value === unit)?.hint ?? ""}`
     : UNITS.find((u) => u.value === unit)?.hint ?? "";
+  const docShort = target === "new" ? "New Google Doc" : chosenDoc?.title ?? "Choose a document";
+  const timeShort = timing === "asap" ? "All at once" : span(minutes * 60 * 1000);
+  const styleShort = timing === "asap" ? "No style" : RHYTHMS.find(([key]) => key === style)?.[1] ?? "Natural";
+  const hasDefaults = Boolean(defaults && Object.keys(defaults).length);
+  const fastPath = isMobile && step === 1 && quickStart && hasDefaults && !returnToReview;
+  const finishAt = current && preview.ok
+    ? (startLater ? new Date(startAt).getTime() : Date.now()) + preview.duration_seconds * 1000
+    : null;
   const quickSummary = current && preview.ok && timing !== "asap"
     ? `${span(preview.duration_seconds * 1000)} · ${steps.toLocaleString()} ${UNIT_LABEL[preview.unit][steps === 1 ? "one" : "many"]}${preview.breaks.length ? ` · ${preview.breaks.length} ${preview.breaks.length === 1 ? "break" : "breaks"}` : ""}`
     : null;
@@ -698,17 +759,25 @@ export default function NewSessionPage() {
         <div>
           <h1 id="new-title" tabIndex={-1}>New session</h1>
           {isMobile
-            ? <p className="step-indicator" tabIndex={-1} aria-live="polite">Step {step} of 2 · {step === 1 ? "Set up" : "Review & start"}</p>
+            ? <p className="step-indicator" tabIndex={-1} aria-live="polite">{step === 5 ? "Last step · Review and start" : `Step ${step} of 3 · ${STEP_NAME[step]}`}</p>
             : <p className="new-sub">Paste your text, choose when it should finish, then review and start.</p>}
         </div>
       </div>
       {!isMobile && <ol className="session-stages" aria-label="Steps">
-        <li aria-current={step === 1 ? "step" : undefined}><button type="button" onClick={() => goToStep(1)}>1. Set up</button></li>
-        <li aria-current={step === 2 ? "step" : undefined}>2. Review &amp; start</li>
+        <li aria-current={step !== 5 ? "step" : undefined}><button type="button" onClick={() => goToStep(1)}>1. Set up</button></li>
+        <li aria-current={step === 5 ? "step" : undefined}>2. Review &amp; start</li>
       </ol>}
+      {isMobile && (step === 2 || step === 3) && (
+        <nav className="flow-summary" aria-label="Your choices so far">
+          <button type="button" onClick={() => goToStep(1)}><Icon.doc />{words.toLocaleString()} {words === 1 ? "word" : "words"}</button>
+          <button type="button" onClick={() => goToStep(2)}>{docShort}</button>
+          <button type="button" onClick={() => goToStep(2)}><Icon.clock />{timeShort}</button>
+          {step === 3 && <button type="button" onClick={() => goToStep(3)}>{styleShort}</button>}
+        </nav>
+      )}
       {fromNote && <p className="alert alert-info mb-4" role="status">{fromNote}</p>}
 
-      <form className="new-grid quick-session" onSubmit={onSubmit} noValidate aria-labelledby="new-title" data-step={step === 2 ? 5 : 1} data-direction={direction}>
+      <form className="new-grid quick-session" onSubmit={onSubmit} noValidate aria-labelledby="new-title" data-step={step} data-flow={isMobile ? "steps" : "page"} data-direction={direction}>
         <div className="card card-flush new-main">
         <div className="form-section" data-step-section="1">
           <h2>Your text</h2>
@@ -747,7 +816,7 @@ export default function NewSessionPage() {
           </div>
         </div>
 
-        <details className="destination-options" data-step-section="1" open={destinationOpen} onToggle={(e) => setDestinationOpen(e.currentTarget.open)}>
+        <details className="destination-options" data-step-section="2" open={destinationOpen} onToggle={(e) => setDestinationOpen(e.currentTarget.open)}>
         <summary>Destination: {docLabel} <span className="summary-action">{destinationOpen ? "Done" : "Change"}</span></summary>
         <fieldset className="form-section">
           <legend className="sr-only">Document</legend>
@@ -813,7 +882,7 @@ export default function NewSessionPage() {
         </fieldset>
         </details>
 
-        <section className="form-section when-setup" data-step-section="1" aria-labelledby="when-title">
+        <section className="form-section when-setup" data-step-section="2" aria-labelledby="when-title">
           <h2 id="when-title">When</h2>
           <div className="row duration-row">
             <div className="field">
@@ -867,7 +936,7 @@ export default function NewSessionPage() {
           </div>
         </section>
 
-        <section className="form-section rhythm-setup" data-step-section="1" aria-labelledby="rhythm-title">
+        <section className="form-section rhythm-setup" data-step-section="3" aria-labelledby="rhythm-title">
           <h2 id="rhythm-title">Style</h2>
           <div className="rhythm-cards" role="group" aria-label="Writing style">
             {RHYTHMS.map(([key, name, description]) => (
@@ -899,7 +968,7 @@ export default function NewSessionPage() {
           </details>
         </section>
 
-        <details className="session-advanced" data-step-section="1" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+        <details className="session-advanced" data-step-section="3" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
         <summary>Fine-tune <span className="hint"> · {changed.length ? `Changed: ${changed.join(", ")}` : "optional"}</span></summary>
         <fieldset id="entry-settings" className="form-section">
           <legend className="sr-only">How text is added</legend>
@@ -957,14 +1026,14 @@ export default function NewSessionPage() {
         <fieldset id="timing-settings" className="form-section">
           <legend className="sr-only">Breaks and writing hours</legend>
           {timing !== "asap" && <WritingBlockControls value={blocksFromPace(effectivePace)} plan={plan} expiresAt={dashboard.profile.day_pass_expires_at} onChange={value => updatePace(blockPace(value))} />}
-          <WorkWindowControls value={workWindow} onChange={setWorkWindow} enabled={canUse(plan, "writingHours")} plan={plan} />
+          <WorkWindowControls value={workWindow} onChange={setWorkWindow} enabled={canUse(plan, "writingHours")} plan={plan} defaultZone={accountZone} />
         </fieldset>
         <p className="advanced-intro">
           <button type="button" className="link-btn" onClick={saveAsDefaults}>Save these settings as my defaults</button>
         </p>
         </details>
 
-        <div className="form-section upgrade-section" data-step-section="1">
+        <div className="form-section upgrade-section" data-step-section="3">
           <UpgradeNote plan={plan} />
         </div>
 
@@ -1011,24 +1080,46 @@ export default function NewSessionPage() {
         </div>
         </div>
 
+        <div className="new-side">
+        {!isMobile && (
+          <section className="new-summary" aria-labelledby="summary-title">
+            <h2 id="summary-title">Summary</h2>
+            <dl>
+              <div><dt>Text</dt><dd>{words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : "Not added yet"}</dd></div>
+              <div><dt>Document</dt><dd>{docShort}</dd></div>
+              <div><dt>Timing</dt><dd>{timing === "asap" ? "All at once" : `Within ${timeShort}`}</dd></div>
+              <div><dt>Style</dt><dd>{styleShort}</dd></div>
+              {startLater && <div><dt>Starts</dt><dd>{when(new Date(startAt).getTime())}</dd></div>}
+              {finishAt && timing !== "asap" && <div><dt>Finishes</dt><dd>About {when(finishAt)}</dd></div>}
+            </dl>
+            {step === 5 && <p className="hint">Nothing has started yet.</p>}
+          </section>
+        )}
         <div className="step-bar">
           {stepError && <p className="alert alert-error" role="alert">{stepError}</p>}
+          {isMobile && step === 5 && <p className="step-bar-note">Nothing has started yet.</p>}
+          {fastPath && words > 0 && <p className="step-bar-note" id="usual-settings">Usual: {docShort} · {timeShort} · {styleShort}</p>}
           <div className="step-bar-row">
             {!isMobile && <button type="button" className="btn btn-ghost btn-lg step-cancel" onClick={cancel}>Cancel</button>}
-            {(step > 1 || isMobile) && (
-              <button type="button" className="btn btn-secondary btn-lg" onClick={() => (step > 1 ? goToStep(1) : setLeaving(true))}>
-                {step > 1 ? "Back" : "Exit"}
-              </button>
-            )}
-            {step === 1
+            {fastPath
+              ? <button type="button" className="btn btn-secondary btn-lg" onClick={() => goToStep(2)}>Customize</button>
+              : (step > 1 || isMobile) && (
+                <button type="button" className="btn btn-secondary btn-lg" onClick={() => (step > 1 ? back() : setLeaving(true))}>
+                  {step > 1 ? "Back" : "Exit"}
+                </button>
+              )}
+            {step !== 5
               // Different keys: the press on Continue must not land on a submit button swapped into its place.
               ? (
-                <button key="continue" type="button" className="btn btn-primary btn-lg" onClick={continueStep} disabled={words > 0 && !current && !previewError}>
-                  Review session<Icon.chevronRight />
+                <button key="continue" type="button" className="btn btn-primary btn-lg" onClick={() => continueStep(fastPath)}
+                  disabled={(step === 3 || fastPath || !isMobile || returnToReview) && words > 0 && !current && !previewError}
+                  aria-describedby={fastPath && words > 0 ? "usual-settings" : undefined}>
+                  {fastPath ? "Use my usual settings" : returnToReview || !isMobile || step === 3 ? "Review session" : "Continue"}<Icon.chevronRight />
                 </button>
               )
               : <button key="start" type="submit" className="btn btn-primary btn-lg" disabled={busy} aria-disabled={busy}>{busy ? "Starting…" : "Start session"}</button>}
           </div>
+        </div>
         </div>
       </form>
 

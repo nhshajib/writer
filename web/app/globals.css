@@ -3822,3 +3822,74 @@ html, body { overflow-x: clip; }
 .session-advanced .writing-block-controls > legend,
 .session-advanced .work-window-controls > legend { padding: 0; margin-bottom: 0.5rem; font-size: 1rem; font-weight: 650; color: var(--text); }
 .session-advanced #timing-settings { padding-top: 0; }
+
+/* New session on phones: one decision per screen (text; where and when; style), then the review. */
+.quick-session[data-flow="steps"][data-step="1"] [data-step-section]:not([data-step-section="1"]),
+.quick-session[data-flow="steps"][data-step="2"] [data-step-section]:not([data-step-section="2"]),
+.quick-session[data-flow="steps"][data-step="3"] [data-step-section]:not([data-step-section="3"]) { display: none; }
+.quick-session[data-flow="steps"][data-step="2"] .destination-options { border-top: 0; }
+.flow-summary { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin: 0 0 0.85rem; padding: 2px; }
+.flow-summary::-webkit-scrollbar { display: none; }
+.flow-summary button {
+  flex: none; display: inline-flex; align-items: center; gap: 0.35rem; max-width: 60vw; min-height: 36px; padding: 0 0.8rem;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--raised); color: var(--text-2);
+  font: inherit; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+.flow-summary button svg { width: 14px; height: 14px; flex: none; }
+.flow-summary button:active { transform: scale(0.97); }
+
+
+.step-bar-note { margin: 0 0 0.5rem; font-size: 0.8125rem; color: var(--muted); text-align: center; }
+.new-side { display: contents; }
+.new-summary { display: none; }
+
+/* Larger screens: the whole setup on one page, with a summary and the next step always in view. */
+@media (min-width: 1100px) {
+  .quick-session { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1.5rem; max-width: 1180px; align-items: start; }
+  .app-main:has(.quick-session) > .page-head,
+  .app-main:has(.quick-session) > .crumbs,
+  .app-main:has(.quick-session) > .session-stages { max-width: 1180px; margin-inline: auto; }
+  .new-side { display: block; position: sticky; top: calc(var(--header-h, 64px) + 1rem); }
+  .new-summary { display: block; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--raised); }
+  .new-summary h2 { font-size: 1rem; margin-bottom: 0.75rem; }
+  .new-summary dl { display: grid; gap: 0.65rem; margin: 0; }
+  .new-summary dl > div { display: grid; gap: 0.1rem; }
+  .new-summary dt { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .new-summary dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .new-summary .hint { margin: 0.75rem 0 0; }
+  .quick-session .new-side .step-bar { margin-top: 1rem; }
+  .quick-session .new-side .step-bar-row { flex-direction: column-reverse; align-items: stretch; }
+  .quick-session .new-side .step-bar-row .btn { width: 100%; justify-content: center; margin-left: 0; }
+  .quick-session .new-side .step-bar-row .btn-primary { min-width: 0; }
+}
+/* Destination: the document name wraps; "Change" stays whole at the end. */
+.quick-session .destination-options > summary { display: flex; align-items: baseline; gap: 0.75rem; }
+.quick-session .destination-options > summary .summary-action { margin-left: auto; flex: none; white-space: nowrap; }
+
+/* Display preferences from Settings (kept in this browser, applied before paint). */
+html[data-text="large"] { font-size: 112.5%; }
+html[data-text="xl"] { font-size: 125%; }
+html[data-contrast="more"] { --border: var(--muted); --border-strong: var(--text); --muted: var(--text-2); }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  transition: none !important; animation: none !important; scroll-behavior: auto !important;
+}
+
+/* Settings: switches with a title and a one-line explanation; segmented choices; shortcut list. */
+.setting-stack { gap: 1.1rem; }
+.setting-switch { align-items: flex-start; }
+.setting-switch > span strong { display: block; color: var(--text); font-weight: 600; margin-bottom: 0.1rem; }
+.setting-switch > span { color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+#defaults .setting-switch { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.setting-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
+.setting-choice .segmented { margin-top: 0.4rem; }
+.setting-choice .hint { margin-top: 0.4rem; }
+.shortcut-list { display: grid; gap: 0.5rem; margin: 0; }
+.shortcut-list > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
+.shortcut-list dt { white-space: nowrap; }
+.shortcut-list dd { margin: 0; color: var(--text-2); text-align: right; }
+kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); font: 600 0.8125rem/1.4 var(--font-sans, inherit); text-align: center; color: var(--text); }
+.connected-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.connected-list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 12px; }
+.connected-list svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.connected-list span { display: grid; font-size: 0.875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.connected-list strong { color: var(--text); }
