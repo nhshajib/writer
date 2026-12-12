@@ -127,7 +127,6 @@ export function replanPaused(
       Date.parse(row.session_started_at) + row.schedule_shift_seconds * 1000 +
         Math.max(projectedLast, schedule[schedule.length - 1]),
     ).toISOString(),
-    interval_seconds: Math.round((plan.stats?.median_gap_ms ?? 0) / 1000),
     insertion_unit: request.unit,
     pacing: plan.pacing,
     timing_mode: plan.pacing!.timing,

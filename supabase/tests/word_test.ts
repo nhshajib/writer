@@ -18,7 +18,7 @@ class FakeWord implements WordHost {
   readParagraphs() {
     return Promise.resolve([...this.paragraphs]);
   }
-  appendIf(check: (paragraphs: string[]) => boolean, lines: string[]) {
+  appendIf(check: (paragraphs: string[]) => boolean, lines: string[]): Promise<string[] | null> {
     this.batches++;
     if (!check([...this.paragraphs])) return Promise.resolve(null);
     this.duringNextAppend?.();
@@ -160,4 +160,40 @@ Deno.test("word: a session is bound to its own document", async () => {
   const report = await checkAccess(provider, DOC, "");
   assertEquals([report.ok, report.problem], [false, "not_found"]);
   assertEquals(word.paragraphs, ["Other"]);
+});
+
+Deno.test("word: parts that vanish from the document (Word closed without saving) pause instead of being skipped", async () => {
+  const text = Array.from({ length: 12 }, (_, i) => `Sentence ${i + 1}. `).join("");
+  const { clock, word, provider, store } = setup(text, [""], 30);
+  // Run until a few parts are in, then lose them as if Word was closed without saving.
+  await runWorker(store, provider, clock, T0 + 10 * 60_000);
+  const written = store.row.chunks_written;
+  assert(written > 0 && written < store.row.total_chunks);
+  word.paragraphs = [""];
+  await runWorker(store, provider, clock, T0 + 3 * 3600_000);
+  assertEquals(store.row.status, "paused");
+  assertEquals(store.row.attention, "document_changed");
+  assertEquals(store.row.chunks_written, written); // nothing more was counted
+  assertEquals(word.text(), ""); // and nothing was added after the gap
+});
+
+Deno.test("word: a write Word reports but did not keep is caught before the next part", async () => {
+  const text = Array.from({ length: 6 }, (_, i) => `Line ${i + 1}. `).join("");
+  const { clock, word, provider, store } = setup(text, [""], 10);
+  const original = word.appendIf.bind(word);
+  let dropped = false;
+  word.appendIf = async (check, lines) => {
+    const before = [...word.paragraphs];
+    const after = await original(check, lines);
+    if (!dropped && store.row.chunks_written === 2 && after) {
+      dropped = true;
+      word.paragraphs = before; // Word said OK, but the text is not in the file
+    }
+    return after;
+  };
+  await runWorker(store, provider, clock, T0 + 3 * 3600_000);
+  assert(dropped);
+  assertEquals(store.row.status, "paused");
+  assertEquals(store.row.attention, "document_changed");
+  assert(!word.text().includes("Line 4."));
 });

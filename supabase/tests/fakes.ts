@@ -251,6 +251,8 @@ export async function runWorker(
   doc: DocProvider,
   clock: Clock,
   until: number,
+  /** Mimics a claim that loads only part of the session (see the lighter claim migration). */
+  trim?: (row: Row, tick: number) => Row,
 ): Promise<Outcome[]> {
   const outcomes: Outcome[] = [];
   let tick = Math.ceil(clock.now / 60_000) * 60_000;
@@ -270,7 +272,7 @@ export async function runWorker(
       });
       try {
         outcomes.push(
-          await runSession(structuredClone(row), id, {
+          await runSession(trim ? trim(structuredClone(row), tick) : structuredClone(row), id, {
             provider: doc,
             store,
             now: () => clock.now,

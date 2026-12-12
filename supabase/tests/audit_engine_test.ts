@@ -150,3 +150,28 @@ Deno.test("audit 30: invalid execution ranges pause permanently instead of retry
   assertEquals(row.status, "paused");
   assertEquals(row.attention, "insert_rejected");
 });
+
+Deno.test("a claim that loads only the next parts still writes the whole session", async () => {
+  // Mirrors claim_due_worker_drips: parts up to the window end, source only at the end.
+  const windowed = (strict: boolean) => (row: ReturnType<typeof makeSession>, tick: number) => {
+    const due =
+      row.schedule.filter((ms) =>
+        Date.parse(row.session_started_at) + ms + row.schedule_shift_seconds * 1000 <= tick + 360_000
+      ).length;
+    const n = Math.min(row.total_chunks, Math.max(row.chunks_written + 1, strict ? 0 : due + 1));
+    return {
+      ...row,
+      chunks: row.chunks.slice(0, n),
+      source_chunks: n >= row.total_chunks ? row.source_chunks : null,
+    };
+  };
+  for (const strict of [false, true]) {
+    const clock = new Clock();
+    const text = Array.from({ length: 40 }, (_, i) => `Sentence number ${i + 1}. `).join("");
+    const store = new FakeStore(makeSession(text, { clock, minutes: 30 }), clock);
+    const doc = new FakeDoc(clock);
+    await runWorker(store, doc, clock, T0 + 3 * 3600_000, windowed(strict));
+    assertEquals(store.row.status, "completed");
+    assertEquals(doc.content, text);
+  }
+});

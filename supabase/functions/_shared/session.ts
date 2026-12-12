@@ -575,6 +575,16 @@ async function runSessionWindow(initial: SessionRow, lease: string, deps: Engine
       });
       return ok ? "waiting" : "lost";
     }
+    // The claim loads only the parts this run can reach. If a run ever gets
+    // past them, the next tick picks the session up with the following parts.
+    if (index >= row.chunks.length) {
+      const ok = await store.update(row.id, lease, {
+        next_run_at: iso(target),
+        lease_id: null,
+        schedule_shift_seconds: row.schedule_shift_seconds,
+      });
+      return ok ? "waiting" : "lost";
+    }
     // Leave it to a later tick only if one comes before it is due.
     const comingTick = (Math.floor(deps.now() / TICK_MS) + 1) * TICK_MS;
     // Release BEFORE the coming tick, including its jitter band. Keeping the

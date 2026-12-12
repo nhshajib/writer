@@ -80,7 +80,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /** Columns returned to clients (everything except the text and chunk array). */
 const DRIP_COLUMNS =
   "id, connection_id, provider, document_id, document_title, document_url, word_count, total_chunks, " +
-  "chunks_written, interval_seconds, duration_seconds, status, next_run_at, attempts, last_error, " +
+  "chunks_written, duration_seconds, status, next_run_at, attempts, last_error, " +
   "created_at, updated_at, completed_at, insertion_unit, mode, text_sha256, approved_at, schedule, " +
   "schedule_shift_seconds, session_started_at, paused_at, deadline_at, last_written_at, attention, pending_index, " +
   "timing_mode, pacing, breaks, retry_at, preflight_at, text_format, insert_target, work_window, access_expires_at, " +
@@ -622,8 +622,6 @@ async function startSession(
       insert_target: target,
       word_count: plan.words,
       total_chunks: plan.units.length,
-      // Kept for older clients: the typical gap between insertions.
-      interval_seconds: Math.round((plan.stats?.median_gap_ms ?? 0) / 1000),
       duration_seconds: Math.max(1, plan.duration_seconds),
       insertion_unit: input.unit,
       mode: input.mode,
