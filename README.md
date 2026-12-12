@@ -255,6 +255,7 @@ Edge Function secrets (Dashboard → Edge Functions → Secrets):
 | `EMAIL_FROM` | for email | sender, e.g. `TypeWit <noreply@typewit.com>` (needs a verified domain in Resend). Defaults to Resend's test sender, which only delivers to your own Resend account email. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | for browser notifications | a key pair from `npx web-push generate-vapid-keys`. Without them the Settings switch stays hidden. Never change the pair once people have subscribed, or their devices stop receiving. |
 | `VAPID_SUBJECT` | optional | contact for push services; defaults to `mailto:support@typewit.com` |
+| `ADMIN_ALERT_EMAIL` | optional | the site owner's address: each new sign-up is emailed there within about a minute (several in one minute come as one email), and pushed to that account's devices if it has browser notifications on. Unset: no alerts. |
 
 ## Connecting Google (to do)
 

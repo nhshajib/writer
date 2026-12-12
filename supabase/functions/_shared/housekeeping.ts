@@ -2,6 +2,7 @@ import { sendMarketingEmails, syncMarketingContacts } from "./marketing.ts";
 import { adminClient } from "./env.ts";
 import { expireFinishedSessions } from "./retention.ts";
 import { sendStartedEmails, sendWeeklySummaries } from "./settingsEmails.ts";
+import { sendSignupAlerts } from "./signupAlerts.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -36,6 +37,8 @@ export async function housekeeping(claimed: number, now = Date.now()): Promise<v
       const { warned, deleted } = await expireFinishedSessions(now);
       if (warned || deleted) console.log("typewit.session_retention", { warned, deleted });
     }
+    // Sign-up alerts for the owner, each tick (nothing happens unless ADMIN_ALERT_EMAIL is set).
+    await sendSignupAlerts().catch((e) => console.error("Sign-up alerts failed", e));
     // "Session started" emails each tick (cheap when there are none); weekly summaries hourly.
     await sendStartedEmails(now).catch((e) => console.error("Started emails failed", e));
     if (new Date(now).getUTCMinutes() === 23) {
