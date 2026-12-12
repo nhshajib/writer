@@ -68,7 +68,7 @@ test("Session defaults: document, mistakes and writing hours are saved", async (
   await expect.poll(() => sent).toMatchObject({ target: "ask", mistakes: "more", work_window: { start: "09:00", end: "17:00" } });
 });
 
-test("Browser notifications: hidden until set up, then this device can subscribe and send a test", async ({ page, context }) => {
+test("Browser notifications: hidden until set up, then this device can subscribe and send a test", async ({ page }) => {
   await page.goto("/app/settings/#notifications");
   await expect(page.getByRole("switch", { name: /Email me when a session finishes/ })).toBeVisible();
   await expect(page.getByRole("switch", { name: /Browser notifications/ })).toHaveCount(0);
@@ -83,13 +83,16 @@ test("Browser notifications: hidden until set up, then this device can subscribe
       : path.endsWith("/test") ? { sent: 1 } : { subscribed: path.endsWith("/subscribe") };
     await route.fulfill({ json: body, headers: cors });
   });
-  await context.grantPermissions(["notifications"]);
-  // Headless Chromium has no push service, so stand in for the browser's subscription.
+  // Browser builds differ in push support, so stand in for the browser's push APIs.
   await page.addInitScript(() => {
+    const keys = { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" };
     let current: unknown = null;
-    const fake = { endpoint: "https://fcm.googleapis.com/fcm/send/e2e", toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/e2e", keys: { p256dh: "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", auth: "tBHItJI5svbpez7KI4CCXg" } }), unsubscribe: async () => { current = null; return true; } };
-    PushManager.prototype.subscribe = async function () { current = fake; return fake as unknown as PushSubscription; };
-    PushManager.prototype.getSubscription = async function () { return current as PushSubscription | null; };
+    const fake = { endpoint: "https://fcm.googleapis.com/fcm/send/e2e", toJSON: () => ({ endpoint: "https://fcm.googleapis.com/fcm/send/e2e", keys }), unsubscribe: async () => { current = null; return true; } };
+    const pushManager = { subscribe: async () => { current = fake; return fake; }, getSubscription: async () => current };
+    const registration = { pushManager };
+    Object.defineProperty(window, "PushManager", { configurable: true, value: function PushManager() {} });
+    Object.defineProperty(window, "Notification", { configurable: true, value: Object.assign(function Notification() {}, { permission: "default", requestPermission: async () => "granted" }) });
+    Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { register: async () => registration, ready: Promise.resolve(registration), getRegistration: async () => (current ? registration : undefined) } });
   });
   await page.reload();
   const toggle = page.getByRole("switch", { name: /Browser notifications on this device/ });
