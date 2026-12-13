@@ -704,7 +704,7 @@ Not tested live:
 
 ## Public-site SEO
 
-Production is **Netlify at https://typewit.com**. Vercel is a test deployment and is always `noindex`, including its production alias. Netlify deploy previews and branch deployments are also excluded. Public canonicals always point to typewit.com; authentication, dashboard, legacy account and Word add-in routes stay out of the sitemap and carry noindex rules.
+Production is **Netlify at https://typewit.com**. Vercel is a test deployment and is `noindex`, including its production alias, unless `NEXT_PUBLIC_ALLOW_INDEXING=true` is set on the Vercel project's Production environment (only on the day typewit.com moves to Vercel). Netlify deploy previews and branch deployments are also excluded. Public canonicals always point to typewit.com; authentication, dashboard, legacy account and Word add-in routes stay out of the sitemap and carry noindex rules.
 
 `web/netlify.toml` sets the production canonical URL, preview safeguards, private-route robot headers and the www-to-apex redirect. Keep `NEXT_PUBLIC_NOINDEX=true` and `NEXT_PUBLIC_ALLOW_INDEXING=false` out of the main production context unless intentionally pausing indexing. `NEXT_PUBLIC_ALLOW_INDEXING=true` never overrides test-host safeguards.
 

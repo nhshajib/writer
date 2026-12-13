@@ -4,8 +4,9 @@ export function allowIndexing(env: {
   NEXT_PUBLIC_NOINDEX?: string; NEXT_PUBLIC_ALLOW_INDEXING?: string;
 }): boolean {
   if (env.NEXT_PUBLIC_NOINDEX === "true" || env.NEXT_PUBLIC_ALLOW_INDEXING === "false") return false;
-  // typewit.com is hosted on Netlify. Every Vercel deployment is a test copy.
-  if (env.VERCEL || env.VERCEL_ENV) return false;
+  // Vercel builds are test copies unless the production project opts in when typewit.com moves there
+  // (NEXT_PUBLIC_ALLOW_INDEXING=true on Production only). Previews never index.
+  if (env.VERCEL || env.VERCEL_ENV) return env.VERCEL_ENV === "production" && env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
   if (env.CONTEXT) return env.CONTEXT === "production";
   return env.NODE_ENV !== "development";
 }

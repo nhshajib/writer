@@ -13,7 +13,10 @@ const cases = [
   [{ VERCEL: '1' }, false],
   [{ VERCEL_ENV: 'production', NEXT_PUBLIC_NOINDEX: 'true' }, false],
   [{ VERCEL_ENV: 'production', NEXT_PUBLIC_ALLOW_INDEXING: 'false' }, false],
-  [{ VERCEL_ENV: 'production', NEXT_PUBLIC_ALLOW_INDEXING: 'true' }, false],
+  // Opt-in for when typewit.com moves to Vercel: production only, never previews.
+  [{ VERCEL_ENV: 'production', NEXT_PUBLIC_ALLOW_INDEXING: 'true' }, true],
+  [{ VERCEL: '1', VERCEL_ENV: 'production', NEXT_PUBLIC_ALLOW_INDEXING: 'true' }, true],
+  [{ VERCEL: '1', VERCEL_ENV: 'production', NEXT_PUBLIC_ALLOW_INDEXING: 'true', NEXT_PUBLIC_NOINDEX: 'true' }, false],
   [{ NETLIFY: 'true', CONTEXT: 'production' }, true],
   [{ NETLIFY: 'true', CONTEXT: 'production', NEXT_PUBLIC_NOINDEX: 'true' }, false],
   [{ NETLIFY: 'true', CONTEXT: 'production', NEXT_PUBLIC_ALLOW_INDEXING: 'false' }, false],
