@@ -53,6 +53,7 @@ export type Attention =
   | "confirm_last_part"
   | "reconnect"
   | "document_unavailable"
+  | "heading_missing"
   | "unreachable"
   | "insert_rejected"
   | "not_editable"
@@ -199,7 +200,7 @@ export const STATE_LABEL: Record<SessionState, string> = {
 export const ACTIVITY_LABEL: Record<Activity, string> = {
   entering: "Entering text",
   waiting: "Waiting for the next part",
-  on_break: "On a planned break",
+  on_break: "Running: short natural pause",
   paused: "Paused",
   recovering: "Recovering: checking the document before continuing",
   done: "Nothing more will be entered",
@@ -236,6 +237,7 @@ export const UNIT_LABEL: Record<InsertionUnit, { one: string; many: string; titl
 };
 
 export const ATTENTION_TITLE: Record<Attention, string> = {
+  heading_missing: "The heading can't be found",
   access_expired: "Day Pass expired",
   document_changed: "The end of the document changed",
   confirm_last_part: "Check the last part",

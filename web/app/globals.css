@@ -3947,3 +3947,24 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; border: 1p
   .admin-dl { grid-template-columns: 1fr; gap: 0.15rem; }
   .admin-dl dd { margin-bottom: 0.5rem; }
 }
+
+/* Where a paused session stopped */
+.pause-point { margin-top: 1rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: var(--radius, 10px); background: var(--surface); }
+.pause-point-title { font-size: 0.95rem; font-weight: 600; margin: 0 0 0.5rem; }
+.pause-point-text { margin: 0 0 0.5rem; font-size: 0.95rem; line-height: 1.6; overflow-wrap: anywhere; }
+.pause-point-done { color: var(--text); }
+.pause-point-next { color: var(--muted); }
+.pause-point-mark { display: inline-block; width: 2px; height: 1.15em; margin: 0 3px -0.2em; background: var(--accent); border-radius: 1px; vertical-align: baseline; }
+
+/* New session is a focused flow on phones (no tab bar): give it an iOS-style way back to Home. */
+.focused-cancel { display: none; }
+@media (max-width: 767px) {
+  .app-top[data-focused] .top-brand { display: none !important; }
+  .app-top[data-focused] .focused-cancel {
+    display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px 0 2px;
+    color: var(--accent); font-weight: 600; font-size: 1rem; text-decoration: none; border-radius: var(--r);
+  }
+  .app-top[data-focused] .focused-cancel svg { width: 22px; height: 22px; transform: rotate(180deg); }
+  .app-top[data-focused] .focused-cancel:active { opacity: 0.55; }
+  .app-top[data-focused] .app-mobile-title { visibility: visible; transform: none; text-align: center; }
+}

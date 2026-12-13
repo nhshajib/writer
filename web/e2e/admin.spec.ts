@@ -1,3 +1,4 @@
+import { ADMIN_PATH } from "../lib/admin";
 import { expect, test } from "@playwright/test";
 
 const SESSION = {
@@ -16,8 +17,8 @@ test.beforeEach(async ({ page, request }) => {
 
 test("non-admins see a missing page, and nothing links to admin", async ({ page }) => {
   await page.goto("/app/");
-  await expect(page.locator('a[href*="/app/admin"]')).toHaveCount(0);
-  await page.goto("/app/admin/");
+  await expect(page.locator('a[href*="/app/lantern-89e4ae86"]')).toHaveCount(0);
+  await page.goto(ADMIN_PATH);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(page.getByText("Revenue")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -25,7 +26,7 @@ test("non-admins see a missing page, and nothing links to admin", async ({ page 
 
 test("admins see the overview, filter users, open one and see sessions", async ({ page, request }) => {
   await request.post("/__test/admin", { data: { admin: true } });
-  await page.goto("/app/admin/");
+  await page.goto(ADMIN_PATH);
   await expect(page.getByRole("heading", { name: "Admin", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "From sign-up to paid" })).toBeVisible();
   await expect(page.getByText("0 monthly · 1 yearly")).toBeVisible();
@@ -50,7 +51,7 @@ test("admins see the overview, filter users, open one and see sessions", async (
   await expect(page.getByRole("cell", { name: /Essay draft/ })).toBeVisible();
   await page.getByRole("button", { name: /All users/ }).click();
 
-  await page.goto("/app/admin/?tab=sessions");
+  await page.goto(ADMIN_PATH + "?tab=sessions");
   await expect(page.getByRole("cell", { name: /Essay draft/ })).toBeVisible();
   await expect(page.getByText("Typing", { exact: true })).toBeVisible();
 });
@@ -58,7 +59,7 @@ test("admins see the overview, filter users, open one and see sessions", async (
 test("admin works on a phone without sideways page scrolling", async ({ page, request }) => {
   await request.post("/__test/admin", { data: { admin: true } });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/app/admin/");
+  await page.goto(ADMIN_PATH);
   await expect(page.getByRole("heading", { name: "From sign-up to paid" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);

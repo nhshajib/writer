@@ -10,12 +10,12 @@ export function MarketingFrame({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   useEffect(() => {
     if (!home) return;
+    // Old homepage anchors that now live on their own pages. #how, #pricing and
+    // #questions are real sections on the homepage again.
     const follow = () => {
       const target: Record<string, string> = {
-        "#how": "/how-it-works/",
         "#features": "/how-it-works/#features",
-        "#faq": "/faq/",
-        "#pricing": "/pricing/",
+        "#faq": "#questions",
       };
       const next = target[window.location.hash];
       if (next) router.replace(next);
@@ -24,12 +24,14 @@ export function MarketingFrame({ children }: { children: React.ReactNode }) {
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, [home, router]);
+  // The homepage brings its own header, main and footer.
+  if (home) return <>{children}</>;
   return (
-    <div className={home ? "home-backdrop" : "marketing-shell"}>
-      <div className={home ? "home-frame" : "marketing-frame"}>
+    <div className="marketing-shell">
+      <div className="marketing-frame">
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
-        <Footer compact={home} />
+        <Footer />
       </div>
     </div>
   );

@@ -173,11 +173,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="app-body" inert={open}>
-          <header className="app-top">
+          <header className="app-top" data-focused={focused || undefined}>
             <button ref={menuButton} type="button" className="icon-btn menu-btn" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
               <Icon.menu /><span className="sr-only">Open menu</span>
             </button>
             <Link href="/app" className="brand top-brand"><Logo /><span className="sr-only">TypeWit home</span></Link>
+            {focused && <Link href="/app" className="focused-cancel"><Icon.chevronRight /><span>Home</span></Link>}
             <span className="app-mobile-title" aria-hidden="true">{mobileTitle}</span>
             <CommandPalette />
             <div className="top-actions">

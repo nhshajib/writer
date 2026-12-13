@@ -1,4 +1,7 @@
-// Types and formatting for the private admin dashboard (app/app/admin). Data comes from the
+/** The private dashboard's address. Not linked anywhere; access is still decided by the server. */
+export const ADMIN_PATH = "/app/lantern-89e4ae86/";
+
+// Types and formatting for the private admin dashboard (app/app/lantern-89e4ae86). Data comes from the
 // `admin` Edge Function, which answers only accounts listed in public.admins.
 
 export type PlanLabel = "free" | "day_pass" | "trial" | "pro" | "past_due" | "canceled";

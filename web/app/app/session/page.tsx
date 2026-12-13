@@ -35,6 +35,7 @@ import {
 } from "@/lib/types";
 import { useRequireSession } from "@/lib/useRequireSession";
 import { describe, type Detail, num, str } from "@/lib/sessionLog";
+import { PausePoint } from "@/components/app/PausePoint";
 
 const ACTIVE = new Set(["scheduled", "running"]);
 const MILESTONE = 10;
@@ -398,12 +399,12 @@ function SessionView() {
                   <span className="sr-only">Current activity: </span>
                   <strong>{progress.temporary_edit_active ? "Automated simulated drafting active" : progress.current_break?.kind === "block" && activity === "on_break" ? "Scheduled break" : ACTIVITY_LABEL[activity]}</strong>
                   {progress.temporary_edit_active && <span className="muted">A temporary edit is awaiting correction. Pausing or stopping can leave it in the document.</span>}
-                  {activity === "on_break" && progress.current_break && <span className="muted">{progress.current_break.kind === "block" ? "resumes " : "until "}{when(progress.current_break.end, true)}</span>}
+                  {activity === "on_break" && progress.current_break && <span className="muted">{progress.current_break.kind === "block" ? `writing again at ${when(progress.current_break.end, true)}` : "A planned pause so the typing looks natural. The session is still running; nothing to resume."}</span>}
                   {activity === "waiting" && progress.next_chunk_at && <span className={countdown !== null ? "sr-only" : "muted"}>next part at {when(progress.next_chunk_at, true)}</span>}
                 </p>
                 {progress.next_chunk_at && countdown !== null && (
                   <p className="countdown" aria-hidden="true">
-                    {activity === "on_break" ? "Back from break" : (progress.edits_total ?? progress.chunks_total) !== progress.chunks_total ? "Next automated edit planned" : `Part ${progress.chunks_written + 1} planned`} {countdown === 0 ? "any moment" : <>in <strong>{clock(countdown)}</strong></>}
+                    {activity === "on_break" ? (progress.current_break?.kind === "block" ? "Writing again" : "Next part") : (progress.edits_total ?? progress.chunks_total) !== progress.chunks_total ? "Next automated edit planned" : `Part ${progress.chunks_written + 1} planned`} {countdown === 0 ? "any moment" : <>in <strong>{clock(countdown)}</strong></>}
                   </p>
                 )}
                 <div className="progress lg" role="progressbar" aria-label="Text confirmed in the document" aria-valuemin={0} aria-valuemax={100}
@@ -416,6 +417,10 @@ function SessionView() {
                       ? <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => control("pause")} disabled={busy}><Icon.pause /> Pause</button>
                       : <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => control("resume")} disabled={busy || editing}><Icon.play /> Resume</button>}
                   </div>
+                )}
+                {paused && !attention && (
+                  <PausePoint written={progress.written_text ?? ""} remaining={progress.remaining_text ?? ""} percent={progress.percent}
+                    wordsWritten={progress.words_written} wordsTotal={progress.words_total} pausedAt={drip.paused_at ?? null} />
                 )}
                 <dl className="hero-facts">
                   <div><dt>Parts entered</dt><dd>{progress.chunks_written} <small>/ {progress.chunks_total} {unit.many}</small></dd></div>

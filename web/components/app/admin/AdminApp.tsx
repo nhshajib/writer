@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { ApiError, api } from "@/lib/api";
 import {
+  ADMIN_PATH,
   ACTIVE_FILTERS, type AdminOverview, type AdminSession, type AdminUserDetail, type AdminUserRow, ago, dateTime,
   money, num, pct, PLAN_FILTERS, planBadge, providerLabel, shortDate, SORTS, toCsv,
 } from "@/lib/admin";
@@ -36,7 +37,7 @@ export function AdminApp() {
     const t = next.tab ?? tab;
     if (t !== "overview") q.set("tab", t);
     if (next.user) q.set("user", next.user);
-    router.push(`/app/admin/${q.size ? `?${q}` : ""}`);
+    router.push(`${ADMIN_PATH}${q.size ? `?${q}` : ""}`);
   }, [router, tab]);
 
   if (access === "checking") return <p className="muted" role="status">Loading…</p>;
