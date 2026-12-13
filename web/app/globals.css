@@ -3897,3 +3897,53 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; border: 1p
 /* Browser notifications switch in Settings › Notifications */
 .browser-notifications { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 12px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
 .browser-notifications .setting-switch { flex: 1 1 280px; }
+
+/* Admin dashboard (private, /app/admin/) */
+.admin-tabs { margin-bottom: 1.25rem; max-width: 420px; }
+.admin-refresh { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; margin-bottom: 0.75rem; }
+.admin-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 1rem; }
+.admin-grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.admin-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; margin-top: 0.75rem; }
+.admin-stats-wide { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.admin-stat dt { font-size: 0.8125rem; color: var(--muted); }
+.admin-stat dd { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 0.15rem; }
+.admin-stat dd small { display: block; font-size: 0.75rem; font-weight: 500; letter-spacing: 0; color: var(--muted); margin-top: 0.15rem; }
+.admin-funnel { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.admin-funnel li { display: grid; grid-template-columns: minmax(130px, 1.2fr) 2fr auto; align-items: center; gap: 0.75rem; font-size: 0.875rem; }
+.admin-funnel-bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+.admin-funnel-bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.admin-funnel-num { font-variant-numeric: tabular-nums; text-align: right; min-width: 5.5em; }
+.admin-bars { margin: 0.75rem 0 1rem; }
+.admin-bars figcaption { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.875rem; margin-bottom: 0.4rem; }
+.admin-bars-plot { display: flex; align-items: flex-end; gap: 2px; height: 72px; border-bottom: 1px solid var(--border); }
+.admin-bars-plot span { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-width: 2px; }
+.admin-bars-plot span[data-zero] { background: var(--border); }
+.admin-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+.admin-filters select { width: auto; }
+.admin-search { flex: 1 1 240px; }
+.admin-table td, .admin-table th { white-space: nowrap; }
+.admin-table td:first-child { white-space: normal; min-width: 220px; }
+.admin-email { font-weight: 600; text-align: left; min-height: 0; padding: 0; }
+.admin-yes { color: var(--green); font-weight: 600; }
+.admin-pager { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.admin-back { display: inline-flex; align-items: center; gap: 0.25rem; margin-bottom: 0.75rem; }
+.admin-back svg { transform: rotate(180deg); }
+.admin-user-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.admin-user-head h2 { font-size: 1.375rem; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.admin-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; font-size: 0.875rem; margin-top: 0.75rem; }
+.admin-dl dt { color: var(--muted); }
+.admin-dl dd { margin: 0; overflow-wrap: anywhere; }
+.admin-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; }
+.admin-strip { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; margin: 1rem 0 0.4rem; }
+.admin-strip span { aspect-ratio: 1; border-radius: 2px; background: var(--surface-2); }
+.admin-strip span[data-words] { background: var(--accent-line); }
+.admin-strip span[data-on] { background: var(--accent); }
+.admin-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.admin-list li { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: 0.875rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+.admin-missing { text-align: center; padding: 4rem 1rem; display: grid; gap: 0.75rem; justify-items: center; }
+@media (max-width: 640px) {
+  .admin-funnel li { grid-template-columns: 1fr auto; }
+  .admin-funnel-bar { grid-column: 1 / -1; grid-row: 2; }
+  .admin-dl { grid-template-columns: 1fr; gap: 0.15rem; }
+  .admin-dl dd { margin-bottom: 0.5rem; }
+}

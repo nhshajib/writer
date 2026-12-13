@@ -59,6 +59,8 @@ Deno.test("real routes parse blocks, enforce Day Pass expiry and preview paused 
           agreed_terms_version: CURRENT_TERMS_VERSION,
           day_pass_expires_at: passHours === null ? null : new Date(now + passHours * 3600000).toISOString(),
           eligibility_blocked_at: null,
+          // Seen a moment ago, so the request doesn't also record activity.
+          last_seen_at: new Date().toISOString(),
         });
       }
       if (url.pathname.endsWith("/rpc/hit_rate_limit")) return Response.json(true);

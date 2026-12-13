@@ -147,6 +147,24 @@ export interface CustomerSubscription {
   customer?: string;
   trial_end?: number | null;
   metadata?: { user_id?: string };
+  cancel_at_period_end?: boolean;
+  current_period_end?: number | null;
+  items?: { data?: { current_period_end?: number | null; price?: { recurring?: { interval?: string } | null } }[] };
+}
+
+/** "month" or "year" for a subscription, and when its current period ends (seconds), if Stripe says. */
+export function subscriptionTerms(s: CustomerSubscription | null): {
+  interval: string | null;
+  periodEnd: number | null;
+  cancelAtPeriodEnd: boolean | null;
+} {
+  const item = s?.items?.data?.[0];
+  const interval = item?.price?.recurring?.interval;
+  return {
+    interval: interval === "month" || interval === "year" ? interval : null,
+    periodEnd: item?.current_period_end ?? s?.current_period_end ?? null,
+    cancelAtPeriodEnd: s ? Boolean(s.cancel_at_period_end) : null,
+  };
 }
 export function subscriptionHasNotEnded(status: string | null | undefined): boolean {
   return Boolean(status && status !== "canceled" && status !== "incomplete_expired");

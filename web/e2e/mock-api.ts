@@ -133,6 +133,7 @@ function planFrom(body: Record<string, unknown>, seed: number) {
 
 let profileChanges: Record<string, unknown> = {};
 let billingRepriced = false;
+let isAdmin = false;
 const notifications: { id: string; drip_id: string; kind: string; title: string; body: string; read_at: string | null; created_at: string }[] = [];
 
 const MOCK_USER = {
@@ -223,6 +224,69 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
     if (!ok || d.writing_blocks !== undefined && validateWritingBlocks(d.writing_blocks)) return send(res, 400, { message: "Those defaults aren't supported." });
     profileChanges.session_defaults = d;
     return send(res, 200, d);
+  }
+  // Private admin API: "Not found" unless /__test/admin made this account an admin.
+  if (path.startsWith("/functions/v1/admin/")) {
+    if (!isAdmin) return send(res, 404, { error: "Not found." });
+    const route = path.slice("/functions/v1/admin/".length);
+    const day = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    const users = [
+      { id: "11111111-1111-4111-8111-111111111111", email: "payer@example.com", provider: "google", created_at: new Date(Date.now() - 20 * 86400000).toISOString(),
+        last_sign_in_at: new Date(Date.now() - 3600000).toISOString(), last_seen_at: new Date(Date.now() - 600000).toISOString(), label: "pro",
+        subscription_interval: "year", subscription_cancel_at_period_end: false, day_pass_expires_at: null, country: "US", marketing_opt_in: true,
+        sessions_started: 12, sessions_finished: 10, words_written_total: 18400, used_today: true, days_7: 5, days_30: 14, words_30d: 9200 },
+      { id: "22222222-2222-4222-8222-222222222222", email: "newbie@example.com", provider: "email", created_at: new Date(Date.now() - 86400000).toISOString(),
+        last_sign_in_at: new Date(Date.now() - 86400000).toISOString(), last_seen_at: null, label: "free", subscription_interval: null,
+        subscription_cancel_at_period_end: null, day_pass_expires_at: null, country: null, marketing_opt_in: false, sessions_started: 0,
+        sessions_finished: 0, words_written_total: 0, used_today: false, days_7: 1, days_30: 1, words_30d: 0 },
+    ];
+    if (route === "me") return send(res, 200, { admin: true });
+    if (route === "overview") {
+      return send(res, 200, {
+        generated_at: new Date().toISOString(),
+        users: { total: 2, new_today: 0, new_7d: 1, new_30d: 2 },
+        active: { today: 1, d7: 2, d30: 2, typed_today: 1, words_today: 640, words_30d: 9200 },
+        plans: { free: 1, canceled: 0, day_pass: 0, trial: 0, pro: 1, pro_monthly: 0, pro_yearly: 1, past_due: 0, cancelling: 0 },
+        revenue: { mrr_estimate: 5, day_passes_30d: 2, day_pass_revenue_30d: 7.98, trials_started: 1, trials_converted: 1 },
+        sessions: { running: 1, paused: 0, needs_attention: 0, failed_7d: 0, late: 0 },
+        worker: { last_tick_at: new Date().toISOString(), last_cleanup_at: new Date().toISOString() },
+        funnel: { signed_up: 2, connected: 1, started: 1, finished: 1, checkout: 1, paid: 1 },
+        marketing_opt_in: 1,
+        series: Array.from({ length: 30 }, (_, i) => ({ day: day(29 - i), signups: i % 7 === 0 ? 1 : 0, active: i % 3, words: i * 10 })),
+      });
+    }
+    if (route === "users") {
+      const search = new URL(req.url ?? "/", "http://localhost").searchParams;
+      const q = (search.get("q") ?? "").toLowerCase();
+      const plan = search.get("plan") ?? "all";
+      const rows = users.filter((u) => (!q || u.email.includes(q)) && (plan === "all" || (plan === "paying" ? u.label !== "free" : u.label === plan)));
+      return send(res, 200, { total: rows.length, rows });
+    }
+    if (route.startsWith("users/")) {
+      const u = users.find((x) => x.id === route.slice(6));
+      if (!u) return send(res, 404, { error: "No account with that ID." });
+      return send(res, 200, {
+        user: { id: u.id, email: u.email, provider: u.provider, created_at: u.created_at, last_sign_in_at: u.last_sign_in_at, email_confirmed_at: u.created_at },
+        profile: { label: u.label, subscription_status: u.label === "pro" ? "active" : null, subscription_interval: u.subscription_interval,
+          subscription_period_end: u.label === "pro" ? new Date(Date.now() + 200 * 86400000).toISOString() : null, subscription_cancel_at_period_end: false,
+          stripe_customer_id: u.label === "pro" ? "cus_test123" : null, day_pass_expires_at: null, last_seen_at: u.last_seen_at, country: u.country,
+          time_zone: "America/New_York", marketing_opt_in: u.marketing_opt_in, words_used_today: 640, sessions_started: u.sessions_started,
+          sessions_finished: u.sessions_finished, words_written_total: u.words_written_total, first_session_at: u.created_at, first_finished_at: null,
+          agreed_terms_at: u.created_at, eligibility_blocked: false },
+        connections: [{ provider: "google", account_email: u.email, created_at: u.created_at }],
+        sessions: [{ id: "s1", document_title: "Essay draft", provider: "google", status: "running", attention: null, word_count: 1200, chunks_written: 30,
+          total_chunks: 100, mode: "natural", created_at: new Date().toISOString(), completed_at: null, deadline_at: null, last_error: null }],
+        notifications: [{ kind: "completed", title: "Your session finished", created_at: new Date().toISOString(), email_sent_at: new Date().toISOString(), read_at: null }],
+        activity: [{ day: day(0), active: true, words: 640 }, { day: day(2), active: true, words: 0 }],
+        day_passes: [], trial_claimed_at: u.created_at,
+      });
+    }
+    if (route === "sessions") {
+      return send(res, 200, { rows: [{ id: "s1", user_id: users[0].id, email: users[0].email, document_title: "Essay draft", provider: "google",
+        status: "running", attention: null, word_count: 1200, chunks_written: 30, total_chunks: 100, mode: "natural",
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString(), completed_at: null, deadline_at: null, last_error: null }] });
+    }
+    return send(res, 404, { error: "Not found." });
   }
   // Marketing consent, adults only, like set_marketing_consent.
   if (path === "/rest/v1/rpc/set_marketing_consent") {
@@ -571,6 +635,10 @@ function engine(res: ServerResponse, row: Row, body: Record<string, unknown>) {
 async function testHook(req: IncomingMessage, res: ServerResponse, path: string) {
   const body = await readBody(req);
   if (path === "/__test/requests") return send(res, 200, { requests });
+  if (path === "/__test/admin") {
+    isAdmin = Boolean(body.admin);
+    return send(res, 200, {});
+  }
   if (path === "/__test/reset") {
     drips.clear();
     events.clear();
@@ -578,6 +646,7 @@ async function testHook(req: IncomingMessage, res: ServerResponse, path: string)
     profileChanges = {};
     MOCK_USER.email = DEFAULT_MOCK_EMAIL;
     billingRepriced = false;
+    isAdmin = false;
     notifications.length = 0;
     return send(res, 200, {});
   }

@@ -4,6 +4,7 @@ import {
   customerSubscriptions,
   planForSubscriptionStatus,
   preferredSubscription,
+  subscriptionTerms,
 } from "./stripe.ts";
 
 /** All writers use the same generation and customer guard, including recovery. */
@@ -33,10 +34,14 @@ export async function syncCustomerBilling(input: {
   );
   const current = preferredSubscription(subscriptions);
   const status = current?.status ?? "canceled";
+  const terms = subscriptionTerms(current);
   const update = db.from("profiles").update({
     subscription_status: status,
     plan: planForSubscriptionStatus(status),
     stripe_customer_id: input.customer,
+    subscription_interval: terms.interval,
+    subscription_period_end: terms.periodEnd ? new Date(terms.periodEnd * 1000).toISOString() : null,
+    subscription_cancel_at_period_end: terms.cancelAtPeriodEnd,
     // Legacy column also records recovery observations; ordering uses generation.
     stripe_event_at: new Date(input.observedAt ?? Date.now()).toISOString(),
   }).eq("user_id", input.owner).eq("stripe_sync_generation", generation);
