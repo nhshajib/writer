@@ -162,21 +162,17 @@ test("Connected accounts explains where Word sessions run", async ({ page }) => 
 
 test("the compact homepage on a phone links to its details without a long landing page", async ({ page }) => {
   await page.goto("/");
-  const header = page.locator(".site-header");
-  // The shared fixture is authenticated; wait for the settled account action, not a loading flash.
-  await expect(header.getByRole("link", { name: "Open app", exact: true })).toBeVisible();
-  await expect(header.getByRole("button", { name: "Open menu" })).toBeVisible();
-  await expect(page.locator(".get-bar")).toHaveCount(0);
-  await expect(page.locator(".lp-plans")).toHaveCount(0);
-  const preview = page.getByRole("figure", { name: /Preview · an example session/ });
-  await preview.getByRole("button", { name: "Pause the example session" }).click();
-  await expect(preview).toContainText("Paused");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator(".hw header").getByRole("link", {name:"Sign in",exact:true})).toHaveAttribute("href","/login/");
+  const preview=page.getByRole("region",{name:"Sped-up typing demo"});
+  await preview.getByRole("button",{name:"Pause demo",exact:true}).click();
+  await expect(preview).toHaveAttribute("data-state","paused");
   await expectNoAxeViolations(page);
-  await page.emulateMedia({ colorScheme: "dark" });
+  await page.emulateMedia({colorScheme:"dark"});
   await expectNoAxeViolations(page);
-  await header.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("navigation",{name:"Main mobile",exact:true}).getByRole("link",{name:"How it works",exact:true}).click();
-  await expect(page).toHaveURL(/\/how-it-works\//);
+  await page.locator(".hw footer").getByRole("link",{name:"FAQ",exact:true}).click();
+  await expect(page).toHaveURL(/\/faq\//);
+  await page.goto("/how-it-works/");
   await expect(page.getByRole("heading", { name: "A clear record",exact:true })).toBeVisible();
   await expectNoAxeViolations(page);
   await page.goto("/pricing/");

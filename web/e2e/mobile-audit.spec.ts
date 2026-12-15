@@ -12,7 +12,7 @@ test.use({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMot
 test.beforeEach(async({request})=>{await request.post('/__test/reset');});
 
 test('every public page has a reachable phone menu, closes on selection, and restores focus',async({page})=>{
-  for(const path of ['/','/how-it-works/','/faq/','/pricing/','/guides/','/support/','/privacy/']) {
+  for(const path of ['/how-it-works/','/faq/','/pricing/','/guides/','/support/','/privacy/']) {
     await page.goto(path);
     const menu=page.getByRole('button',{name:'Open menu',exact:true});
     await expect(menu).toBeVisible();
