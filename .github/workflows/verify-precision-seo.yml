@@ -1,0 +1,66 @@
+name: Verify precision SEO edit
+on:
+  push:
+    branches: [verify-seo-longtail-2026-12-15]
+permissions:
+  contents: read
+jobs:
+  precision-check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci
+      NEXT_PUBLIC_SITE_URL: https://typewit.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8954431f4cdd6d157aa8c49a30f035414c440c49
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm run seo:check
+      - name: Verify exported questions, sitemap date and unchanged content
+        run: |
+          node --experimental-transform-types --no-warnings --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFile, writeFile } from "node:fs/promises";
+          import { execFileSync } from "node:child_process";
+          import { GUIDES } from "./lib/search-content.ts";
+          const beforeText = execFileSync("git", ["show", "1da00c8b83101a302740c3eb56611aee63bb0f26:web/lib/search-content.ts"], {encoding:"utf8"});
+          await writeFile("/tmp/typewit-baseline-guides.ts", beforeText);
+          const { GUIDES: before } = await import("file:///tmp/typewit-baseline-guides.ts");
+          const slug = "paste-text-keep-formatting-google-docs";
+          const old = before.find(g => g.slug === slug), current = GUIDES.find(g => g.slug === slug);
+          const questions = ["How do you paste something into Google Docs without losing formatting?","How do you paste in Google Docs to match the formatting?","How do you copy and paste in Google Docs without changing the format?"];
+          const answers = ["Copy from the formatted original and use normal Paste: Ctrl+V on Windows or ChromeOS, Command+V on Mac. Do not add Shift, and do not copy through a plain-text editor first, because plain text has no headings or highlights left to recover.","Use Paste without formatting: Ctrl+Shift+V on Windows or ChromeOS, Command+Shift+V on Mac, or Edit > Paste without formatting. The words then take the style of the paragraph you paste into, which also removes the source’s bold and headings.","Decide which format you want to keep. Normal Paste keeps the source document’s formatting; Paste without formatting matches the document you are pasting into, so the two shortcuts are opposite choices."];
+          assert.equal(current.updated, "2026-12-15");
+          assert.deepEqual(current.sections[0], {heading:"Quick answers",paragraphs:questions.flatMap((q,i)=>[q,answers[i]])});
+          assert.deepEqual(current.sections.slice(1), old.sections);
+          const {updated: ignoredOld,sections: oldSections,...oldRest} = old;
+          const {updated: ignoredNew,sections: newSections,...newRest} = current;
+          assert.deepEqual(newRest, oldRest);
+          assert.deepEqual(GUIDES.filter(g=>g.slug!==slug), before.filter(g=>g.slug!==slug));
+          const changed = execFileSync("git", ["diff", "--name-only", "1da00c8b83101a302740c3eb56611aee63bb0f26", "HEAD"], {encoding:"utf8"}).trim();
+          assert.equal(changed, "web/lib/search-content.ts");
+          const html = await readFile("out/guides/"+slug+"/index.html","utf8");
+          const decode = x => x.replace(/&amp;/g,"&").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&#x27;|&#39;/g,"'").replace(/&quot;/g,'"');
+          const paragraphs = [...html.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)].map(m=>decode(m[1].replace(/<[^>]+>/g,"")));
+          const counts = questions.map(q=>paragraphs.filter(p=>p===q).length);
+          assert.deepEqual(counts,[1,1,1]);
+          assert.equal([...html.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/g)][0][1],"Quick answers");
+          const sitemap = await readFile("out/sitemap.xml","utf8");
+          const url = "https://typewit.com/guides/"+slug+"/";
+          const entry = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(m=>m[1].includes("<loc>"+url+"</loc>"));
+          assert(entry, "Canonical guide URL missing from production sitemap");
+          const lastmod = /<lastmod>([^<]+)<\/lastmod>/.exec(entry[1])[1];
+          assert(lastmod.startsWith("2026-12-15"), lastmod);
+          console.log("TYPEWIT_PRECISION_CHECK "+JSON.stringify({questions:questions.map((q,i)=>({question:q,count:counts[i]})),firstSection:"Quick answers",sitemapURL:url,lastmod,otherGuidesUnchanged:GUIDES.length-1,existingTargetSectionsUnchanged:old.sections.length,onlyChangedFile:changed}));
+          
+          NODE
