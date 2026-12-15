@@ -7,23 +7,23 @@ test(
     await page.setViewportSize({ width: 1280, height: 960 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const frame = await page.locator(".home-frame").boundingBox();
-    expect(frame!.width).toBeCloseTo(1136, 0);
-    await expect(page.locator(".home-backdrop")).toHaveCSS("background-image", "none");
-    await expect(page.locator(".home-frame")).toHaveCSS("box-shadow", "none");
+    const frame = await page.locator(".hw > header.wrap").boundingBox();
+    expect(frame!.width).toBeCloseTo(1200, 0);
+    await expect(page.locator(".hw")).toHaveCSS("background-image", "none");
+    await expect(page.locator(".hw")).toHaveCSS("box-shadow", "none");
     // The hero still fills the first screen on its own; the overview sections follow below it.
-    const hero = await page.locator("main > section.home-hero").boundingBox();
+    const hero = await page.locator(".hw-hero").boundingBox();
     expect(hero!.y + hero!.height).toBeLessThanOrEqual(960);
-    await expect(page.locator("main > section")).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("The auto typer for Google Docs and Word");
-    for (const name of ["Works where you write", "Guides"]) {
+    await expect(page.getByRole("region", { name: "Sped-up typing demo" })).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("An auto typer for Google Docs and Word.");
+    for (const name of ["How it works", "Plans", "Questions"]) {
       await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
     }
-    await expect(page.locator(".home-more").getByRole("link", { name: /Google Docs auto typer/ })).toHaveAttribute("href", "/google-docs-auto-typer/");
-    await expect(page.locator(".home-more").getByRole("link", { name: /Microsoft Word auto typer/ })).toHaveAttribute("href", "/word-auto-typer/");
+    await expect(page.locator(".platforms").getByRole("link", { name: "Google Docs", exact: true })).toHaveAttribute("href", "/google-docs-auto-typer/");
+    await expect(page.locator(".platforms").getByRole("link", { name: "Microsoft Word", exact: true })).toHaveAttribute("href", "/word-auto-typer/");
     await expect(page.locator(".footer-invitation")).toHaveCount(0);
     await expect(
-      page.getByRole("link", { name: "Get started free", exact: true }).last(),
+      page.getByRole("link", { name: "Start free", exact: true }).last(),
     ).toHaveAttribute("href", "/signup/");
     await page.screenshot({
       path: info.outputPath("homepage-desktop.png"),
@@ -31,17 +31,14 @@ test(
     });
     for (
       const [name, path] of [
-        ["How it works", "/how-it-works/"],
+        ["How it works", "/#how"],
         ["Google Docs", "/google-docs-auto-typer/"],
         ["Word", "/word-auto-typer/"],
         ["Guides", "/guides/"],
         ["FAQ", "/faq/"],
       ]
     ) {
-      await page.locator(".site-header").getByRole("navigation", {
-        name: "Main",
-        exact: true,
-      }).getByRole("link", { name, exact: true }).click();
+      await page.locator(".hw footer").getByRole("link", { name: name === "Word" ? "Microsoft Word" : name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(path));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(
@@ -61,26 +58,17 @@ test(
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/#faq");
-    await expect(page).toHaveURL(/\/faq\//);
+    await expect(page).toHaveURL(/#questions$/);
+    await expect(page.locator("#questions")).toBeInViewport();
     await page.goto("/");
-    const menu = page.getByRole("button", { name: "Open menu", exact: true });
-    await menu.click();
-    await expect(
-      page.getByRole("navigation", { name: "Main mobile", exact: true }),
-    ).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeFocused();
-    expect(
-      await page.evaluate(() =>
-        document.documentElement.scrollWidth <= innerWidth
-      ),
-    ).toBe(true);
-    const doc = await page.locator(".home-visual .lp-doc").boundingBox();
-    const card = await page.locator(".home-visual .lp-card").boundingBox();
-    expect(card!.y).toBeGreaterThanOrEqual(doc!.y + doc!.height);
-    const privacy = page.locator(".home-footer").getByRole("link", {name:"Privacy",exact:true});
-    await privacy.hover();
-    await expect(privacy).toHaveCSS("color", "rgb(29, 63, 110)");
+    const settings = await page.locator(".hw-settings").boundingBox();
+    const sheet = await page.locator(".hw-sheet").boundingBox();
+    expect(settings!.y).toBeGreaterThanOrEqual(sheet!.y + sheet!.height);
+    const privacy = page.locator(".hw footer").getByRole("link", {name:"Privacy",exact:true});
+    await expect(privacy).toHaveAttribute("href", "/privacy/");
+    await privacy.focus();
+    await expect(privacy).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.evaluate(() => scrollTo(0,0));
     await page.screenshot({
       path: info.outputPath("homepage-mobile.png"),
