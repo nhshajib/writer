@@ -39,7 +39,7 @@ test(
       ]
     ) {
       await page.goto("/");
-      await page.locator(".hw footer").getByRole("link", { name: name === "Word" ? "Microsoft Word" : name, exact: true }).click();
+      await page.locator(".hw footer").getByRole("link", { name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(path));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(
