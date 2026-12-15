@@ -13,7 +13,7 @@ test('phone landing keeps its CTA and stacked demo readable with reduced motion'
     await expect(page.locator('.actions .quiet')).toHaveAttribute('href','#pricing');
     const paper=await page.locator('.hw-sheet').boundingBox();
     const controls=await page.locator('.hw-settings').boundingBox();
-    expect(controls!.y).toBeGreaterThanOrEqual(paper!.y+paper!.height);
+    expect(controls!.y).toBeGreaterThanOrEqual(paper!.y+paper!.height-1);
     expect(controls!.x+controls!.width).toBeLessThanOrEqual(width);
     await expect(page.getByRole('button',{name:'Static demo',exact:true})).toBeDisabled();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

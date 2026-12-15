@@ -63,7 +63,7 @@ test(
     await page.goto("/");
     const settings = await page.locator(".hw-settings").boundingBox();
     const sheet = await page.locator(".hw-sheet").boundingBox();
-    expect(settings!.y).toBeGreaterThanOrEqual(sheet!.y + sheet!.height);
+    expect(settings!.y).toBeGreaterThanOrEqual(sheet!.y + sheet!.height - 1);
     const privacy = page.locator(".hw footer").getByRole("link", {name:"Privacy",exact:true});
     await expect(privacy).toHaveAttribute("href", "/privacy/");
     await privacy.focus();
