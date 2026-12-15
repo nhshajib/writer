@@ -95,11 +95,19 @@ export const GUIDES: Guide[] = [
     ], sources: [{ label: "Google Docs: find changes and version history", url: "https://support.google.com/docs/answer/190843" }],
   },
   {
-    slug: "paste-text-keep-formatting-google-docs", published: "2026-10-21", updated: "2026-11-14", title: "Paste Text in Google Docs Without Losing Formatting",
+    slug: "paste-text-keep-formatting-google-docs", published: "2026-10-21", updated: "2026-12-15", title: "Paste Text in Google Docs Without Losing Formatting",
     metaTitle: "Paste Text in Google Docs Without Losing Formatting—TypeWit",
     description: "Paste text in Google Docs without losing formatting. Learn normal paste shortcuts, Markdown paste and how TypeWit keeps supported styles on the Free plan.",
     summary: "To copy and paste in Google Docs without losing formatting, copy from the formatted original and use normal Paste: Ctrl+V on Windows or ChromeOS, Command+V on Mac. If you want the pasted text to take on your document’s format instead, use Paste without formatting: Ctrl+Shift+V, or Command+Shift+V on Mac.",
     sections: [
+      { heading: "Quick answers", paragraphs: [
+        "How do you paste something into Google Docs without losing formatting?",
+        "Copy from the formatted original and use normal Paste: Ctrl+V on Windows or ChromeOS, Command+V on Mac. Do not add Shift, and do not copy through a plain-text editor first, because plain text has no headings or highlights left to recover.",
+        "How do you paste in Google Docs to match the formatting?",
+        "Use Paste without formatting: Ctrl+Shift+V on Windows or ChromeOS, Command+Shift+V on Mac, or Edit > Paste without formatting. The words then take the style of the paragraph you paste into, which also removes the source’s bold and headings.",
+        "How do you copy and paste in Google Docs without changing the format?",
+        "Decide which format you want to keep. Normal Paste keeps the source document’s formatting; Paste without formatting matches the document you are pasting into, so the two shortcuts are opposite choices.",
+      ] },
       { heading: "Which paste do you need?", paragraphs: [
         "Keep the source formatting (bold, headings, lists, links): use normal Paste, Ctrl+V or Command+V. Match the format of the document you are pasting into: use Paste without formatting, Ctrl+Shift+V or Command+Shift+V, or Edit > Paste without formatting. Copy only the formatting from one part of a document to another: use the Paint format tool on the toolbar.",
         "For a one-time transfer you don’t need any other tool: these are built into Google Docs. Normal Paste brings across the formatting available on the clipboard; it does not guarantee an exact copy of every font, table or page layout. Google’s keyboard-shortcut reference lists the commands for your operating system.",
