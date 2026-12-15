@@ -8,7 +8,7 @@ test(
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const frame = await page.locator(".hw > header.wrap").boundingBox();
-    expect(frame!.width).toBeCloseTo(1200, 0);
+    expect(frame!.width).toBeCloseTo(1280 - 2 * (1280 * 0.06), 0);
     await expect(page.locator(".hw")).toHaveCSS("background-image", "none");
     await expect(page.locator(".hw")).toHaveCSS("box-shadow", "none");
     // The hero still fills the first screen on its own; the overview sections follow below it.
