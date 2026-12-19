@@ -1,0 +1,14 @@
+name: Resolve compatible motion release
+on: [push]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: web
+        run: |
+          npm install --ignore-scripts --package-lock-only --save-exact framer-motion@12
+          node -e "console.log(JSON.stringify(require('./package-lock.json').packages['node_modules/framer-motion']))"
+          git diff --stat
