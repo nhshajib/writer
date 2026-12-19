@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PressLink } from "@/components/interactions";
 import { useEffect, useState } from "react";
 
 /**
@@ -31,7 +31,7 @@ export function GetStartedBar() {
   const shown = heroGone && !footerIn;
   return (
     <div className="get-bar" data-shown={shown || undefined} inert={!shown}>
-      <Link href="/signup/" className="btn btn-primary btn-lg btn-block">Get started free</Link>
+      <PressLink href="/signup/" className="btn btn-primary btn-lg btn-block">Get started free</PressLink>
       <p>Free plan · No card needed</p>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { PressLink, PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Problem } from "@/components/app/Problem";
@@ -60,13 +61,13 @@ export function AttentionCard({ drip, control }: { drip: Drip; control: ReturnTy
         {failed
           ? <Link href={`/app/new?from=${drip.id}`} className="btn btn-secondary btn-sm">Run again…<span className="sr-only"> {title}</span></Link>
           : needsReview
-          ? <Link href={`/app/session?id=${drip.id}`} className="btn btn-primary btn-sm">Review and fix<span className="sr-only"> {title}</span></Link>
+          ? <PressLink href={`/app/session?id=${drip.id}`} className="btn btn-primary btn-sm">Review and fix<span className="sr-only"> {title}</span></PressLink>
           : (
             <>
               {drip.attention === "reconnect" && <Link href="/app/connections" className="btn btn-secondary btn-sm">Reconnect Google</Link>}
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => control.run(drip.id, "resume")}>
+              <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => control.run(drip.id, "resume")}>
                 Resume<span className="sr-only"> {title}</span>
-              </button>
+              </PressButton>
             </>
           )}
       </div>
@@ -109,14 +110,14 @@ export function LiveHero({ drip, now, control, menu }: { drip: Drip; now: number
       </div>
       <div className="lh-actions">
         {running && (
-          <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => control.run(drip.id, "pause")}>
+          <PressButton type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => control.run(drip.id, "pause")}>
             <Icon.pause />Pause<span className="sr-only"> {title}</span>
-          </button>
+          </PressButton>
         )}
         {drip.status === "paused" && !drip.attention && (
-          <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => control.run(drip.id, "resume")}>
+          <PressButton type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={() => control.run(drip.id, "resume")}>
             <Icon.play />Resume<span className="sr-only"> {title}</span>
-          </button>
+          </PressButton>
         )}
         <button type="button" className="btn btn-secondary btn-lg" disabled={busy} onClick={() => setConfirmStop(true)} aria-expanded={confirmStop}>
           <Icon.stop />Stop<span className="sr-only"> {title}</span>

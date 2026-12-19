@@ -1,5 +1,6 @@
 "use client";
 
+import { PressLink, PressButton } from "@/components/interactions";
 import { RetentionNotice } from "@/components/app/Retention";
 import { useNow } from "@/lib/sessionActions";
 import Link from "next/link";
@@ -234,7 +235,7 @@ function SessionView() {
       <div className="card empty" role="alert">
         <h3>No session was chosen</h3>
         <p>Pick one from your list of sessions.</p>
-        <Link href="/app/sessions" className="btn btn-primary btn-sm">See sessions</Link>
+        <PressLink href="/app/sessions" className="btn btn-primary btn-sm">See sessions</PressLink>
       </div>
     );
   }
@@ -243,7 +244,7 @@ function SessionView() {
       <div className="card empty" role="alert">
         <h3>This session can&apos;t be shown</h3>
         <p>{error}</p>
-        <Link href="/app/sessions" className="btn btn-primary btn-sm">Back to sessions</Link>
+        <PressLink href="/app/sessions" className="btn btn-primary btn-sm">Back to sessions</PressLink>
       </div>
     );
   }
@@ -302,9 +303,9 @@ function SessionView() {
             </a>
           )}
           {active && <button type="button" className="btn btn-secondary btn-sm desktop-only" onClick={() => control("pause")} disabled={busy}><Icon.pause /> Pause</button>}
-          {paused && !attention && <button type="button" className="btn btn-primary btn-sm desktop-only" onClick={() => control("resume")} disabled={busy || editing}><Icon.play /> Resume</button>}
+          {paused && !attention && <PressButton type="button" className="btn btn-primary btn-sm desktop-only" onClick={() => control("resume")} disabled={busy || editing}><Icon.play /> Resume</PressButton>}
           {finished && drip.provider !== "microsoft" && (
-            <Link href={`/app/new?from=${drip.id}`} className="btn btn-primary btn-sm"><Icon.refresh /> Run again…</Link>
+            <PressLink href={`/app/new?from=${drip.id}`} className="btn btn-primary btn-sm"><Icon.refresh /> Run again…</PressLink>
           )}
           {(drip.provider !== "microsoft" || active || paused) && (
             <Popover label="More actions" buttonClass="btn btn-secondary btn-sm btn-icon" button={<Icon.more />}>
@@ -415,7 +416,7 @@ function SessionView() {
                   <div className="session-primary mobile-only">
                     {active
                       ? <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => control("pause")} disabled={busy}><Icon.pause /> Pause</button>
-                      : <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => control("resume")} disabled={busy || editing}><Icon.play /> Resume</button>}
+                      : <PressButton type="button" className="btn btn-primary btn-lg btn-block" onClick={() => control("resume")} disabled={busy || editing}><Icon.play /> Resume</PressButton>}
                   </div>
                 )}
                 {paused && !attention && (
@@ -658,14 +659,14 @@ function AttentionPanel({ attention, message, nextPart, needsConfirm, busy, onRe
         {needsConfirm
           ? (
             <>
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({ last_part: "present" })}>It&apos;s there: continue with the next part</button>
+              <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({ last_part: "present" })}>It&apos;s there: continue with the next part</PressButton>
               <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => onResume({ last_part: "absent" })}>It&apos;s missing: enter it again</button>
             </>
           )
           : attention === "document_changed"
           ? (
             <>
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({})}>I&apos;ve fixed it: check and resume</button>
+              <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({})}>I&apos;ve fixed it: check and resume</PressButton>
               <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => onResume({ continue_from_current_end: true })}>Continue after the document&apos;s current end</button>
               {onShowChanges && (
                 <button type="button" className="btn btn-ghost btn-sm" disabled={checking} onClick={onShowChanges}>
@@ -675,15 +676,15 @@ function AttentionPanel({ attention, message, nextPart, needsConfirm, busy, onRe
             </>
           )
           : attention === "access_expired"
-          ? <><Link href="/app/billing/" className="btn btn-primary btn-sm">Renew Day Pass or upgrade</Link><button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => onResume({})}>Resume after renewing</button></>
+          ? <><PressLink href="/app/billing/" className="btn btn-primary btn-sm">Renew Day Pass or upgrade</PressLink><button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => onResume({})}>Resume after renewing</button></>
           : attention === "reconnect"
           ? (
             <>
               <Link href="/app/connections" className="btn btn-secondary btn-sm">Reconnect Google</Link>
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({})}>Resume</button>
+              <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({})}>Resume</PressButton>
             </>
           )
-          : <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({})}>Resume</button>}
+          : <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onResume({})}>Resume</PressButton>}
       </div>
       <p className="small muted" style={{ marginTop: "0.5rem" }}>When you resume, the rest of the schedule moves later by the time the session was paused. Nothing is entered in a rush to catch up.</p>
     </section>

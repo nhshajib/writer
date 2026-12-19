@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { isMinor } from "@/lib/billing";
@@ -77,9 +78,9 @@ export function OffersPrompt() {
       </div>
       <p>Occasional emails with writing tips, plan reminders and offers. No spam; unsubscribe in one click.</p>
       <div className="plan-ended-actions">
-        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => answer(true)}>
+        <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => answer(true)}>
           {busy ? "Saving…" : "Yes, email me"}
-        </button>
+        </PressButton>
         <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => answer(false)}>No thanks</button>
       </div>
       {error && <p className="alert alert-error mt-4" role="alert">{error}</p>}

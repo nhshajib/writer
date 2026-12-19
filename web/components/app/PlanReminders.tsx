@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
@@ -100,9 +101,9 @@ export function PlanEndingReminder() {
             <p className="alert alert-info">Paid plans have to be bought by an adult. A parent or guardian can contact us from the <Link href="/support/">help page</Link>.</p>
           ) : (
             <div className="upgrade-actions">
-              <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("year")}>
+              <PressButton type="button" className="btn btn-primary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("year")}>
                 {busy === "year" ? "Opening checkout…" : `Pro yearly · ${PRO_PRICE.year.amount}/month`}
-              </button>
+              </PressButton>
               <button type="button" className="btn btn-secondary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("month")}>
                 {busy === "month" ? "Opening checkout…" : `Pro monthly · ${PRO_PRICE.month.amount}`}
               </button>
@@ -117,7 +118,7 @@ export function PlanEndingReminder() {
           <span className="upgrade-icon" aria-hidden="true"><Icon.clock /></span>
           <p className="upgrade-text">Your Pro trial ends {when(reminder.ends)}. Then Pro renews at {reminder.price} until you cancel. To keep Pro, you don&apos;t need to do anything.</p>
           <div className="upgrade-actions">
-            <button type="button" className="btn btn-primary btn-lg btn-block" onClick={close}>Keep Pro</button>
+            <PressButton type="button" className="btn btn-primary btn-lg btn-block" onClick={close}>Keep Pro</PressButton>
             <Link href="/app/billing/manage/" className="btn btn-secondary btn-lg btn-block" onClick={close}>Manage or cancel</Link>
           </div>
         </div>
@@ -172,9 +173,9 @@ export function PlanEndedNotice() {
         <p className="small muted">Paid plans have to be bought by an adult. A parent or guardian can contact us from the <Link href="/support/">help page</Link>.</p>
       ) : (
         <div className="plan-ended-actions">
-          <button type="button" className="btn btn-primary btn-sm" disabled={busy !== null} onClick={() => buy("year")}>
+          <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy !== null} onClick={() => buy("year")}>
             {busy === "year" ? "Opening checkout…" : `Pro yearly · ${PRO_PRICE.year.amount}/month`}
-          </button>
+          </PressButton>
           <button type="button" className="btn btn-secondary btn-sm" disabled={busy !== null} onClick={() => buy("month")}>
             {busy === "month" ? "Opening checkout…" : `Pro monthly · ${PRO_PRICE.month.amount}`}
           </button>

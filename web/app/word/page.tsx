@@ -1,4 +1,5 @@
 "use client";
+import { PressButton } from "@/components/interactions";
 import { WritingBlockControls, blocksFromPace, blockPace } from "@/components/app/WritingBlockControls";
 import { WritingBlockSummary } from "@/components/app/WritingBlockSummary";
 import { planProblemText } from "@/lib/planMessages";
@@ -151,7 +152,7 @@ function SignIn() {
       {error && <p className="alert alert-error" role="alert">{error}</p>}
       {notice && <p className="alert alert-info" role="status">{notice}</p>}
       <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+        <PressButton type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</PressButton>
         <button type="button" className="link-btn" onClick={forgot}>Forgot password?</button>
       </div>
       <ul className="hint mt-3 pane-list">
@@ -451,9 +452,9 @@ function WordStart({ connectionId, documentUrl, title, provider, onStarted, tier
         Each insertion is a real automated edit through Word, made at its planned time. Drafting makes temporary mistakes and corrects them; the finished text matches your approval.
       </p>
       {error && <p className="alert alert-error" role="alert">{error}</p>}
-      <button type="submit" className="btn btn-primary btn-block btn-lg mt-2" disabled={busy}>
+      <PressButton type="submit" className="btn btn-primary btn-block btn-lg mt-2" disabled={busy}>
         {busy ? "Starting…" : "Start session"}
-      </button>
+      </PressButton>
     </form>
   );
 }
@@ -595,7 +596,7 @@ function WordProgress({ dripId, documentUrl, provider, onDone }: {
           <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => act("pause")}>Pause</button>
         )}
         {drip.status === "paused" && (
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act("resume")}>Resume</button>
+          <PressButton type="button" className="btn btn-primary" disabled={busy} onClick={() => act("resume")}>Resume</PressButton>
         )}
         {!finished && !confirmStop && (
           <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setConfirmStop(true)}>Stop…</button>
@@ -606,7 +607,7 @@ function WordProgress({ dripId, documentUrl, provider, onDone }: {
             Test connection
           </button>
         )}
-        {finished && <button type="button" className="btn btn-primary" onClick={onDone}>Start another session</button>}
+        {finished && <PressButton type="button" className="btn btn-primary" onClick={onDone}>Start another session</PressButton>}
       </div>
       {confirmStop && (
         <div className="confirm mt-3" role="alertdialog" aria-labelledby="pane-stop-title" aria-describedby="pane-stop-desc"

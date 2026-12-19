@@ -1,3 +1,4 @@
+import { PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { Questions } from "@/components/seo/Questions";
@@ -15,7 +16,7 @@ export default function WordAutoTyper() {
 <h1>Auto typer for Microsoft Word, inside your document.</h1>
     <PageByline updated={PAGE_UPDATED["/word-auto-typer/"]} />
     <p className="seo-summary">TypeWit is an auto typer for Microsoft Word that enters your approved text through an add-in, at the rhythm and finish time you choose. Add it yourself in Word on the web, or have an administrator deploy it to Word for Windows and Mac. Keep the document and panel open while it runs; Free covers 250 words a day.</p>
-    <div className="row"><Link href="/signup/" className="btn btn-primary">Create a free account</Link><Link href="/app/connections/#word" className="btn btn-secondary">Word setup instructions</Link></div>
+    <div className="row"><PressLink href="/signup/" className="btn btn-primary">Create a free account</PressLink><Link href="/app/connections/#word" className="btn btn-secondary">Word setup instructions</Link></div>
     <p className="hint">For authorized testing. Check your Word host’s setup requirements below.</p>
     <h2>How to set up the Word add-in</h2>
     <ol><li>Save your Word document in OneDrive or SharePoint and make sure you have permission to edit it.</li><li>Open the Word setup instructions in Connected accounts in your TypeWit dashboard. Download the add-in manifest from that page.</li><li>In Word on the web, use the add-in upload option to select the manifest. Your organization’s Microsoft settings may restrict sideloading; ask its administrator if the option is unavailable.</li><li>Open the TypeWit panel, sign in, paste your text and choose a rhythm and duration.</li><li>Review and approve the text before starting. Leave the document and panel open while it runs.</li></ol>

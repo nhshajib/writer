@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { Logo, Wordmark } from "@/components/Logo";
 import { useState } from "react";
@@ -98,9 +99,9 @@ export function AgreementGate({ needsAgreement, needsAge, onDone }: {
             </div>
           )}
           {error && <p className="alert alert-error" role="alert">{error}</p>}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
+          <PressButton type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
             {busy ? "Saving…" : "Continue"}
-          </button>
+          </PressButton>
         </form>
         <p className="onboarding-exit"><button type="button" className="link-btn" disabled={busy} onClick={() => supabase().auth.signOut().then(() => window.location.assign("/login/"))}>Sign out</button></p>
       </section>

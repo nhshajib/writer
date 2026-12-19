@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton, PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { Skeleton } from "@/components/app/Skeleton";
 import { usePathname, useRouter } from "next/navigation";
@@ -95,7 +96,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <h1>Something went wrong</h1>
           <p className="sub">{state.message}</p>
           <div className="auth-form">
-            <button type="button" className="btn btn-primary btn-block" onClick={() => window.location.reload()}>Try again</button>
+            <PressButton type="button" className="btn btn-primary btn-block" onClick={() => window.location.reload()}>Try again</PressButton>
             <Link className="btn btn-block" href="/support/">Get help</Link>
             <button type="button" className="link-btn" onClick={() => supabase().auth.signOut().then(() => router.push("/"))}>Sign out</button>
           </div>
@@ -183,9 +184,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <CommandPalette />
             <div className="top-actions">
               <NotificationBell />
-              <Link href="/app/new" className="btn btn-primary btn-sm top-new" aria-current={pathname === "/app/new" ? "page" : undefined}>
+              <PressLink href="/app/new" className="btn btn-primary btn-sm top-new" aria-current={pathname === "/app/new" ? "page" : undefined}>
                 <Icon.plus /><span>New session</span>
-              </Link>
+              </PressLink>
             </div>
           </header>
           <main id="main" className="app-main" tabIndex={-1} data-tabs={!focused}>

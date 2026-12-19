@@ -1,5 +1,6 @@
 "use client";
 
+import { PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -71,13 +72,13 @@ export function Header() {
           <nav className="nav nav-center" aria-label="Main">{links}</nav>
           <div className="nav nav-end">
             {signedIn === null
-              ? <Link href="/app" className="btn btn-primary btn-sm">Account</Link>
+              ? <PressLink href="/app" className="btn btn-primary btn-sm">Account</PressLink>
               : signedIn
-              ? <Link href="/app" className="btn btn-primary btn-sm">Open dashboard</Link>
+              ? <PressLink href="/app" className="btn btn-primary btn-sm">Open dashboard</PressLink>
               : (
                 <>
                   <Link href="/login/" className={home ? "home-account" : undefined} aria-current={current("/login")}>Sign in</Link>
-                  {!home && <Link href="/signup/" className="btn btn-primary btn-sm">Get started free</Link>}
+                  {!home && <PressLink href="/signup/" className="btn btn-primary btn-sm">Get started free</PressLink>}
                 </>
               )}
           </div>
@@ -91,13 +92,13 @@ export function Header() {
         <nav className="public-menu-links" aria-label="Main mobile" onClick={() => setOpen(false)}>
           {links}
           {signedIn === null
-            ? <Link href="/app" className="btn btn-primary btn-block">Account</Link>
+            ? <PressLink href="/app" className="btn btn-primary btn-block">Account</PressLink>
             : signedIn
-            ? <Link href="/app" className="btn btn-primary btn-block">Open dashboard</Link>
+            ? <PressLink href="/app" className="btn btn-primary btn-block">Open dashboard</PressLink>
             : (
               <>
                 <Link href="/login/">Sign in</Link>
-                <Link href="/signup/" className="btn btn-primary btn-block">Get started free</Link>
+                <PressLink href="/signup/" className="btn btn-primary btn-block">Get started free</PressLink>
               </>
             )}
         </nav>

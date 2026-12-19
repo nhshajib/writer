@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton, PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icons";
@@ -119,7 +120,7 @@ export function DocumentsWorkspace({ accountsOnly = false }: { accountsOnly?: bo
               <div className="icon"><Icon.doc /></div>
               <h3>Connect Google Docs</h3>
               <p>TypeWit can then create documents and add your approved text. It can&apos;t see anything else in your Drive.</p>
-              <button type="button" className="btn btn-primary btn-sm" onClick={connect} disabled={busy}>{busy ? "Opening Google…" : "Connect Google"}</button>
+              <PressButton type="button" className="btn btn-primary btn-sm" onClick={connect} disabled={busy}>{busy ? "Opening Google…" : "Connect Google"}</PressButton>
             </div>
           )
           : (
@@ -192,7 +193,7 @@ export function DocumentsWorkspace({ accountsOnly = false }: { accountsOnly?: bo
             <div className="card empty">
               <h3>No documents yet</h3>
               <p>Documents appear here after your first session.</p>
-              <Link href="/app/new" className="btn btn-primary btn-sm"><Icon.plus /> New session</Link>
+              <PressLink href="/app/new" className="btn btn-primary btn-sm"><Icon.plus /> New session</PressLink>
             </div>
           )
           : (

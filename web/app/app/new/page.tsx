@@ -1,4 +1,5 @@
 "use client";
+import { PressLink, PressButton } from "@/components/interactions";
 import { WritingBlockControls, blocksFromPace, blockPace } from "@/components/app/WritingBlockControls";
 import { WritingBlockSummary } from "@/components/app/WritingBlockSummary";
 import { planProblemText } from "@/lib/planMessages";
@@ -706,7 +707,7 @@ export default function NewSessionPage() {
           <div className="icon"><Icon.doc /></div>
           <h3>Connect Google first</h3>
           <p>TypeWit needs your permission to create documents and add your text to them.</p>
-          <Link href="/app/connections" className="btn btn-primary btn-sm">Connect Google Docs</Link>
+          <PressLink href="/app/connections" className="btn btn-primary btn-sm">Connect Google Docs</PressLink>
           <p className="small muted" style={{ marginTop: "1rem" }}>
             Writing in Microsoft Word instead? Sessions for Word start from the{" "}
             <Link href="/app/connections#word">TypeWit add-in in Word</Link>; no Google account is needed.
@@ -810,7 +811,7 @@ export default function NewSessionPage() {
                   <strong>{(words - limits.words).toLocaleString()} {words - limits.words === 1 ? "word" : "words"} over today&apos;s free limit.</strong>{" "}
                   A Day Pass gives you unlimited words for 24 hours, or try Pro free for 3 days.
                 </p>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => upgrade("unlimitedWords")}>Unlock unlimited words</button>
+                <PressButton type="button" className="btn btn-primary btn-sm" onClick={() => upgrade("unlimitedWords")}>Unlock unlimited words</PressButton>
               </div>
             )}
           </div>
@@ -1111,13 +1112,13 @@ export default function NewSessionPage() {
             {step !== 5
               // Different keys: the press on Continue must not land on a submit button swapped into its place.
               ? (
-                <button key="continue" type="button" className="btn btn-primary btn-lg" onClick={() => continueStep(fastPath)}
+                <PressButton key="continue" type="button" className="btn btn-primary btn-lg" onClick={() => continueStep(fastPath)}
                   disabled={(step === 3 || fastPath || !isMobile || returnToReview) && words > 0 && !current && !previewError}
                   aria-describedby={fastPath && words > 0 ? "usual-settings" : undefined}>
                   {fastPath ? "Use my usual settings" : returnToReview || !isMobile || step === 3 ? "Review session" : "Continue"}<Icon.chevronRight />
-                </button>
+                </PressButton>
               )
-              : <button key="start" type="submit" className="btn btn-primary btn-lg" disabled={busy} aria-disabled={busy}>{busy ? "Starting…" : "Start session"}</button>}
+              : <PressButton key="start" type="submit" className="btn btn-primary btn-lg" disabled={busy} aria-disabled={busy}>{busy ? "Starting…" : "Start session"}</PressButton>}
           </div>
         </div>
         </div>
@@ -1130,7 +1131,7 @@ export default function NewSessionPage() {
             : "Nothing has been started."}
         </p>
         <div className="stack-4">
-          <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => setLeaving(false)}>Keep editing</button>
+          <PressButton type="button" className="btn btn-primary btn-lg btn-block" onClick={() => setLeaving(false)}>Keep editing</PressButton>
           <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => router.push("/app/")}>Leave</button>
         </div>
       </Sheet>

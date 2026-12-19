@@ -1,5 +1,6 @@
 "use client";
 
+import { PressLink, PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { Skeleton } from "@/components/app/Skeleton";
 import { useCallback, useEffect, useState } from "react";
@@ -173,7 +174,7 @@ export default function ManageBillingPage() {
           <div className="icon"><Icon.card /></div>
           <h2 id="free-title">{profile.plan === "day_pass" ? "Your Day Pass is active" : profile.day_pass_expires_at ? "Your Day Pass has ended" : "You’re on the Free plan"}</h2>
           <p>{profile.plan === "day_pass" ? "Your pass does not renew. View your payment receipt below, or upgrade to Pro for ongoing access." : profile.day_pass_expires_at ? "Your payment history remains available below. Renew access or explore Pro in Plan & usage." : "There’s nothing to manage yet. Pro removes the daily word limit and starts with 3 days free."}</p>
-          <Link href="/app/billing/" className="btn btn-primary btn-sm">See Pro</Link>
+          <PressLink href="/app/billing/" className="btn btn-primary btn-sm">See Pro</PressLink>
         </section>
       )}
 
@@ -193,9 +194,9 @@ export default function ManageBillingPage() {
                   Moving applies from {sub.status === "trialing" && sub.trial_end ? `the end of your trial on ${date(sub.trial_end)}` : sub.period_end ? `your next payment on ${date(sub.period_end)}` : "your next payment"}, and nothing is charged now.
                 </p>
               </div>
-              <button type="button" className="btn btn-primary" onClick={moveToTodaysPrice} disabled={repricing || opening !== null}>
+              <PressButton type="button" className="btn btn-primary" onClick={moveToTodaysPrice} disabled={repricing || opening !== null}>
                 {repricing ? "Moving…" : "Move to the new price"}
-              </button>
+              </PressButton>
             </section>
           )}
           <div className="billing-grid">
@@ -240,9 +241,9 @@ export default function ManageBillingPage() {
               </dl>
               {live && (
                 <div className="billing-actions">
-                  <button type="button" className="btn btn-primary" onClick={() => openPortal("change", "subscription_update")} disabled={opening !== null}>
+                  <PressButton type="button" className="btn btn-primary" onClick={() => openPortal("change", "subscription_update")} disabled={opening !== null}>
                     {opening === "change" ? "Opening…" : "Change plan"}
-                  </button>
+                  </PressButton>
                   <button type="button" className="btn btn-secondary" onClick={() => openPortal("switch", "switch_interval")} disabled={opening !== null}>
                     {opening === "switch" ? "Opening…" : yearly ? "Switch to monthly" : "Switch to yearly"}
                   </button>

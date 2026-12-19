@@ -1,3 +1,4 @@
+import { PressAnchor } from "@/components/interactions";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
@@ -17,7 +18,7 @@ export default function SupportPage() {
       <div className="card support-card">
         <h2>Email support</h2>
         <p className="muted">Tell us what you were doing and what happened. Screenshots help.</p>
-        <a className="btn btn-primary" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        <PressAnchor className="btn btn-primary" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</PressAnchor>
         <p className="hint">Please don't send passwords or card numbers. We'll never ask for them.</p>
       </div>
 

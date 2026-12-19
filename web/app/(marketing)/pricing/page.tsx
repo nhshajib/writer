@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -123,7 +124,7 @@ function PricingContent() {
             <p className="desc">For writing every week, with full control.</p>
             <div className="price"><strong>{yearly ? PRO_PRICE.year.amount : PRO_PRICE.month.amount}</strong><span>/ month</span></div>
             <p className="price-note">{yearly ? <><span className="save">{PRO_PRICE.year.total} billed yearly</span> · {YEARLY_SAVING}</> : "Billed monthly"}</p>
-            <button type="button" className="btn btn-primary btn-block" onClick={() => startPro(billing)} disabled={busy}>{busy ? "Opening checkout…" : `Try Pro free for ${TRIAL_DAYS} days`}</button>
+            <PressButton type="button" className="btn btn-primary btn-block" onClick={() => startPro(billing)} disabled={busy}>{busy ? "Opening checkout…" : `Try Pro free for ${TRIAL_DAYS} days`}</PressButton>
             <p className="plan-terms">Then {yearly ? `${PRO_PRICE.year.total}/year` : `${PRO_PRICE.month.amount}/month`}. Cancel any time.</p>
             <p className="ticks-lead">Everything in Day Pass, plus:</p>
             <ul className="ticks">{PRO_TIER.map(tick)}</ul>
