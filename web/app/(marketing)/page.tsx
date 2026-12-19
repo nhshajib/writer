@@ -1,5 +1,4 @@
-import { Reveal } from "@/components/interactions";
-import { PressLink } from "@/components/interactions";
+import { Reveal, PressLink } from "@/components/interactions";
 import type { Metadata } from "next";
 import "@fontsource-variable/fraunces/full.css";
 import Link from "next/link";
@@ -85,14 +84,14 @@ export default function Home() {
         </div>
 
         <div className="wrap">
-          <section className="hw-steps" id="how" aria-labelledby="how-title"><Reveal>
+          <Reveal><section className="hw-steps" id="how" aria-labelledby="how-title">
             <h2 id="how-title">How it works</h2>
             <ol role="list">
               <li><span className="number" aria-hidden="true">1.</span><div><h3>Paste your text</h3><p>You can also import a .docx, .md or .txt file.</p></div></li>
               <li><span className="number" aria-hidden="true">2.</span><div><h3>Choose a document</h3><p>Set the duration and choose a typing rhythm.</p></div></li>
               <li><span className="number" aria-hidden="true">3.</span><div><h3>Let TypeWit type</h3><p>Your words appear a few at a time, with pauses in between.</p></div></li>
             </ol>
-          </Reveal></section>
+          </section></Reveal>
         </div>
 
         <section className="platforms" aria-label="Where TypeWit runs">
@@ -118,7 +117,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="hw-faq" id="questions" aria-labelledby="questions-title"><Reveal>
+          <Reveal><section className="hw-faq" id="questions" aria-labelledby="questions-title">
             <h2 id="questions-title">Questions</h2>
             <div className="questions">
               {QUESTIONS.map(([q, a]) => (
@@ -128,7 +127,7 @@ export default function Home() {
                 </details>
               ))}
             </div>
-          </Reveal></section>
+          </section></Reveal>
         </div>
       </main>
 

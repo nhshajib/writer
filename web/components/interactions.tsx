@@ -23,13 +23,17 @@ export function PressAnchor(props: HTMLMotionProps<"a">) {
 }
 
 export function EmailTick({ email, allowed = true }: { email: string; allowed?: boolean }) {
-  const [confirmed, setConfirmed] = useState("");
+  return <span className="email-tick" role="status"><DebouncedTick key={email} email={email} allowed={allowed} /></span>;
+}
+
+function DebouncedTick({ email, allowed }: { email: string; allowed: boolean }) {
+  const [confirmed, setConfirmed] = useState(false);
   useEffect(() => {
     if (!allowed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
-    const timer = window.setTimeout(() => setConfirmed(email), 300);
+    const timer = window.setTimeout(() => setConfirmed(true), 300);
     return () => window.clearTimeout(timer);
   }, [email, allowed]);
-  return <span className="email-tick" role="status">{email && allowed && email === confirmed ? "✓ Looks good" : ""}</span>;
+  return allowed && confirmed ? "✓ Looks good" : null;
 }
 
 // Server-render the final content for static export, keyboard navigation and search.
