@@ -1,0 +1,16 @@
+name: Resolve motion dependency
+on: [push]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: web
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact framer-motion@12.23.24
+          git diff -- package.json package-lock.json
