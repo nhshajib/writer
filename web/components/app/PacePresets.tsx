@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import { useState } from "react";
 import type { Pace } from "@/components/app/PaceControls";
 import { type PacePreset, useDashboard } from "@/lib/dashboard";
@@ -72,7 +73,7 @@ export function PacePresets({ timing, minutes, pace, onApply }: {
             <label className="sr-only" htmlFor="preset-name">Preset name</label>
             <input id="preset-name" type="text" maxLength={40} value={name} placeholder="e.g. Essay, 2 hours" autoFocus
               onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveCurrent(); } }} />
-            <button type="button" className="btn btn-primary btn-sm" onClick={saveCurrent} disabled={busy}>Save</button>
+            <PressButton type="button" className="btn btn-primary btn-sm" onClick={saveCurrent} disabled={busy}>Save</PressButton>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setNaming(false); setName(""); }}>Cancel</button>
           </>
         )}

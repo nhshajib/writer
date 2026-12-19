@@ -1,5 +1,6 @@
 "use client";
 
+import { CountUp, PressLink, PressButton } from "@/components/interactions";
 import { PlanEndedNotice } from "@/components/app/PlanReminders";
 import { OffersPrompt } from "@/components/app/OffersPrompt";
 import { DeletingSoonCard } from "@/components/app/Retention";
@@ -145,7 +146,7 @@ export default function HomePage() {
           </div>
           <p className="muted">Start with a short passage and a document you can edit.</p>
           <div className="row mt-4">
-            {googleConnected || wordUsed ? <Link href="/app/new" className="btn btn-primary">Create your first session</Link> : <button type="button" className="btn btn-primary" onClick={connect}>Connect Google Docs</button>}
+            {googleConnected || wordUsed ? <PressLink href="/app/new" className="btn btn-primary">Create your first session</PressLink> : <PressButton type="button" className="btn btn-primary" onClick={connect}>Connect Google Docs</PressButton>}
             <Link href="/app/connections#word" className="small">Using Microsoft Word?</Link>
           </div>
           {connectError && <p className="alert alert-error mt-4" role="alert">{connectError}</p>}
@@ -270,7 +271,7 @@ export default function HomePage() {
                 <li>
                   <span className="glance-icon" aria-hidden="true"><Icon.checkCircle /></span>
                   <span className="glance-label">Finished this month<small>{drips.filter((d) => d.status === "completed").length} in total</small></span>
-                  <span className="glance-value">{finishedThisMonth}</span>
+                  <span className="glance-value"><CountUp value={finishedThisMonth} /></span>
                 </li>
               </ul>
               {limits.dailyWords && usage > 0 && (

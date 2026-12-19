@@ -1,3 +1,4 @@
+import { PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { Questions } from "@/components/seo/Questions";
@@ -15,7 +16,7 @@ export default function GoogleDocsAutoTyper() {
 <h1>Auto typer for Google Docs, on your schedule.</h1>
     <PageByline updated={PAGE_UPDATED["/google-docs-auto-typer/"]} />
     <p className="seo-summary">TypeWit is an auto typer for Google Docs that enters text you have already written. Paste your formatted draft, choose a new or existing document and approve the session. Entry runs in the cloud, so it continues after you close your laptop.</p>
-    <div className="row"><Link href="/signup/" className="btn btn-primary">Start free</Link><Link href="/pricing/" className="btn btn-secondary">Compare plans</Link></div>
+    <div className="row"><PressLink href="/signup/" className="btn btn-primary">Start free</PressLink><Link href="/pricing/" className="btn btn-secondary">Compare plans</Link></div>
     <p className="hint">For authorized testing only.</p>
     <h2>How the Google Docs auto typer works</h2>
     <ol><li>Connect a Google account and paste your text into New session.</li><li>Create a Google Doc with an optional document name, or choose an existing document using Google Drive’s picker.</li><li>Choose Natural or Steady, or Pro’s Drafting rhythm, and set the total duration.</li><li>Review the text and destination, approve the session, then start. Pause, resume or stop from your dashboard.</li></ol>

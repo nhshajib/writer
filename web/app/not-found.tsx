@@ -1,3 +1,4 @@
+import { PressLink } from "@/components/interactions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
@@ -16,7 +17,7 @@ export default function NotFound() {
             <h1>Page not found</h1>
             <p className="sub">That address doesn&apos;t exist on TypeWit. It may have moved, or the link may be mistyped.</p>
             <div className="auth-form">
-              <Link className="btn btn-primary btn-lg btn-block" href="/app/">Go to your dashboard</Link>
+              <PressLink className="btn btn-primary btn-lg btn-block" href="/app/">Go to your dashboard</PressLink>
               <Link className="btn btn-lg btn-block" href="/">TypeWit home</Link>
               <p className="small muted center">Still stuck? <Link href="/support/">Get help</Link></p>
             </div>

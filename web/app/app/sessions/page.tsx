@@ -1,5 +1,6 @@
 "use client";
 
+import { PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -131,7 +132,7 @@ export default function SessionsPage() {
         <button type="button" className="btn btn-secondary btn-sm desktop-only" onClick={exportCsv} disabled={visible.length === 0}>
           <Icon.download />Export CSV{visible.length !== drips.length ? ` (${visible.length} shown)` : ""}
         </button>
-        <Link href="/app/new/" className="btn btn-primary mobile-only"><Icon.plus /> New session</Link>
+        <PressLink href="/app/new/" className="btn btn-primary mobile-only"><Icon.plus /> New session</PressLink>
       </div>
 
       {drips.length === 0
@@ -140,7 +141,7 @@ export default function SessionsPage() {
             <div className="icon"><Icon.list /></div>
             <h3>No sessions yet</h3>
             <p>Start a session to see its progress here.</p>
-            <Link href="/app/new" className="btn btn-primary btn-sm"><Icon.plus /> New session</Link>
+            <PressLink href="/app/new" className="btn btn-primary btn-sm"><Icon.plus /> New session</PressLink>
           </div>
         )
         : (

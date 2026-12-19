@@ -1,5 +1,7 @@
 "use client";
 
+import { EmailTick } from "@/components/interactions";
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { Logo, Wordmark } from "@/components/Logo";
 import { Icon } from "@/components/Icons";
@@ -144,6 +146,7 @@ export default function LoginPage() {
               <label className="label" htmlFor="email">Email</label>
               <input ref={emailInput} id="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false}
                 required value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
+              <EmailTick email={email} />
             </div>
             <div className="field">
               <div className="signin-password-label">
@@ -158,9 +161,9 @@ export default function LoginPage() {
                 Send the confirmation email again
               </button>
             )}
-            <button type="submit" className="btn btn-primary btn-block signin-submit" disabled={busy}>
+            <PressButton type="submit" className="btn btn-primary btn-block signin-submit" disabled={busy}>
               {busy ? "Signing in…" : "Sign in"}
-            </button>
+            </PressButton>
           </form>
         )}
         {error && <p className="alert alert-error signin-feedback" role="alert">{error}</p>}

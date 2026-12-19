@@ -3968,3 +3968,16 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; border: 1p
   .app-top[data-focused] .focused-cancel:active { opacity: 0.55; }
   .app-top[data-focused] .app-mobile-title { visibility: visible; transform: none; text-align: center; }
 }
+
+[data-press] { min-height: 48px; }
+.email-tick { display: block; color: var(--success, #197044); font-size: .875rem; }
+[data-theme="dark"] .email-tick { color: #86d6a6; }
+.tablist [role="tab"] { position: relative; isolation: isolate; min-height: 48px; }
+.tablist [role="tab"][aria-selected="true"] { border-bottom-color: transparent; }
+.tab-pill { position: absolute; inset: 2px 0; z-index: -1; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
+.sk { position: relative; overflow: hidden; animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 6%, transparent), transparent); animation: loading-sweep 2s linear infinite; }
+  @keyframes loading-sweep { 0% { transform: translateX(-100%); } 14%, 100% { transform: translateX(100%); } }
+}
+.count-up { display: inline-block; font-variant-numeric: tabular-nums; }

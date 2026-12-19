@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Agreement } from "@/components/Agreement";
@@ -58,7 +59,7 @@ export function LegalDialog({ doc, children, className = "link-btn inline", onAg
         <div className={`agreement-dialog-body${doc === "agreement" ? "" : " legal"}`} tabIndex={0} role="region" aria-label={title}>{body()}</div>
         <div className="agreement-dialog-foot">
           <button type="button" className="btn btn-ghost" onClick={() => dialog.current?.close()}>Close</button>
-          {onAgree && <button type="button" className="btn btn-primary" onClick={() => { onAgree(); dialog.current?.close(); }}>I agree</button>}
+          {onAgree && <PressButton type="button" className="btn btn-primary" onClick={() => { onAgree(); dialog.current?.close(); }}>I agree</PressButton>}
         </div>
       </dialog>, document.body)}
     </>

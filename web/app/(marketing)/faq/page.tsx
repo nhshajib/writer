@@ -1,3 +1,4 @@
+import { PressLink } from "@/components/interactions";
 import { pageMeta } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { FAQ } from "@/lib/marketing-content";
@@ -13,7 +14,7 @@ export default function Page() {
     <div className="container faq-page">
       <Breadcrumbs items={[{name:"Frequently asked questions",path:"/faq/"}]} />
       <section className="faq-layout" aria-labelledby="faq-page-title">
-        <header className="faq-introduction"><h1 id="faq-page-title">Auto typer questions,{" "}<br />answered.</h1><div><p>Clear answers about your documents, plans and control. Need a hand with something else?</p><Link className="btn btn-primary" href="/support/">Contact support</Link></div></header>
+        <header className="faq-introduction"><h1 id="faq-page-title">Auto typer questions,{" "}<br />answered.</h1><div><p>Clear answers about your documents, plans and control. Need a hand with something else?</p><PressLink className="btn btn-primary" href="/support/">Contact support</PressLink></div></header>
         <div className="faq question-cards">{FAQ.map((item,i)=><details key={item.q} open={i === 0}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
         <nav className="faq-more" aria-label="More answers">
           <h2>More answers</h2>

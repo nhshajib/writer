@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
@@ -99,9 +100,9 @@ export function UpgradeProvider({ children }: { children: ReactNode }) {
               ? <p className="alert alert-info">Paid plans have to be bought by an adult. A parent or guardian can contact us from the <Link href="/support/">help page</Link>.</p>
               : (
                 <div className="upgrade-actions">
-                  <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("year")}>
+                  <PressButton type="button" className="btn btn-primary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("year")}>
                     {busy === "year" ? "Opening checkout…" : "Try Pro free for 3 days"}
-                  </button>
+                  </PressButton>
                   <p className="upgrade-note-line">Then {PRO_PRICE.year.amount}/month billed yearly, or {PRO_PRICE.month.amount} monthly. Cancel any time.</p>
                   {dayPassUnlocks && (
                     <button type="button" className="btn btn-secondary btn-lg btn-block" disabled={busy !== null} onClick={() => buy("day")}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { EmailTick } from "@/components/interactions";
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { PasswordField } from "@/components/PasswordField";
 import { useRouter } from "next/navigation";
@@ -163,6 +165,7 @@ function SignupForm() {
                 onChange={(e) => { setEmail(e.target.value); if (problems.email) setProblems((p) => ({ ...p, email: undefined })); }}
                 onBlur={() => email && setProblems((p) => ({ ...p, email: emailProblem(email) ?? undefined }))}
                 aria-invalid={problems.email ? "true" : undefined} aria-describedby={problems.email ? "email-error" : undefined} />
+              <EmailTick email={email} allowed={!emailProblem(email)} />
               {problems.email && <span id="email-error" className="error-text">{problems.email}</span>}
             </div>
             <div className="field">
@@ -192,9 +195,9 @@ function SignupForm() {
               <span>Email me occasional tips and offers. Optional, for adults only; unsubscribe any time.</span>
             </label>
             {error && <p className="alert alert-error" role="alert">{error}</p>}
-            <button type="submit" className="btn btn-primary btn-block signin-submit">
+            <PressButton type="submit" className="btn btn-primary btn-block signin-submit">
               {busy ? "Creating account…" : "Create free account"}
-            </button>
+            </PressButton>
           </fieldset>
         </form>
         <p className="signin-join">Already have an account? <Link href={next === "/app/" ? "/login/" : `/login/?next=${encodeURIComponent(next)}`}>Sign in</Link></p>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PressLink, PressButton } from "@/components/interactions";
 import { PasswordField } from "@/components/PasswordField";
 import { type FormEvent, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
             <p className="sub">This reset link has expired or was already used.</p>
             {error && <p className="alert alert-error">{error}</p>}
             <p className="center mt-6">
-              <Link className="btn btn-primary" href="/login/">Send a new link</Link>
+              <PressLink className="btn btn-primary" href="/login/">Send a new link</PressLink>
             </p>
           </div>
         )}
@@ -78,7 +78,7 @@ export default function ResetPasswordPage() {
           <div role="status">
             <p className="sub">Your password is changed and you&apos;re signed in.</p>
             <p className="center mt-6">
-              <Link className="btn btn-primary" href="/app/">Go to your dashboard</Link>
+              <PressLink className="btn btn-primary" href="/app/">Go to your dashboard</PressLink>
             </p>
           </div>
         )}
@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
               <PasswordField id="confirm-password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             </div>
             {error && <p className="alert alert-error" role="alert">{error}</p>}
-            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? "Saving…" : "Save new password"}</button>
+            <PressButton type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? "Saving…" : "Save new password"}</PressButton>
           </form>
         )}
       </div>

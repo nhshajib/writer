@@ -1,5 +1,6 @@
 "use client";
 
+import { PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -44,9 +45,9 @@ export default function UnsubscribePage() {
       ) : (
         <>
           <p>Stop TypeWit&apos;s tips and offers emails. Emails about your own sessions and payments aren&apos;t affected.</p>
-          <button type="button" className="btn btn-primary" onClick={unsubscribe} disabled={state === "busy"}>
+          <PressButton type="button" className="btn btn-primary" onClick={unsubscribe} disabled={state === "busy"}>
             {state === "busy" ? "Unsubscribing…" : "Unsubscribe"}
-          </button>
+          </PressButton>
           {state === "error" && <p className="alert alert-error mt-4" role="alert">That didn&apos;t work. Check your connection and try again, or email support.</p>}
         </>
       )}

@@ -1,10 +1,12 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { type ReactNode, useId, useRef, useState } from "react";
 
 /** Tabs with arrow-key movement. Panels stay mounted unless an expensive preview opts into lazy loading. */
 export function Tabs({ label, tabs, initial = 0 }: { label: string; tabs: { title: ReactNode; content: ReactNode; lazy?: boolean }[]; initial?: number }) {
   const [current, setCurrent] = useState(initial);
+  const reduce = useReducedMotion();
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
 
@@ -25,6 +27,7 @@ export function Tabs({ label, tabs, initial = 0 }: { label: string; tabs: { titl
         {tabs.map((tab, i) => (
           <button key={i} type="button" role="tab" id={`${id}-tab-${i}`} aria-selected={i === current} aria-controls={`${id}-panel-${i}`}
             tabIndex={i === current ? 0 : -1} onClick={() => setCurrent(i)}>
+            {i === current && <motion.span className="tab-pill" aria-hidden="true" layoutId={reduce ? undefined : id} transition={{ duration: 0.25, ease: "easeOut" }} />}
             {tab.title}
           </button>
         ))}

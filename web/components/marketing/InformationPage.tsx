@@ -1,3 +1,4 @@
+import { PressLink } from "@/components/interactions";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 export function InformationPage(
@@ -19,9 +20,9 @@ export function InformationPage(
       </header>
       {children}
       <div className="information-end">
-        <Link className="btn btn-primary" href="/signup/">
+        <PressLink className="btn btn-primary" href="/signup/">
           Get started free
-        </Link>
+        </PressLink>
         <Link href="/pricing/">Compare plans →</Link>
       </div>
     </div>

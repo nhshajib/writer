@@ -1,4 +1,5 @@
 "use client";
+import { PressButton } from "@/components/interactions";
 import { WritingBlockControls, blocksFromPace, blockPace } from "./WritingBlockControls";
 import { when } from "@/lib/time";
 import { useEffect } from "react";
@@ -115,7 +116,7 @@ export function PausedSessionEditor({ drip, onSaved, onCancel }: {
       </fieldset>
       {error && <p className="alert alert-error" role="alert">{error}</p>}
       <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={busy || !approved || !text.trim() || !checked}>{busy ? "Saving…" : "Save changes and stay paused"}</button>
+        <PressButton type="submit" className="btn btn-primary" disabled={busy || !approved || !text.trim() || !checked}>{busy ? "Saving…" : "Save changes and stay paused"}</PressButton>
         <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
     </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { PressButton, PressLink } from "@/components/interactions";
 import { useEffect, useRef, useState } from "react";
 import { ProgressRing } from "@/components/app/Charts";
 import { statusLine, titleOf } from "@/components/app/SessionCards";
@@ -77,11 +77,11 @@ export function SessionPreview({ drip, onClose, control }: {
               <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => control.run(drip.id, "pause")}><Icon.pause />Pause</button>
             )}
             {drip.status === "paused" && !drip.attention && (
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => control.run(drip.id, "resume")}><Icon.play />Resume</button>
+              <PressButton type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => control.run(drip.id, "resume")}><Icon.play />Resume</PressButton>
             )}
-            <Link href={`/app/session?id=${drip.id}`} className={`btn btn-sm ${drip.attention ? "btn-primary" : "btn-secondary"}`}>
+            <PressLink href={`/app/session?id=${drip.id}`} className={`btn btn-sm ${drip.attention ? "btn-primary" : "btn-secondary"}`}>
               {drip.attention ? "Review and fix" : "Open full session"}
-            </Link>
+            </PressLink>
             {drip.document_url && (
               <a href={drip.document_url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
                 {drip.provider === "microsoft" ? "Word" : "Google Docs"} <Icon.external /><span className="sr-only"> (opens in a new tab)</span>

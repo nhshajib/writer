@@ -1,5 +1,6 @@
 "use client";
 
+import { PressLink, PressButton } from "@/components/interactions";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
@@ -98,7 +99,7 @@ export default function BillingPage() {
           <p className="alert alert-success" role="status">
             <span>Thank you! {isPro ? "You're on Pro." : profile.plan === "day_pass" ? "Your Day Pass is active." : "Your plan is updating; this can take a few seconds."}{" "}
               {profile.plan === "free" && <button type="button" className="link-btn" onClick={refresh}>Refresh</button>}</span>
-            {returnTo && profile.plan !== "free" && <Link href={returnTo} className="btn btn-primary btn-sm">{returnTo.startsWith("/app/new") ? "Back to your session" : "Continue where you left off"}</Link>}
+            {returnTo && profile.plan !== "free" && <PressLink href={returnTo} className="btn btn-primary btn-sm">{returnTo.startsWith("/app/new") ? "Back to your session" : "Continue where you left off"}</PressLink>}
           </p>
         )}
         {checkout === "canceled" && <p className="alert alert-info" role="status">Checkout was canceled. You haven&apos;t been charged.</p>}
@@ -178,7 +179,7 @@ export default function BillingPage() {
               {tick("Drafting controls, paused edits & saved presets", "controls")}
             </ul>
             <div className="billing-offer-action">
-              {!minor && <><button type="button" className="btn btn-primary btn-block" onClick={() => startTrial(interval)} disabled={busy}>{busy ? "Opening secure checkout…" : "Start 3-day free trial"}</button><p className="hint">Nothing to pay today.</p></>}
+              {!minor && <><PressButton type="button" className="btn btn-primary btn-block" onClick={() => startTrial(interval)} disabled={busy}>{busy ? "Opening secure checkout…" : "Start 3-day free trial"}</PressButton><p className="hint">Nothing to pay today.</p></>}
             </div>
           </section>
         </div>
